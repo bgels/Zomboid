@@ -35,8 +35,10 @@ class Main(object):
                     action = simon.get_model_suggestion(humanoid, self.scorekeeper.at_capacity())
                     if action == ActionCost.SKIP:
                         self.scorekeeper.skip(humanoid)
+                        
                     elif action == ActionCost.SQUISH:
                         self.scorekeeper.squish(humanoid)
+                        
                     elif action == ActionCost.SAVE:
                         self.scorekeeper.save(humanoid)
                     elif action == ActionCost.SCRAM:

@@ -49,6 +49,7 @@ class ScoreKeeper(object):
                             "capacity":self.get_current_capacity(),
                             })
         
+
     def save_log(self,):
         """
         Saves a single log.csv file containing the actions that were taken,and the humanoids presented at the time. 
@@ -64,6 +65,12 @@ class ScoreKeeper(object):
         logs = pd.DataFrame(logs)
         logs.to_csv('log.csv')
         
+    def enough_time(self, action_cost):
+        return self.remaining_time >= ActionCost.SCRAM.value + action_cost
+    # PLEASE FIX SAVE, SQUISH, AND SKIP TO USE THE ACTION COSTS
+    # PLEASE FIX SAVE, SQUISH, AND SKIP TO USE THE ACTION COSTS
+    # PLEASE FIX SAVE, SQUISH, AND SKIP TO USE THE ACTION COSTS
+    # PLEASE FIX SAVE, SQUISH, AND SKIP TO USE THE ACTION COSTS
 
     def save(self, humanoid):
         """
