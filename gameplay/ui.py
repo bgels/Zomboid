@@ -53,7 +53,7 @@ class UI(object):
         self.button_menu = ButtonMenu(self.root, user_buttons)
 
         if suggest:
-            machine_buttons = [("Suggest", lambda: [self.machine_interface.suggest(self.humanoid)]),
+            machine_buttons = [("Suggest", lambda: [self.machine_interface.suggest(self.humanoid, scorekeeper.at_capacity())]),
                                ("Act", lambda: [self.machine_interface.act(scorekeeper, self.humanoid),
                                                 self.update_ui(scorekeeper),
                                                 self.get_next(

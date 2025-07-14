@@ -26,6 +26,8 @@ class Predictor(object):
         self.is_model_loaded: bool = self._load_model(model_file)
         if not self.is_model_loaded:
             warnings.warn("Model not loaded, resorting to random prediction")
+        else:
+            print("Model loaded:", self.is_model_loaded)
 
     def _load_model(self, weights_path, num_classes=4):
         try:
@@ -76,14 +78,19 @@ class HeuristicInterface(object):
 
     def suggest(self, humanoid, capacity_full=False):
         if self.predictor.is_model_loaded:
+            print("Model loaded, using model suggestion")
             action = self.get_model_suggestion(humanoid, capacity_full)
         else:
+            print("Model not loaded, using random suggestion")
             action = self.get_random_suggestion()
         self.text = action.name
+        print("Suggested action:", self.text)
         if self.display:
             self.suggestion.config(text=self.text)
 
     def act(self, scorekeeper, humanoid):
+        if(scorekeeper.remaining_time <= 0):
+            return
         self.suggest(humanoid, scorekeeper.at_capacity())
         action = self.text
         if action == ActionCost.SKIP.name:
@@ -108,6 +115,7 @@ class HeuristicInterface(object):
         predicted_ind: int = np.argmax(probs, 0)
         class_string = Humanoid.get_all_states()[predicted_ind]
         predicted_state = State(class_string)
+        print("Predicted state:", predicted_state)
 
         # given the model's class prediction, recommend an action
         recommended_action = self._map_class_to_action_default(predicted_state, is_capacity_full)
