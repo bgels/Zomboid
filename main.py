@@ -32,11 +32,15 @@ class Main(object):
                     break
                 else:
                     humanoid = self.data_parser.get_random()
-                    action = simon.get_model_suggestion(humanoid, self.scorekeeper.at_capacity())
+                    # maybe use suggest to catch the case where the model is not loaded so it can rng an action
+                    simon.suggest(humanoid, self.scorekeeper.at_capacity())
+                    action = ActionCost[simon.text]
                     if action == ActionCost.SKIP:
                         self.scorekeeper.skip(humanoid)
+                        
                     elif action == ActionCost.SQUISH:
                         self.scorekeeper.squish(humanoid)
+                        
                     elif action == ActionCost.SAVE:
                         self.scorekeeper.save(humanoid)
                     elif action == ActionCost.SCRAM:
@@ -64,7 +68,7 @@ class Main(object):
             print("RL equiv reward:",self.scorekeeper.get_cumulative_reward())
             print(self.scorekeeper.get_score())
         else: # Launch UI gameplay
-            self.ui = UI(self.data_parser, self.scorekeeper, self.data_fp, log = log, suggest = False)
+            self.ui = UI(self.data_parser, self.scorekeeper, self.data_fp, log = log, suggest = True)
 
 
 if __name__ == "__main__":
