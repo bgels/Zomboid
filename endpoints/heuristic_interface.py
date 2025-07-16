@@ -116,6 +116,7 @@ class HeuristicInterface(object):
         class_string = Humanoid.get_all_states()[predicted_ind]
         predicted_state = State(class_string)
         print("Predicted state:", predicted_state)
+        print("probs:", probs, "→ argmax:", predicted_ind)
 
         # given the model's class prediction, recommend an action
         recommended_action = self._map_class_to_action_default(predicted_state, is_capacity_full)
