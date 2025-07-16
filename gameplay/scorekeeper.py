@@ -50,7 +50,7 @@ class ScoreKeeper(object):
                             })
         
 
-    def save_log(self,):
+    def save_log(self):
         """
         Saves a single log.csv file containing the actions that were taken,and the humanoids presented at the time. 
         Note: will overwrite previous logs
@@ -62,7 +62,7 @@ class ScoreKeeper(object):
             log = pd.DataFrame(log)
             log['local_run_id'] = i
             logs.append(log)
-        logs = pd.DataFrame(logs)
+        logs = pd.concat(logs, ignore_index=True)
         logs.to_csv('log.csv')
         
     def enough_time(self, action_cost):
