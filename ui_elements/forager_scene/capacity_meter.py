@@ -2,7 +2,7 @@ import math
 import tkinter as tk
 
 
-class CapacityMeter(object):
+class ForagerCapacityMeter(object):
     def __init__(self, root, w, h, max_cap):
         self.canvas = tk.Canvas(root, width=math.floor(0.2 * w), height=math.floor(0.3 * h))
         self.canvas.place(x=math.floor(0.75 * w), y=math.floor(0.4 * h))

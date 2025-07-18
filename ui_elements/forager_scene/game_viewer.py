@@ -5,14 +5,15 @@ from os.path import join
 from PIL import ImageTk, Image
 
 
-class GameViewer(object):
+class ForagerGameViewer(object):
     def __init__(self, root, w, h, data_fp, humanoid):
         self.canvas = tk.Canvas(root, width=math.floor(0.5 * w), height=math.floor(0.75 * h))
         self.canvas.place(x=300, y=100)
         self.canvas.update()
 
         self.photo = None
-        self.create_photo(join(data_fp, humanoid.fp))
+        if data_fp is not None and humanoid is not None:
+            self.create_photo(join(data_fp, humanoid.fp))
 
     def delete_photo(self, event=None):
         self.canvas.delete('photo')
@@ -30,7 +31,11 @@ class GameViewer(object):
 
 def display_photo(img_path, w, h):
     img = Image.open(img_path)
-    resized = img.resize((w, h), Image.LANCZOS)
+    try:
+        resample = Image.Resampling.LANCZOS
+    except AttributeError:
+        resample = Image.LANCZOS
+    resized = img.resize((w, h), resample)
 
     tk_img = ImageTk.PhotoImage(resized)
     return tk_img
