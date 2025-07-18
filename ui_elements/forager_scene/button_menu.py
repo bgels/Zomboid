@@ -11,7 +11,7 @@ class ForagerButtonMenu(object):
         self.canvas.place(x=100, y=150)
         self.buttons = create_buttons(self.canvas, items)
         create_menu(self.buttons, self)
-        self.logo = None
+        self.logo = None # Comment to display logo
 
     def disable_buttons(self, remaining_time, remaining_humanoids, at_capacity):
         print(f"remaining_time: {remaining_time}, remaining_humanoids: {remaining_humanoids}, at_capacity: {at_capacity}")
@@ -49,7 +49,7 @@ def create_menu(buttons, parent=None):
     except AttributeError:
         resample = Image.LANCZOS
     logo = ImageTk.PhotoImage(Image.open(path).resize((300, 50), resample))
-    label = tk.Label(buttons[0].master, image=logo)
+    label = tk.Label(parent.canvas.master, image=logo)
     if parent is not None:
         parent.logo = logo
 

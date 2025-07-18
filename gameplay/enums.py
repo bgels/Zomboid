@@ -1,6 +1,13 @@
 from enum import Enum
 
+# Enumeration for Game Scenes
+class Scene(Enum):
+    AMBULANCE = "ambulance"
+    FORAGER = "forager"
+    HOME_BASE = "home_base"
 
+
+# Enumeration for Ambulance Scene States
 class State(Enum):
     ZOMBIE = "zombie"
     HEALTHY = "healthy"

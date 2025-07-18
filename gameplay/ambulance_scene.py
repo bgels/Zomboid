@@ -14,7 +14,7 @@ class AmbulanceScene:
         self.suggest = suggest
         self.widgets = []
         self.humanoid = self.data_parser.get_random()
-
+        
         user_buttons = [
             ("Skip", lambda: [self.scorekeeper.skip(self.humanoid), self.update_ui(), self.get_next()]),
             ("Squish", lambda: [self.scorekeeper.squish(self.humanoid), self.update_ui(), self.get_next()]),

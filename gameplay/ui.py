@@ -4,6 +4,7 @@ from ui_elements.clock import Clock
 from gameplay.ambulance_scene import AmbulanceScene
 from gameplay.forager_scene import ForagerScene
 from gameplay.home_base_scene import HomeBaseScene
+from gameplay.enums import Scene
 
 class UI(object):
     def __init__(self, data_parser=None, scorekeeper=None, data_fp=None, suggest=None, log=None):
@@ -20,25 +21,33 @@ class UI(object):
         # Scene switch buttons
         button_frame = tk.Frame(self.root)
         button_frame.pack(side=tk.TOP, pady=10)
-        tk.Button(button_frame, text="Ambulance", command=lambda: self.show_scene('ambulance')).pack(side=tk.LEFT, padx=5)
-        tk.Button(button_frame, text="Forager", command=lambda: self.show_scene('forager')).pack(side=tk.LEFT, padx=5)
-        tk.Button(button_frame, text="Home Base", command=lambda: self.show_scene('home_base')).pack(side=tk.LEFT, padx=5)
+        tk.Button(button_frame, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE)).pack(side=tk.LEFT, padx=5)
+        tk.Button(button_frame, text="Forager", command=lambda: self.show_scene(Scene.FORAGER)).pack(side=tk.LEFT, padx=5)
+        tk.Button(button_frame, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE)).pack(side=tk.LEFT, padx=5)
 
         self.data_parser = data_parser
         self.data_fp = data_fp
         self.scorekeeper = scorekeeper
         self.log = log
         self.suggest = suggest
-        self.current_scene = None
-        self.show_scene('ambulance')
+        
+        # change active_scene + active_scene_name into
+        # home_base constructor + Scene.HOME_BASE 
+        # when finished building the home_base scene
+        self.active_scene      = AmbulanceScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.log, self.suggest)
+        self.active_scene_name = Scene.AMBULANCE
+        self.show_scene(self.active_scene_name)
         self.root.mainloop()
 
-    def show_scene(self, scene_name):
-        if self.current_scene:
-            self.current_scene.destroy()  # Remove current scene's widgets
-        if scene_name == 'ambulance':
-            self.current_scene = AmbulanceScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.log, self.suggest)
-        elif scene_name == 'forager':
-            self.current_scene = ForagerScene(self.root)
-        elif scene_name == 'home_base':
-            self.current_scene = HomeBaseScene(self.root)
+    def show_scene(self, scene: Scene):
+        if scene == self.active_scene_name:
+            return
+        if self.active_scene is not None:
+            self.active_scene.destroy()
+        if scene is Scene.AMBULANCE:
+            self.active_scene = AmbulanceScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.log, self.suggest)
+        elif scene is Scene.FORAGER:
+            self.active_scene = ForagerScene(self.root)
+        elif scene is Scene.HOME_BASE:
+            self.active_scene = HomeBaseScene(self.root)
+        self.active_scene_name = scene
