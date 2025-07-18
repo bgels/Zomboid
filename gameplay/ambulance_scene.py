@@ -3,9 +3,10 @@ from ui_elements.ambulance_scene.capacity_meter import AmbulanceCapacityMeter
 from ui_elements.ambulance_scene.game_viewer import AmbulanceGameViewer
 from ui_elements.ambulance_scene.machine_menu import AmbulanceMachineMenu
 from os.path import join
+from gameplay.enums import ActionCost
 
 class AmbulanceScene:
-    def __init__(self, root, data_fp, data_parser, scorekeeper, log=None, suggest=None):
+    def __init__(self, root, data_fp, data_parser, scorekeeper, clock, log=None, suggest=None):
         self.root = root
         self.data_fp = data_fp
         self.data_parser = data_parser
@@ -14,12 +15,13 @@ class AmbulanceScene:
         self.suggest = suggest
         self.widgets = []
         self.humanoid = self.data_parser.get_random()
+        self.clock = clock
         
         user_buttons = [
-            ("Skip", lambda: [self.scorekeeper.skip(self.humanoid), self.update_ui(), self.get_next()]),
-            ("Squish", lambda: [self.scorekeeper.squish(self.humanoid), self.update_ui(), self.get_next()]),
-            ("Save", lambda: [self.scorekeeper.save(self.humanoid), self.update_ui(), self.get_next()]),
-            ("Scram", lambda: [self.scorekeeper.scram(self.humanoid), self.update_ui(), self.get_next()])
+            ("Skip", lambda: [self.scorekeeper.skip(self.humanoid), self.update_ui(), self.clock.update_time(ActionCost.SKIP.value), self.get_next()]),
+            ("Squish", lambda: [self.scorekeeper.squish(self.humanoid), self.update_ui(), self.clock.update_time(ActionCost.SQUISH.value), self.get_next()]),
+            ("Save", lambda: [self.scorekeeper.save(self.humanoid), self.update_ui(), self.clock.update_time(ActionCost.SAVE.value), self.get_next()]),
+            ("Scram", lambda: [self.scorekeeper.scram(self.humanoid), self.update_ui(), self.clock.update_time(ActionCost.SCRAM.value), self.get_next()])
         ]
         self.button_menu = AmbulanceButtonMenu(root, user_buttons)
         self.capacity_meter = AmbulanceCapacityMeter(root, 1280, 800, 10)
@@ -51,6 +53,10 @@ class AmbulanceScene:
             self.humanoid = humanoid
             fp = join(self.data_fp, self.humanoid.fp)
             self.game_viewer.create_photo(fp)
+        self.disable_buttons()
+    
+    def disable_buttons(self):
+        remaining = len(self.data_parser.unvisited)
         self.button_menu.disable_buttons(self.scorekeeper.remaining_time, remaining, self.scorekeeper.at_capacity())
 
     def destroy(self):

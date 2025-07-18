@@ -30,10 +30,13 @@ class ScoreKeeper(object):
             "killed": 0,
             "saved": 0,
         }
-        self.remaining_time = int(self.shift_len)  # minutes
+        self.remaining_time = 1000  # placeholder (in minutes)
         
         self.all_logs.append(self.logger)
         self.logger = []
+
+    def update_remaining_time(self, time):
+        self.remaining_time = time
     
     def log(self, humanoid, action):
         """
@@ -79,7 +82,7 @@ class ScoreKeeper(object):
         """
         self.log(humanoid, 'save')
         
-        self.remaining_time -= ActionCost.SAVE.value
+        
         if humanoid.is_zombie():
             self.ambulance["zombie"] += 1
         elif humanoid.is_injured():
@@ -94,7 +97,7 @@ class ScoreKeeper(object):
         """
         self.log(humanoid, 'squish')
         
-        self.remaining_time -= ActionCost.SQUISH.value
+      
         if not (humanoid.is_zombie() or humanoid.is_corpse()):
             self.scorekeeper["killed"] += 1
 
@@ -105,7 +108,7 @@ class ScoreKeeper(object):
         """
         self.log(humanoid, 'skip')
         
-        self.remaining_time -= ActionCost.SKIP.value
+    
         if humanoid.is_injured():
             self.scorekeeper["killed"] += 1
 
@@ -117,7 +120,7 @@ class ScoreKeeper(object):
         if humanoid:
             self.log(humanoid, 'scram')
         
-        self.remaining_time -= ActionCost.SCRAM.value
+
         if self.ambulance["zombie"] > 0:
             self.scorekeeper["killed"] += self.ambulance["injured"] + self.ambulance["healthy"]
         else:
