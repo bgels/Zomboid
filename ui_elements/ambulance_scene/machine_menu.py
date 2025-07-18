@@ -1,7 +1,7 @@
 import tkinter as tk
 
 
-class MachineMenu(object):
+class AmbulanceMachineMenu(object):
     def __init__(self, root, items):
         self.canvas = tk.Canvas(root, width=500, height=80)
         self.canvas.place(x=450, y=720)

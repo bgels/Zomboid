@@ -5,12 +5,13 @@ from PIL import ImageTk, Image
 from gameplay.enums import ActionCost
 
 
-class ButtonMenu(object):
+class AmbulanceButtonMenu(object):
     def __init__(self, root, items):
         self.canvas = tk.Canvas(root, width=500, height=80)
         self.canvas.place(x=100, y=150)
         self.buttons = create_buttons(self.canvas, items)
-        create_menu(self.buttons)
+        create_menu(self.buttons, self)
+        self.logo = None
 
     def disable_buttons(self, remaining_time, remaining_humanoids, at_capacity):
         print(f"remaining_time: {remaining_time}, remaining_humanoids: {remaining_humanoids}, at_capacity: {at_capacity}")
@@ -41,11 +42,16 @@ def create_buttons(canvas, items):
     return buttons
 
 
-def create_menu(buttons):
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'graphics', 'logo.png')
-    logo = ImageTk.PhotoImage(Image.open(path).resize((300, 50), Image.LANCZOS))
-    label = tk.Label(image=logo)
-    label.image = logo
+def create_menu(buttons, parent=None):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../graphics', 'logo.png')
+    try:
+        resample = Image.Resampling.LANCZOS
+    except AttributeError:
+        resample = Image.LANCZOS
+    logo = ImageTk.PhotoImage(Image.open(path).resize((300, 50), resample))
+    label = tk.Label(buttons[0].master, image=logo)
+    if parent is not None:
+        parent.logo = logo
 
     # Position image
     label.place(x=10, y=10)
