@@ -39,6 +39,7 @@ class UI(object):
         # when finished building the home_base scene
         self.active_scene      = HomeBaseScene(self.root, self.clock)
         self.active_scene_name = Scene.HOME_BASE
+        self.clock.update_scene(self.active_scene)
         self.show_scene(self.active_scene_name)
         self.root.mainloop()
 

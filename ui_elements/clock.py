@@ -1,5 +1,7 @@
 import tkinter as tk
 from datetime import datetime, timedelta
+from gameplay.enums import Scene
+import gameplay.ambulance_scene
 
 class Clock:
     def __init__(self, root, width, height, current_scene, scorekeeper):
@@ -13,6 +15,7 @@ class Clock:
         self.day_over = False
         self.current_scene = current_scene
         self.scorekeeper = scorekeeper
+        self.tick_amount = 60 #how much time we want to tick every second (set to 60 rn to speed up testing)
 
         self.label = tk.Label(
             root,
@@ -30,37 +33,43 @@ class Clock:
 
     #the normal ticking of time. 1 second = 20 minutes in game, 7am-9pm.
     def tick(self):
-        if self.current_time < self.end_time - timedelta(minutes = 20):
-            self.current_time += timedelta(minutes=20)
+        if self.current_time < self.end_time - timedelta(minutes = self.tick_amount):
+            self.current_time += timedelta(minutes=self.tick_amount)
             self.label.config(text = self.format_time(self.current_time))
             self.root.after(1000, self.tick)  # 1 second = 20 minutes
         else:
             self.label.config(text = self.format_time(datetime.strptime("21:00", "%H:%M")))
+            self.current_time = self.end_time
             self.day_over = True
 
         #update time in scorekeeper too
         self.scorekeeper.update_remaining_time(self.get_time_left())
 
         #check if buttons need to be disabled
-        if(type(self.current_scene) == 'ambulance_scene'):
+        if type(self.current_scene) is gameplay.ambulance_scene.AmbulanceScene:
             self.current_scene.disable_buttons()
+            if (self.day_over):
+                self.current_scene.end_day()
 
-    #manually update time, usually from button presses. updates scorekeeper time too
+    #manually update time, usually from button presses. updates scorekeeper time too. CURRENTLY NOT IN USE!!!!!
     def update_time(self, time):
-        """Advance time manually by 20 minutes."""
+        #advance time manually
         if self.current_time < self.end_time - timedelta(minutes = time):
             self.current_time += timedelta(minutes=time)
             self.label.config(text=self.format_time(self.current_time))
         else:
             self.label.config(text = self.format_time(datetime.strptime("21:00", "%H:%M")))
+            self.current_time = self.end_time
             self.day_over = True
 
         #update time in scorekeeper
         self.scorekeeper.update_remaining_time(self.get_time_left())
 
         #check if buttons need to be disabled
-        if(type(self.current_scene) == 'ambulance_scene'):
+        if type(self.current_scene) is gameplay.ambulance_scene.AmbulanceScene:
             self.current_scene.disable_buttons()
+            if (self.day_over):
+                self.current_scene.end_day()
 
     #check if an action has enough time left, probably gonna use this to disable buttons and stuff
     def get_time_left(self):

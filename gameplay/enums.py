@@ -21,7 +21,7 @@ class ActionState(Enum):
     SCRAM = 'scram'
     
 class ActionCost(Enum):
-    SAVE = 30
-    SQUISH = 5
-    SKIP = 15
-    SCRAM = 120
+    SAVE = 0 #30
+    SQUISH = 0 #5
+    SKIP = 0 #15
+    SCRAM = 0 #120
