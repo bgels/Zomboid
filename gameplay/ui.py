@@ -12,18 +12,16 @@ from endpoints.data_parser import DataParser
 
 class UI(object):
     def __init__(self, data_parser=None, scorekeeper=None, data_fp=None, suggest=None, log=None):
-        print("UI: __init__ started.") # <--- ADD THIS
         # Base window setup
         w, h = 1280, 800
         self.root = tk.Tk()
         self.root.title("Beaverworks SGAI 2023 - Dead or Alive")
         self.root.geometry(f"{w}x{h}")
         self.root.resizable(False, False)
-        print("UI: Tkinter root window created.") # <--- ADD THIS
 
         # Persistent clock
-        self.clock = Clock(self.root, w, h, 12, 0) # Ensure Clock's init doesn't have issues
-        print("UI: Clock initialized.") # <--- ADD THIS
+        # The Clock object itself doesn't manage time, the UI class will.
+        self.clock = Clock(self.root, w, h, 12, 0)
 
         # Scene switch buttons
         button_frame = tk.Frame(self.root)
@@ -38,84 +36,129 @@ class UI(object):
         self.log = log
         self.suggest = suggest
 
+        # Bind the custom event from SummaryScene to a handler method
         self.root.bind("<<StartNewDay>>", self._handle_start_new_day)
 
-        self.game_hour = 12
+        # --- NEW GAME TIME MANAGEMENT ATTRIBUTES ---
+        self.game_hour = 12 # Start of the day (e.g., 12 PM or 12 AM, adjust as needed)
         self.game_minute = 0
-        self.day_end_hour = 18
-        self.game_time_update_interval_ms = 1000
-        self.game_minute_increment_per_interval = 10
-        self.game_timer_id = None
+        self.day_end_hour = 18 # Example: Day ends at 6 PM (18:00)
+        self.game_time_update_interval_ms = 1000 # Update game time every 1000 ms (1 second real time)
+                                                 # This could represent 1 game minute or more.
+        self.game_minute_increment_per_interval = 10 # Example: Each real second advances game time by 10 minutes
+        self.game_timer_id = None # To store the ID of the root.after() call for cancellation
 
         # Initialize the first scene.
-        # IMPORTANT: Ensure data_fp, data_parser, scorekeeper, log, suggest are not None
-        # when AmbulanceScene is initialized, otherwise it might crash internally.
-        # If these are None, you might need to instantiate them before passing.
-        # For example:
-        # if self.data_parser is None:
-        #     self.data_parser = DataParser(data_fp="path/to/your/data") # You'll need a real path here
-        # if self.scorekeeper is None:
-        #     self.scorekeeper = ScoreKeeper(shift_len=600, capacity=10) # Example values
-        
-        # Current initialization of AmbulanceScene
         self.active_scene      = AmbulanceScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.log, self.suggest)
         self.active_scene_name = Scene.AMBULANCE
-        print(f"UI: Initial scene set to {self.active_scene_name.value}.") # <--- ADD THIS
         self.show_scene(self.active_scene_name)
-        print("UI: show_scene called for initial scene.") # <--- ADD THIS
 
-        self._start_game_time_loop()
-        print("UI: Game time loop started.") # <--- ADD THIS
+        # Start the game time loop
+        self._start_game_time_loop() # <--- NEW LINE
 
-        print("UI: Calling root.mainloop()...") # <--- ADD THIS
         self.root.mainloop()
-        print("UI: root.mainloop() exited.") # <--- ADD THIS (This will only print after the window is closed)
 
     def _start_game_time_loop(self):
-        print("Game Time Loop: Starting...") # <--- ADD THIS
+        """Starts the periodic update of game time and the clock display."""
+        # Cancel any existing timer to prevent multiple loops running
         if self.game_timer_id:
             self.root.after_cancel(self.game_timer_id)
+
+        # Schedule the _update_game_time method to run after the specified interval
         self.game_timer_id = self.root.after(self.game_time_update_interval_ms, self._update_game_time)
-        print(f"Game Time Loop: Day ends at {self.day_end_hour}:00.")
+        print(f"Game time loop started. Day ends at {self.day_end_hour}:00.")
+
 
     def _update_game_time(self):
-        # ... (rest of the method, already has print for game time) ...
-        pass
+        """
+        Increments game time, updates the clock display, and checks for end-of-day.
+        This method is called periodically by root.after().
+        """
+        # Increment game minutes
+        self.game_minute += self.game_minute_increment_per_interval
+        if self.game_minute >= 60:
+            self.game_minute = 0
+            self.game_hour += 1
+
+        # Handle hour rollover (e.g., 24:00 becomes 00:00)
+        if self.game_hour >= 24:
+            self.game_hour = 0 # Or handle multiple days if your game supports it
+
+        # Update the visual clock display
+        self.clock.update_time(self.game_hour, self.game_minute)
+        
+        print(f"Game Time: {self.game_hour:02d}:{self.game_minute:02d}") # For debugging
+
+        # Check for end of day
+        if self.game_hour >= self.day_end_hour and self.game_minute >= 0: # Day ends at or after day_end_hour
+            print("End of day reached! Transitioning to Summary Scene.")
+            self._stop_game_time_loop() # Stop the timer
+            self.show_scene(Scene.SUMMARY) # Trigger the SummaryScene
+        else:
+            # Reschedule this method to run again if the day hasn't ended
+            self.game_timer_id = self.root.after(self.game_time_update_interval_ms, self._update_game_time)
 
     def _stop_game_time_loop(self):
-        print("Game Time Loop: Stopping...") # <--- ADD THIS
+        """Stops the periodic game time updates."""
         if self.game_timer_id:
             self.root.after_cancel(self.game_timer_id)
             self.game_timer_id = None
-            print("Game Time Loop: Stopped.")
+            print("Game time loop stopped.")
 
     def show_scene(self, scene: Scene):
-        print(f"UI: Attempting to show scene: {scene.value}") # <--- ADD THIS
+        """
+        Switches to and displays the specified game scene.
+        Destroys the current scene's widgets before loading the new one.
+        """
         if scene == self.active_scene_name:
-            print(f"UI: Scene {scene.value} is already active.") # <--- ADD THIS
             return
         if self.active_scene is not None:
-            print(f"UI: Destroying previous scene: {self.active_scene_name.value}") # <--- ADD THIS
             self.active_scene.destroy()
 
+        # Instantiate the new scene based on the provided scene enum
         if scene is Scene.AMBULANCE:
             self.active_scene = AmbulanceScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.log, self.suggest)
         elif scene is Scene.FORAGER:
+            # If ForagerScene needs scorekeeper/data_parser later, you'd add them here
             self.active_scene = ForagerScene(self.root)
         elif scene is Scene.HOME_BASE:
+            # If HomeBaseScene needs scorekeeper/data_parser later, you'd add them here
             self.active_scene = HomeBaseScene(self.root)
-            self._start_game_time_loop()
+            # When returning to Home Base, restart the game time loop
+            self._start_game_time_loop() # <--- NEW: Restart time when starting a new day
         elif scene is Scene.SUMMARY:
             self.active_scene = SummaryScene(self.root, self.scorekeeper, self.data_parser)
-            self._stop_game_time_loop()
+            self._stop_game_time_loop() # <--- NEW: Stop time when showing summary
         else:
-            print(f"UI: Unknown scene type: {scene}")
+            print(f"Unknown scene type: {scene}")
             return
 
         self.active_scene_name = scene
-        print(f"UI: Successfully switched to scene: {self.active_scene_name.value}") # <--- ADD THIS
 
     def _handle_start_new_day(self, event=None):
-        print("UI: Handling Start New Day event.") # <--- ADD THIS
-        # ... (rest of the method) ...
-        pass
+        """
+        Handles the custom event triggered by SummaryScene's "Start New Day" button.
+        Resets game state for a new day and switches back to the HOME_BASE scene.
+        """
+        print("Starting a new day...")
+        
+        # Reset game time for the new day
+        self.game_hour = 12 # Reset to start of day
+        self.game_minute = 0
+        self.clock.update_time(self.game_hour, self.game_minute) # Update clock display immediately
+
+        # Reset the ScoreKeeper for the new day
+        if self.scorekeeper:
+            self.scorekeeper.reset_day()
+        else:
+            print("Warning: ScoreKeeper not initialized, cannot reset for new day.")
+        
+        # Reset the DataParser if it holds any day-specific data
+        if self.data_parser:
+            self.data_parser.reset_day_data()
+        else:
+            print("Warning: DataParser not initialized, cannot reset for new day.")
+
+        # Switch back to the initial game scene (HOME_BASE)
+        # This will also restart the game time loop via the show_scene method
+        self.show_scene(Scene.HOME_BASE)
