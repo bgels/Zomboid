@@ -5,7 +5,7 @@ class Scene(Enum):
     AMBULANCE = "ambulance"
     FORAGER = "forager"
     HOME_BASE = "home_base"
-    summary = "summary"
+    SUMMARY = "summary"
 
 
 # Enumeration for Ambulance Scene States
