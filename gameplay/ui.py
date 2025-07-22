@@ -15,8 +15,8 @@ class UI(object):
         self.root.geometry(f"{w}x{h}")
         self.root.resizable(False, False)
 
-        # Persistent clock
-        self.clock = Clock(self.root, w, h, 12, 0)
+
+        
 
         # Scene switch buttons
         button_frame = tk.Frame(self.root)
@@ -30,12 +30,16 @@ class UI(object):
         self.scorekeeper = scorekeeper
         self.log = log
         self.suggest = suggest
-        
+
+        # Persistent clock
+        self.clock = Clock(self.root, w, h, Scene.HOME_BASE, self.scorekeeper)
+
         # change active_scene + active_scene_name into
         # home_base constructor + Scene.HOME_BASE 
         # when finished building the home_base scene
-        self.active_scene      = AmbulanceScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.log, self.suggest)
-        self.active_scene_name = Scene.AMBULANCE
+        self.active_scene      = HomeBaseScene(self.root, self.clock)
+        self.active_scene_name = Scene.HOME_BASE
+        self.clock.update_scene(self.active_scene)
         self.show_scene(self.active_scene_name)
         self.root.mainloop()
 
@@ -45,9 +49,10 @@ class UI(object):
         if self.active_scene is not None:
             self.active_scene.destroy()
         if scene is Scene.AMBULANCE:
-            self.active_scene = AmbulanceScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.log, self.suggest)
+            self.active_scene = AmbulanceScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.clock, self.log, self.suggest)
         elif scene is Scene.FORAGER:
-            self.active_scene = ForagerScene(self.root)
+            self.active_scene = ForagerScene(self.root, self.clock)
         elif scene is Scene.HOME_BASE:
-            self.active_scene = HomeBaseScene(self.root)
+            self.active_scene = HomeBaseScene(self.root, self.clock)
         self.active_scene_name = scene
+        self.clock.update_scene(self.active_scene)

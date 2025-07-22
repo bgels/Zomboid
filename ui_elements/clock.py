@@ -1,52 +1,102 @@
 import tkinter as tk
-import os
-import math
+from datetime import datetime, timedelta
+from gameplay.enums import Scene
+import gameplay.ambulance_scene
+
+class Clock:
+    def __init__(self, root, width, height, current_scene, scorekeeper):
+        self.root = root
+        self.width = width
+        self.height = height
+
+        self.start_time = datetime.strptime("07:00", "%H:%M")
+        self.end_time = datetime.strptime("21:00", "%H:%M")
+        self.current_time = self.start_time
+        self.day_over = False
+        self.current_scene = current_scene
+        self.scorekeeper = scorekeeper
+        self.tick_amount = 30 #how much time we want to tick every second (set to 60 rn to speed up testing)
+
+        self.label = tk.Label(
+            root,
+            text=self.format_time(self.current_time),
+            font=("Courier", 48),
+            bg="black",
+            fg="red"
+        )
+        self.label.place(relx=1.0, rely=1.0, anchor="se", x=-20, y=-20)  # bottom right with padding
+
+        self.tick()
+
+    def format_time(self, dt):
+        return dt.strftime("%I:%M %p").lstrip("0")
+
+    #the normal ticking of time. 1 second = 20 minutes in game, 7am-9pm.
+    def tick(self):
+        if self.current_time < self.end_time - timedelta(minutes = self.tick_amount):
+            self.current_time += timedelta(minutes=self.tick_amount)
+            self.label.config(text = self.format_time(self.current_time))
+            self.root.after(1000, self.tick)  # 1 second = 20 minutes
+        else:
+            self.label.config(text = self.format_time(datetime.strptime("21:00", "%H:%M")))
+            self.current_time = self.end_time
+            self.day_over = True
+
+        #update time in scorekeeper too
+        self.scorekeeper.update_remaining_time(self.get_time_left())
+
+        #check if buttons need to be disabled
+        if type(self.current_scene) is gameplay.ambulance_scene.AmbulanceScene:
+            self.current_scene.disable_buttons()
+            if (self.day_over):
+                self.current_scene.end_day()
+
+    #manually update time, usually from button presses. updates scorekeeper time too. CURRENTLY NOT IN USE!!!!!
+    def update_time(self, time):
+        #advance time manually
+        if self.current_time < self.end_time - timedelta(minutes = time):
+            self.current_time += timedelta(minutes=time)
+            self.label.config(text=self.format_time(self.current_time))
+        else:
+            self.label.config(text = self.format_time(datetime.strptime("21:00", "%H:%M")))
+            self.current_time = self.end_time
+            self.day_over = True
+
+        #update time in scorekeeper
+        self.scorekeeper.update_remaining_time(self.get_time_left())
+
+        #check if buttons need to be disabled
+        if type(self.current_scene) is gameplay.ambulance_scene.AmbulanceScene:
+            self.current_scene.disable_buttons()
+            if (self.day_over):
+                self.current_scene.end_day()
+
+    #check if an action has enough time left, probably gonna use this to disable buttons and stuff
+    def get_time_left(self):
+        delta = self.end_time - self.current_time
+        return int(delta.total_seconds() // 60)  # minutes left
+    
+    #convert datetime to int in minutes
+    def convert(self, time):
+        return int(time.total_seconds() // 60)
+    
+    #update which scene is currently on, used to disable correct buttons
+    def update_scene(self, scene):
+        self.current_scene = scene
+        print(self.current_scene)
 
 
-# class
-class Clock(object):
-    def __init__(self, root, w, h, init_h, init_m):
-        self.canvas = tk.Canvas(root, width=math.floor(0.2 * w), height=math.floor(0.3 * h))
-        self.canvas.place(x=math.floor(0.75 * w), y=50)
-        self.sticks = None
-        self.image = None
-        self.x = 150  # Center Point x
-        self.y = 150  # Center Point
-        self.length = [30, 55]  # Stick Length
-        self.width = [3, 6]
-        self.fill = ['red', 'midnight blue']
+if __name__ == '__main__':
+    root = tk.Tk()
+    screen_width = root.winfo_screenwidth()
+    screen_height = root.winfo_screenheight()
+    root.geometry(f"{screen_width}x{screen_height}")
+    root.configure(bg='black')
+    root.title("Digital Clock")
 
-        self.render()
-        self.update_time(init_h, init_m)
+    clock = Clock(root, screen_width, screen_height)
 
-    def render(self):
-        tk.Label(self.canvas, text="Remaining time", font=("Arial", 15)).place(x=80, y=30)
-        self.generate_bg()
-        self.generate_clock_hands()
-        return
-
-    def generate_bg(self):
-        self.image = tk.PhotoImage(file=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'graphics', 'clock.gif'))  #'/home/ly30959/catkin_ws/SGAI_2023/data/clock.gif')
-        self.canvas.create_image(self.x, self.y, image=self.image)
-        return
-
-    def generate_clock_hands(self):
-        self.sticks = []
-        for i in range(2):
-            store = self.canvas.create_line(self.x, self.y, self.x + self.length[i], self.y + self.length[i],
-                                            width=self.width[i-1], fill=self.fill[i])
-            self.sticks.append(store)
-        return
-
-    def update_time(self, h, m):
-        now = (h * 5, m)
-        # Changing Stick Coordinates
-        for n, i in enumerate(now):
-            x, y = self.canvas.coords(self.sticks[n])[0:2]
-            cr = [x, y, self.length[n] * math.cos(math.radians(i * 6) - math.radians(90)) + self.x,
-                  self.length[n] * math.sin(math.radians(i * 6) - math.radians(90)) + self.y]
-            self.canvas.coords(self.sticks[n], tuple(cr))
-        return
+    root.mainloop()
 
 
 # # Main Function Trigger
