@@ -4,6 +4,7 @@ from ui_elements.clock import Clock
 from gameplay.ambulance_scene import AmbulanceScene
 from gameplay.forager_scene import ForagerScene
 from gameplay.home_base_scene import HomeBaseScene
+from gameplay.supply_runner_scene import SupplyRunnerScene
 from gameplay.enums import Scene
 
 class UI(object):
@@ -24,6 +25,7 @@ class UI(object):
         tk.Button(button_frame, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE)).pack(side=tk.LEFT, padx=5)
         tk.Button(button_frame, text="Forager", command=lambda: self.show_scene(Scene.FORAGER)).pack(side=tk.LEFT, padx=5)
         tk.Button(button_frame, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE)).pack(side=tk.LEFT, padx=5)
+        tk.Button(button_frame, text = "Supply Runner", command=lambda: self.show_scene(Scene.SUPPLY_RUNNER)).pack(side=tk.LEFT, padx=5)
 
         self.data_parser = data_parser
         self.data_fp = data_fp
@@ -54,5 +56,7 @@ class UI(object):
             self.active_scene = ForagerScene(self.root, self.clock)
         elif scene is Scene.HOME_BASE:
             self.active_scene = HomeBaseScene(self.root, self.clock)
+        elif scene is Scene.SUPPLY_RUNNER:
+            self.active_scene = SupplyRunnerScene(self.root, self.clock)
         self.active_scene_name = scene
         self.clock.update_scene(self.active_scene)
