@@ -1,0 +1,79 @@
+# ui_pieces/people_panel.py
+import tkinter as tk
+from functools import partial
+from gameplay.enums import State
+
+class PeoplePanel:
+    """
+    Scrollable roster of survivors.
+      panel = PeoplePanel(parent)
+      panel.add_humanoid(h)  # call when ambulance saves someone
+    """
+
+    def __init__(self, parent, x=50, y=225, w=400, h=500):
+        outer = tk.Frame(parent)
+        outer.place(x=x, y=y, width=w, height=h)
+        self.canvas = tk.Canvas(outer, highlightthickness=0)
+        self.vsb    = tk.Scrollbar(outer, orient="vertical",
+                                   command=self.canvas.yview)
+        self.canvas.configure(yscrollcommand=self.vsb.set)
+
+        self.vsb.pack(side="right", fill="y")
+        self.canvas.pack(side="left", fill="both", expand=True)
+
+
+        self.inner = tk.Frame(self.canvas)
+        self.canvas.create_window((0, 0), window=self.inner, anchor="nw")
+        self.inner.bind("<Configure>",
+                        lambda e: self.canvas.configure(
+                            scrollregion=self.canvas.bbox("all")))
+
+        self.widgets = [outer, self.canvas, self.vsb, self.inner]
+        
+
+
+
+    def add_humanoid(self, h):
+        """Add one Humanoid row to the panel."""
+        row = tk.Frame(self.inner, bd=1, relief="ridge", padx=4, pady=2)
+        row.pack(fill="x", pady=2)
+
+
+        tk.Label(row, text=h.fp.split("/")[-1]).pack(side="left", padx=4)
+        tk.Label(row, text=h.state).pack(side="left", padx=4)
+        tk.Label(row, text=h.profession).pack(side="left", padx=4)
+
+
+        spec = f"A:{h.ambulance_competency}  S:{h.supply_running_competency}  F:{h.foraging_competency}"
+        tk.Label(row, text=spec, font=("Consolas", 8)).pack(side="left", padx=4)
+
+        # Kick / Kill buttons
+        kick = tk.Button(row, text="Kick",
+                         state=("disabled" if h.is_zombie() else "normal"),
+                         command=partial(self._kick, h, row))
+        kill = tk.Button(row, text="Kill",
+                         state=("normal" if h.is_zombie() else "disabled"),
+                         command=partial(self._kill, h, row))
+        kill.pack(side="right", padx=2)
+        kick.pack(side="right", padx=2)
+
+
+    def _kick(self, h, row):
+        print("kick", h.fp)
+        row.destroy()
+
+    def _kill(self, h, row):
+        print("kill", h.fp)
+        row.destroy()
+
+    ## Internal
+    def move(self, x, y):
+        self.widgets[0].place_configure(x=x, y=y)
+
+    def resize(self, w, h):
+        self.widgets[0].place_configure(width=w, height=h)
+
+    def destroy(self):
+        for w in self.widgets:
+            w.destroy()
+        self.widgets.clear()

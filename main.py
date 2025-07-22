@@ -10,6 +10,7 @@ from gameplay.ui import UI
 from gameplay.enums import ActionCost
 from model_training.rl_training import train
 
+from gameplay.ui import UI
 
 class Main(object):
     """
@@ -69,7 +70,9 @@ class Main(object):
             print(self.scorekeeper.get_score())
         else: # Launch UI gameplay
             self.ui = UI(self.data_parser, self.scorekeeper, self.data_fp, log = log, suggest = True)
-
+            
+            #OLD (LAUNCH AMBULANCE UI)
+            #self.ui = UI(self.data_parser, self.scorekeeper, self.data_fp, log = log, suggest = True)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(

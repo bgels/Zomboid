@@ -1,12 +1,40 @@
+
 import tkinter as tk
+from ui_elements.camp_scene.people_panel  import PeoplePanel
+from ui_elements.camp_scene.console_log   import ConsoleLog
+from ui_elements.camp_scene.status_box    import StatusBox
+from ui_elements.camp_scene.nav_buttons   import NavButtons
+
+
+from pathlib import Path, PurePath
+from PIL import Image, ImageTk
+
+_GRAPHICS = "ui_elements/camp_scene/graphics"
+
+def _png(name, cache={}):
+    if name not in cache:
+        cache[name] = ImageTk.PhotoImage(file =f"{_GRAPHICS}/{name}")
+    return cache[name]
+
 
 class HomeBaseScene:
     def __init__(self, root):
-        self.root = root
+        self.root    = root
         self.widgets = []
-        self.label = tk.Label(root, text="Welcome to Home Base!", font=("Arial", 24))
-        self.label.pack(pady=100)
-        self.widgets.append(self.label)
+        
+        bg = tk.Label(root, image=_png("mainmenu.png"))
+        bg.place(x=0, y=0, relwidth=1, relheight=1)
+        self.widgets.append(bg)
+        
+        self.people   = PeoplePanel(root)      ; self.widgets += self.people.widgets
+        self.console  = ConsoleLog(root)       ; self.widgets += self.console.widgets
+        self.status   = StatusBox(root)        ; self.widgets += self.status.widgets
+        self.nav      = NavButtons(root, callback=lambda i: print("nav", i)) ; self.widgets += self.nav.widgets
+    
+    def add_survivor(self, h):
+        self.people.add_humanoid(h)
+        
     def destroy(self):
-        for widget in self.widgets:
-            widget.destroy()
+        for w in self.widgets:
+            w.destroy()
+        self.widgets.clear()
