@@ -18,7 +18,12 @@ def _png(name, cache={}):
 
 
 class HomeBaseScene:
-    def __init__(self, root):
+    def __init__(self, root, scorekeeper):
+        self.scorekeeper = scorekeeper
+        
+        if scorekeeper is None:
+            raise ValueError("scorekeeper cannot be None in HomeBaseScene, Check UI initialization!!!")
+        
         self.root    = root
         self.widgets = []
         
@@ -26,10 +31,13 @@ class HomeBaseScene:
         bg.place(x=0, y=0, relwidth=1, relheight=1)
         self.widgets.append(bg)
         
-        self.people   = PeoplePanel(root)      ; self.widgets += self.people.widgets
+        self.people = PeoplePanel(root, scorekeeper)      ; self.widgets += self.people.widgets
+        for h in self.scorekeeper.camp_survivors:
+            self.people.add_humanoid(h)
+        
         self.console  = ConsoleLog(root)       ; self.widgets += self.console.widgets
         self.status   = StatusBox(root)        ; self.widgets += self.status.widgets
-        self.nav      = NavButtons(root, callback=lambda i: print("nav", i)) ; self.widgets += self.nav.widgets
+        self.nav      = NavButtons(root, callback=lambda i: print("nav", i), scorekeeper=scorekeeper) ; self.widgets += self.nav.widgets
     
     def add_survivor(self, h):
         self.people.add_humanoid(h)

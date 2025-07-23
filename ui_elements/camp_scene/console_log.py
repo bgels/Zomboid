@@ -1,5 +1,6 @@
 import tkinter as tk
 
+# WORK IN PROGRESS
 class ConsoleLog:
     """Scroll‑able text box beneath PeoplePanel."""
     def __init__(self, parent, x=25, y=0, w=450, h=200):

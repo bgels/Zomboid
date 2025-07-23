@@ -1,5 +1,6 @@
 from gameplay.enums import ActionCost, ActionState
 import pandas as pd
+from gameplay.humanoid import Humanoid
 
 MAP_ACTION_STR_TO_INT = {s.value:i for i,s in enumerate(ActionState)}
 MAP_ACTION_INT_TO_STR = [s.value for s in ActionState]
@@ -9,6 +10,7 @@ class ScoreKeeper(object):
         
         self.shift_len = int(shift_len)  # minutes
         self.capacity = capacity
+        self.camp_survivors: list[Humanoid] = []
         
         self.actions = 4
         
@@ -86,6 +88,7 @@ class ScoreKeeper(object):
             self.ambulance["injured"] += 1
         else:
             self.ambulance["healthy"] += 1
+        self.camp_survivors.append(humanoid) # PENDING REVIEW, MIGHT BE BROKEN (LOGIC ERRORS, SURVIVOR SHOULD BE CONVERTED TO ZOMBIE IF SAVED AS ZOMBIE ETC, WAITING 4 CHANGES)
 
     def squish(self, humanoid):
         """
@@ -126,6 +129,17 @@ class ScoreKeeper(object):
         self.ambulance["zombie"] = 0
         self.ambulance["injured"] = 0
         self.ambulance["healthy"] = 0
+    
+    # HOME BASE METHODS, PENDING TO MOVE TO HOME BASE SCENE
+    def kick(self, h):   self._safe_remove(h)
+    def kill(self, h):   self._safe_remove(h); self.scorekeeper["killed"] += 1
+    
+    
+    
+    def _safe_remove(self, h):
+        try:    self.camp_survivors.remove(h)
+        except ValueError: pass
+    # --- 
     
     def available_action_space(self):
         """

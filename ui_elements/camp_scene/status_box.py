@@ -1,4 +1,6 @@
 import tkinter as tk
+
+# WORK IN PROGRESS
 class StatusBox:
     def __init__(self, parent, x=807, y=107, w=430, h=223):
         self.widgets = []

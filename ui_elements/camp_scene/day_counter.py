@@ -1,4 +1,6 @@
 import tkinter as tk
+
+# WORK IN PROGRESS
 class DayCounter:
     """Tiny entry centred at top (527,0)."""
     def __init__(self, parent, x=0, y=0, w=225, h=74):

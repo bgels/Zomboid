@@ -80,7 +80,9 @@ class UI(object):
             self.active_scene = AmbulanceScene(self.content_frame, self.data_fp, self.data_parser, self.scorekeeper, self.log, self.suggest)
         elif scene is Scene.FORAGER:
             self.active_scene = ForagerScene(self.content_frame)
+        elif scene is Scene.HOME_BASE:
+            self.active_scene = HomeBaseScene(self.content_frame, self.scorekeeper)
         else:
-            self.active_scene = HomeBaseScene(self.content_frame)
+            raise ValueError(f"Unknown scene: {scene}")
 
         self.active_scene_name = scene

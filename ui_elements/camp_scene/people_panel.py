@@ -3,6 +3,9 @@ import tkinter as tk
 from functools import partial
 from gameplay.enums import State
 
+
+# WORK IN PROGRESS
+# TODO: Improve layout + size, make sure avaliable actions that can be taken on each humanoid is correct
 class PeoplePanel:
     """
     Scrollable roster of survivors.
@@ -10,7 +13,9 @@ class PeoplePanel:
       panel.add_humanoid(h)  # call when ambulance saves someone
     """
 
-    def __init__(self, parent, x=50, y=225, w=400, h=500):
+    def __init__(self, parent, scorekeeper, x=50, y=225, w=400, h=500):
+        self.scorekeeper = scorekeeper
+        
         outer = tk.Frame(parent)
         outer.place(x=x, y=y, width=w, height=h)
         self.canvas = tk.Canvas(outer, highlightthickness=0)
@@ -60,10 +65,12 @@ class PeoplePanel:
 
     def _kick(self, h, row):
         print("kick", h.fp)
+        self.scorekeeper.kick(h)
         row.destroy()
 
     def _kill(self, h, row):
         print("kill", h.fp)
+        self.scorekeeper.kill(h)
         row.destroy()
 
     ## Internal
