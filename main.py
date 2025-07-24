@@ -1,8 +1,9 @@
 import argparse
 import os
-import json 
-from firebase_admin import credentials, initialize_app, firestore, auth 
-
+# Removed Firebase imports as we are not using Firebase
+# import json
+# from firebase_admin import credentials, initialize_app, firestore, auth, exceptions
+# import uuid # Not needed for Firebase user ID generation
 
 from endpoints.data_parser import DataParser
 from endpoints.heuristic_interface import HeuristicInterface
@@ -22,49 +23,13 @@ class Main(object):
     def __init__(self, mode, log):
         print("Main: Main class __init__ started.")
 
-        # --- NEW: FIREBASE INITIALIZATION ---
-        self.db = None # Initialize Firestore database object
-        self.auth = None # Initialize Firebase Auth object
-        self.user_id = None # To store the authenticated user ID
-        self.app_id = os.getenv('__app_id', 'default-app-id') # Get app ID from environment
-
-        print("Main: Attempting Firebase initialization...")
-        try:
-            # The __firebase_config and __initial_auth_token are provided by the Canvas environment.
-            # We need to parse them and use them to initialize Firebase Admin SDK.
-            firebase_config_str = os.getenv('__firebase_config')
-            initial_auth_token_str = os.getenv('__initial_auth_token')
-
-            if firebase_config_str:
-                firebase_config = json.loads(firebase_config_str)
-                if not firestore._apps: # _apps is a private but useful way to check if an app exists
-                    initialize_app(options=firebase_config) # Initialize Firebase Admin SDK
-                self.db = firestore.client()
-                print("Main: Firebase App and Firestore initialized.")
-
-                # Authentication
-                if initial_auth_token_str:
-                    
-                    print("Main: Using __initial_auth_token (Firebase Admin doesn't directly 'sign in' with it like client SDK).")
-                    
-                    self.user_id = "default_user_python" # Placeholder. This needs to be dynamic.
-                    
-                    import uuid
-                    self.user_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, self.app_id + "user")) # Stable pseudo-UUID for user
-                    print(f"Main: User ID for Firestore: {self.user_id}")
-
-                else:
-                    # No initial auth token, might be an anonymous user or unauthenticated
-                    print("Main: No __initial_auth_token found. Using a generated unique ID for Firestore.")
-                    import uuid
-                    self.user_id = str(uuid.uuid4()) # Truly random for anonymous
-                    print(f"Main: Generated anonymous User ID: {self.user_id}")
-
-            else:
-                print("Main: __firebase_config not found. Firestore will not be available.")
-        except Exception as e:
-            print(f"Main: Error initializing Firebase: {e}")
-            print("Main: Firestore and Auth will not be available.")
+        # --- NO FIREBASE INITIALIZATION ---
+        # Removing all Firebase related initialization.
+        # db, user_id, app_id will no longer be passed to UI.
+        self.db = None
+        self.user_id = None
+        self.app_id = "your-game-app-id-local" # A fixed app ID for local file paths
+        print("Main: Firebase not in use. Using local file storage for stats.")
 
 
         self.data_fp = os.getenv("SGAI_DATA", default='data')
@@ -108,8 +73,6 @@ class Main(object):
                         self.scorekeeper.squish(humanoid)
                     elif action == ActionCost.SAVE:
                         self.scorekeeper.save(humanoid)
-                    elif action == ActionCost.SCRAM:
-                        self.scorekeeper.scram(humanoid)
                     else:
                         raise ValueError("Invalid action suggested")
             if log:
@@ -136,9 +99,8 @@ class Main(object):
             print(self.scorekeeper.get_score())
         else: # Launch UI gameplay (mode == 'user' by default)
             print("Main: Launching UI gameplay mode.")
-            # Pass the Firestore db and user_id to the UI constructor
-            self.ui = UI(self.data_parser, self.scorekeeper, self.data_fp, log = log, suggest = True,
-                         db=self.db, user_id=self.user_id, app_id=self.app_id) # <--- UPDATED UI CALL
+            # db, user_id, app_id are no longer passed as they are not used for local storage
+            self.ui = UI(self.data_parser, self.scorekeeper, self.data_fp, log = log, suggest = True)
             print("Main: UI instance created. If no window, check UI class prints.")
 
 
