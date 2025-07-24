@@ -246,5 +246,21 @@
         "medical_supplies": 0,
         "food_supplies": 0,
         "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T16:37:11.364533",
+        "dayNumber": 0,
+        "saved": 0,
+        "killed": 0,
+        "cumulativeReward": 0,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
     }
 ]

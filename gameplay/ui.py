@@ -41,8 +41,14 @@ class UI(object):
         self.log = log
         self.suggest = suggest
 
+        # Path for the local history JSON file
+        # This path points to 'game_history.json' at the project root level.
         self.history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game_history.json')
         print(f"UI: Local game history will be saved to: {self.history_file_path}")
+
+        # Initialize current_game_day_number by checking existing history
+        self.current_game_day_number = self._get_next_available_day_number()
+        print(f"UI: Starting game session at Day {self.current_game_day_number}")
 
         self.root.bind("<<StartNewDay>>", self._handle_start_new_day)
         self.root.bind("<<ShowHistoricalStats>>", self._handle_show_historical_stats)
@@ -67,6 +73,23 @@ class UI(object):
         print("UI: Calling root.mainloop()...")
         self.root.mainloop()
         print("UI: root.mainloop() exited.")
+
+    def _get_next_available_day_number(self):
+        """
+        Determines the next available day number based on existing data in the history file.
+        This ensures day numbers are continuous across game sessions.
+        """
+        if os.path.exists(self.history_file_path):
+            try:
+                with open(self.history_file_path, 'r') as f:
+                    historical_data = json.load(f)
+                if historical_data:
+                    # Find the maximum dayNumber recorded and add 1 for the next day
+                    max_day = max(d.get('dayNumber', -1) for d in historical_data) # Use -1 if dayNumber might be missing
+                    return max_day + 1
+            except json.JSONDecodeError:
+                print(f"Warning: History file '{self.history_file_path}' is empty or corrupted. Starting day count from 0.")
+        return 0 # If file doesn't exist, is empty, or corrupted, start from Day 0
 
     def _start_game_time_loop(self):
         print("Game Time Loop: Starting...")
@@ -106,43 +129,51 @@ class UI(object):
             print("Game Time Loop: Stopped.")
 
     def _save_daily_stats_to_local_file(self):
+        """
+        Saves the current day's statistics to the local game_history.json file.
+        It reads existing data, appends the new data, and then writes the complete list.
+        """
         try:
             final_scores = self.scorekeeper.get_score()
-            cumulative_reward = self.scorekeeper.get_cumulative_reward()
             ambulance_snapshot = self.scorekeeper.ambulance
 
             timestamp_str = datetime.datetime.now().isoformat()
-            day_number = len(self.scorekeeper.all_logs)
-
+            
             daily_stats_data = {
                 "timestamp": timestamp_str,
-                "dayNumber": day_number,
+                "dayNumber": self.current_game_day_number, # Use the managed current_game_day_number
                 "saved": final_scores.get("saved", 0),
                 "killed": final_scores.get("killed", 0),
-                "cumulativeReward": cumulative_reward, # Keeping for now, even if not plotted
                 "ambulanceContents": ambulance_snapshot,
                 "gameMode": "user",
-                # --- NEW: Supplies Collected (initialized to zero as requested) ---
-                "medical_supplies": 0,
-                "food_supplies": 0,
-                "tool_supplies": 0,
+                "medical_supplies": 0, # Placeholder
+                "food_supplies": 0,    # Placeholder
+                "tool_supplies": 0,    # Placeholder
             }
 
             historical_data = []
+            # Read existing data from the file if it exists and is valid
             if os.path.exists(self.history_file_path):
                 with open(self.history_file_path, 'r') as f:
                     try:
-                        historical_data = json.load(f)
+                        existing_data = json.load(f)
+                        if isinstance(existing_data, list): # Ensure it's a list
+                            historical_data = existing_data
+                        else:
+                            print(f"Warning: History file '{self.history_file_path}' contains invalid format (not a list). Starting new history.")
                     except json.JSONDecodeError:
-                        print(f"Warning: Existing history file '{self.history_file_path}' is empty or malformed. Starting new history.")
-                        historical_data = []
+                        print(f"Warning: History file '{self.history_file_path}' is empty or malformed. Starting new history.")
             
-            historical_data.append(daily_stats_data)
+            historical_data.append(daily_stats_data) # Append the new day's data
 
+            # Write the complete (updated) list back to the file, overwriting it
             with open(self.history_file_path, 'w') as f:
                 json.dump(historical_data, f, indent=4)
             
-            print(f"Local Storage: Daily stats for Day {day_number} saved successfully to {self.history_file_path}")
+            print(f"Local Storage: Daily stats for Day {self.current_game_day_number} saved successfully to {self.history_file_path}")
+
+            # Increment the day number for the *next* day of this game session
+            self.current_game_day_number += 1 
 
         except Exception as e:
             print(f"Local Storage Error: Failed to save daily stats: {e}")
@@ -193,6 +224,9 @@ class UI(object):
         else:
             print("Warning: DataParser not initialized, cannot reset for new day.")
 
+        # Note: self.current_game_day_number is incremented *after* saving in _save_daily_stats_to_local_file
+        # so it's already ready for the *next* day's save. No need to increment here.
+
         self.show_scene(Scene.HOME_BASE)
 
     def _handle_show_historical_stats(self, event=None):
@@ -202,3 +236,5 @@ class UI(object):
     def _handle_go_to_home_base(self, event=None):
         print("UI: Received signal to go to Home Base.")
         self.show_scene(Scene.HOME_BASE)
+
+

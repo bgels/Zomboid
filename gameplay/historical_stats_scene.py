@@ -74,7 +74,10 @@ class HistoricalStatsScene:
         df['killed'] = pd.to_numeric(df['killed'], errors='coerce').fillna(0)
         df['dayNumber'] = pd.to_numeric(df['dayNumber'], errors='coerce').fillna(0)
         
+        # --- NEW: Ensure data is sorted by dayNumber before plotting ---
         df = df.sort_values(by='dayNumber').reset_index(drop=True)
+        print(f"HistoricalStatsScene: Dataframe prepared and sorted. Days: {df['dayNumber'].tolist()}")
+
 
         self._plot_data(df)
 
@@ -82,42 +85,37 @@ class HistoricalStatsScene:
         """
         Generates and displays the Humanoids Saved vs Killed plot.
         """
-        # Close existing figure and destroy canvas if re-plotting
         if self.figure_canvas:
             self.figure_canvas.get_tk_widget().destroy()
             plt.close(self.figure_canvas.figure)
 
-        # Create a Matplotlib figure and single subplot
         fig, ax = plt.subplots(figsize=(10, 6), layout='constrained')
         fig.patch.set_facecolor('#ECECEC')
 
-        # Plot: Humanoids Saved vs Killed Over Days
         ax.plot(df['dayNumber'], df['saved'], marker='o', linestyle='-', color='green', label='Humanoids Saved')
         ax.plot(df['dayNumber'], df['killed'], marker='x', linestyle='--', color='red', label='Humanoids Killed')
         ax.set_title('Humanoids Saved vs Killed Over Days', fontsize=16, color='#333')
         ax.set_xlabel('Day Number', fontsize=12, color='#555')
         ax.set_ylabel('Count', fontsize=12, color='#555')
         ax.legend()
-        ax.grid(True, linestyle='--', alpha=0.7)
+        ax.grid(True, linestyle='--', alpha=0.7) # Both horizontal and vertical grid lines
         ax.set_facecolor('white')
         for spine in ax.spines.values():
             spine.set_edgecolor('#AAA')
             spine.set_linewidth(0.5)
 
-        # --- NEW: Ensure X-axis ticks are integers ---
-        # Set major ticks to be at integer values of 'dayNumber'
         ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
+        
         # Ensure x-axis limits encompass all day numbers without excessive padding
-        # Add a small buffer on both sides for visual appeal, or just min/max if preferred
         x_min = df['dayNumber'].min() if not df.empty else 0
         x_max = df['dayNumber'].max() if not df.empty else 1
-        ax.set_xlim(x_min - 0.1, x_max + 0.1) # Small buffer around min/max day numbers
-        # If there's only one day, ensure both x_min and x_max are same day number
-        if x_min == x_max:
-             ax.set_xlim(x_min - 0.5, x_max + 0.5) # Expand range for single point
+        # Add a small buffer only if there's more than one point, otherwise center the single point
+        if x_min == x_max: # Only one day played
+             ax.set_xlim(x_min - 0.5, x_max + 0.5)
+        else: # Multiple days played, give a slight buffer
+            ax.set_xlim(x_min - 0.1, x_max + 0.1)
 
 
-        # Embed the Matplotlib figure into the Tkinter window
         self.figure_canvas = FigureCanvasTkAgg(fig, master=self.main_frame)
         canvas_widget = self.figure_canvas.get_tk_widget()
         canvas_widget.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=20, pady=20)
@@ -135,3 +133,4 @@ class HistoricalStatsScene:
             widget.destroy()
         self.main_frame.destroy()
         print("HistoricalStatsScene: Destroyed.")
+
