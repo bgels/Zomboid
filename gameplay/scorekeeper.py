@@ -65,7 +65,7 @@ class ScoreKeeper(object):
                             "humanoid_fp":humanoid.fp,
                             "action":action,
                             "remaining_time":self.remaining_time,
-                            "capacity":self.get_current_capacity(0),
+                            "capacity":self.ambulance_get_current_capacity(0),
                             })
         
 
@@ -162,7 +162,7 @@ class ScoreKeeper(object):
             action_dict['save'] = False
             action_dict['squish'] = False
             action_dict['skip'] = False
-        if self.at_capacity():
+        if self.ambulance_at_capacity():
             action_dict['save'] = False
         return [action_dict[s.value] for s in ActionState]
         
@@ -174,7 +174,7 @@ class ScoreKeeper(object):
         idx : the action index 
         """
         if idx == 0:
-            if self.remaining_time <= 0 or self.at_capacity():
+            if self.remaining_time <= 0 or self.ambulance_at_capacity():
                 return False
             self.save(humanoid)
         elif idx == 1:
@@ -204,11 +204,11 @@ class ScoreKeeper(object):
             saved += self.ambulance["injured"] + self.ambulance["healthy"]
         return saved - killed
 
-    def get_current_capacity(self, class_type: int):
+    def ambulance_get_current_capacity(self, class_type: int):
         if class_type == 0:
             return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"]
 
-    def at_capacity(self, class_type: int):
+    def ambulance_at_capacity(self, class_type: int):
         if class_type == 0:
             return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"] >= self.ambulance_capacity
 
