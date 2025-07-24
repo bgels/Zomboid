@@ -4,7 +4,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import pandas as pd
 import json
 import os
-import datetime
+import datetime # Not directly used in this scene, but good practice if needed for timestamps
 
 class HistoricalStatsScene:
     """
@@ -31,11 +31,12 @@ class HistoricalStatsScene:
         button_frame.pack(pady=10)
         self.widgets.append(button_frame)
 
-        self.back_button = tk.Button(button_frame, text="Back to Home", font=("Arial", 16),
-                                     command=self._go_to_home_base,
-                                     bg="#4CAF50", fg="white", relief="raised", padx=10, pady=5)
-        self.back_button.pack(side=tk.LEFT, padx=10)
-        self.widgets.append(self.back_button)
+        # --- MODIFIED: "Start New Day" Button ---
+        self.start_new_day_button = tk.Button(button_frame, text="Start New Day", font=("Arial", 16),
+                                               command=self._start_new_day, # Call the new method
+                                               bg="#4CAF50", fg="white", relief="raised", padx=10, pady=5)
+        self.start_new_day_button.pack(side=tk.LEFT, padx=10)
+        self.widgets.append(self.start_new_day_button)
 
         self.quit_button = tk.Button(button_frame, text="Quit Game", font=("Arial", 16),
                                      command=root.quit,
@@ -74,10 +75,8 @@ class HistoricalStatsScene:
         df['killed'] = pd.to_numeric(df['killed'], errors='coerce').fillna(0)
         df['dayNumber'] = pd.to_numeric(df['dayNumber'], errors='coerce').fillna(0)
         
-        # --- NEW: Ensure data is sorted by dayNumber before plotting ---
         df = df.sort_values(by='dayNumber').reset_index(drop=True)
         print(f"HistoricalStatsScene: Dataframe prepared and sorted. Days: {df['dayNumber'].tolist()}")
-
 
         self._plot_data(df)
 
@@ -106,13 +105,11 @@ class HistoricalStatsScene:
 
         ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
         
-        # Ensure x-axis limits encompass all day numbers without excessive padding
         x_min = df['dayNumber'].min() if not df.empty else 0
         x_max = df['dayNumber'].max() if not df.empty else 1
-        # Add a small buffer only if there's more than one point, otherwise center the single point
-        if x_min == x_max: # Only one day played
+        if x_min == x_max:
              ax.set_xlim(x_min - 0.5, x_max + 0.5)
-        else: # Multiple days played, give a slight buffer
+        else:
             ax.set_xlim(x_min - 0.1, x_max + 0.1)
 
 
@@ -122,9 +119,13 @@ class HistoricalStatsScene:
         self.widgets.append(canvas_widget)
         self.figure_canvas.draw()
 
-    def _go_to_home_base(self):
-        print("HistoricalStatsScene: Signalling UI to go to Home Base.")
-        self.root.event_generate("<<GoToHomeBase>>")
+    # --- NEW METHOD: To signal starting a new day ---
+    def _start_new_day(self):
+        """
+        Signals the UI to start a new day (similar to the button on SummaryScene).
+        """
+        print("HistoricalStatsScene: Signalling UI to start new day.")
+        self.root.event_generate("<<StartNewDay>>")
 
     def destroy(self):
         if self.figure_canvas:

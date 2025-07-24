@@ -262,5 +262,110 @@
         "medical_supplies": 0,
         "food_supplies": 0,
         "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T16:49:30.670310",
+        "dayNumber": 2,
+        "saved": 0,
+        "killed": 2,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T16:53:39.513946",
+        "dayNumber": 3,
+        "saved": 0,
+        "killed": 5,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T16:58:53.296056",
+        "dayNumber": 4,
+        "saved": 0,
+        "killed": 0,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T17:00:45.380919",
+        "dayNumber": 5,
+        "saved": 5,
+        "killed": 0,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T17:01:12.348445",
+        "dayNumber": 6,
+        "saved": 5,
+        "killed": 0,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T17:19:46.680039",
+        "dayNumber": 7,
+        "saved": 0,
+        "killed": 0,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T17:20:40.477041",
+        "dayNumber": 8,
+        "saved": 0,
+        "killed": 2,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
     }
 ]
