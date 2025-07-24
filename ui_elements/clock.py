@@ -50,6 +50,7 @@ class Clock:
             self.current_scene.disable_buttons()
             if (self.day_over):
                 self.current_scene.end_day()
+                print(self.scorekeeper.camp["population"])
 
     #manually update time, usually from button presses. updates scorekeeper time too. CURRENTLY NOT IN USE!!!!!
     def update_time(self, time):

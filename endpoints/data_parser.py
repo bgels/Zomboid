@@ -10,18 +10,26 @@ class DataParser(object):
     Parses the input data photos and assigns their file locations to a dictionary for later access
     """
 
-    def __init__(self, data_fp, metadata_fn = "consolidated_metadata.csv"):
+    def __init__(self, data_fp, metadata_fn = ["ambulance_consolidated_metadata.csv", "forager_consolidated_metadata.csv", "supplyrunner_consolidated_metadata.csv"]):
         """
         takes in a row of a pandas dataframe and returns the class of the humanoid in the dataframe
 
         data_fp : location of the folder in which the metadata csv file is located
         metadata_fn : name of the metadata csv file
         """
-        metadata_fp = os.path.join(data_fp, metadata_fn)
-        self.fp = data_fp
-        self.df = pd.read_csv(metadata_fp)
-        self.unvisited = self.df.index.to_list()
-        self.visited = []
+        metadata_fp = []
+        self.df = []
+        self.unvisited = []
+        for x in range(3):
+            metadata_fp.append("")
+            self.df.append("")
+            self.unvisited.append("")
+            metadata_fp[x] = os.path.join(data_fp, metadata_fn[x])
+            self.df[x] = pd.read_csv(metadata_fp[x])
+            self.unvisited[x] = self.df[x].index.to_list()
+        self.fp = data_fp 
+        self.visited = [[], [], []]
+        print(self.unvisited)
 
     def reset(self):
         """
@@ -30,25 +38,28 @@ class DataParser(object):
         self.unvisited = self.df.index.to_list()
         self.visited = []
 
-    def get_random(self):
+    def get_random(self, class_type: int): #0 should be ambulance, 1 should be forager, 2 should be supply_runner
         """
         gets and returns a random humanoid object (without replacement)
         """
-        if len(self.unvisited) == 0:
+        if len(self.unvisited[class_type]) == 0:
             raise ValueError("No humanoids remain")
         # index = random.randint(0, (len(self.unvisited)-1))  # Technically semirandom
-        index = random.choice(self.unvisited)
+        index = random.choice(self.unvisited[class_type])
         # h_index = self.unvisited.pop(index)
-        self.unvisited.remove(index)
-        self.visited.append(index)
+        self.unvisited[class_type].remove(index)
+        self.visited[class_type].append(index)
 
-        datarow = self.df.iloc[index]
+        datarow = self.df[class_type].iloc[index]
 
-        state = datarow_to_state(datarow)
+        print(self.visited)
 
-        humanoid = Humanoid(fp=datarow['Filename'],
-                            state=state)
-        return humanoid
+        if class_type == 0:
+            state = datarow_to_state(datarow)
+
+            humanoid = Humanoid(fp=datarow['Filename'],
+                                state=state)
+            return humanoid
 
 
 # can be customized

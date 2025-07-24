@@ -33,7 +33,7 @@ class Main(object):
                 else:
                     humanoid = self.data_parser.get_random()
                     # maybe use suggest to catch the case where the model is not loaded so it can rng an action
-                    simon.suggest(humanoid, self.scorekeeper.at_capacity())
+                    simon.suggest(humanoid, self.scorekeeper.ambulance_at_capacity())
                     action = ActionCost[simon.text]
                     if action == ActionCost.SKIP:
                         self.scorekeeper.skip(humanoid)

@@ -1,6 +1,7 @@
 from gameplay.enums import ActionCost, ActionState
 import pandas as pd
 
+
 MAP_ACTION_STR_TO_INT = {s.value:i for i,s in enumerate(ActionState)}
 MAP_ACTION_INT_TO_STR = [s.value for s in ActionState]
 
@@ -8,7 +9,9 @@ class ScoreKeeper(object):
     def __init__(self, shift_len, capacity):
         
         self.shift_len = int(shift_len)  # minutes
-        self.capacity = capacity
+        self.ambulance_capacity = 10
+        self.forager_capacity = 8
+        self.supplyrunner_capacity = 8
         
         self.actions = 4
         
@@ -24,11 +27,24 @@ class ScoreKeeper(object):
         self.ambulance = {
             "zombie": 0,
             "injured": 0,
-            "healthy": 0
+            "healthy": 0,
+            "humans": []
+        }
+        self.forager = {
+            "healthy": 0,
+            "rotten": 0
+        }
+        self.supplyrunner = {
+            "supplies": 0
         }
         self.scorekeeper = {
             "killed": 0,
             "saved": 0,
+        }
+        self.camp = {
+            "supplies": 25,
+            "food": 25,
+            "population": []
         }
         self.remaining_time = 1000  # placeholder (in minutes)
         
@@ -49,7 +65,7 @@ class ScoreKeeper(object):
                             "humanoid_fp":humanoid.fp,
                             "action":action,
                             "remaining_time":self.remaining_time,
-                            "capacity":self.get_current_capacity(),
+                            "capacity":self.ambulance_get_current_capacity(0),
                             })
         
 
@@ -75,7 +91,7 @@ class ScoreKeeper(object):
     # PLEASE FIX SAVE, SQUISH, AND SKIP TO USE THE ACTION COSTS
     # PLEASE FIX SAVE, SQUISH, AND SKIP TO USE THE ACTION COSTS
 
-    def save(self, humanoid):
+    def ambulance_save(self, humanoid):
         """
         saves the humanoid
         updates scorekeeper
@@ -87,10 +103,12 @@ class ScoreKeeper(object):
             self.ambulance["zombie"] += 1
         elif humanoid.is_injured():
             self.ambulance["injured"] += 1
+            self.ambulance["humans"].append(humanoid)
         else:
             self.ambulance["healthy"] += 1
+            self.ambulance["humans"].append(humanoid)
 
-    def squish(self, humanoid):
+    def ambulance_squish(self, humanoid):
         """
         squishes the humanoid
         updates scorekeeper
@@ -101,7 +119,7 @@ class ScoreKeeper(object):
         if not (humanoid.is_zombie() or humanoid.is_corpse()):
             self.scorekeeper["killed"] += 1
 
-    def skip(self, humanoid):
+    def ambulance_skip(self, humanoid):
         """
         skips the humanoid
         updates scorekeeper
@@ -112,7 +130,7 @@ class ScoreKeeper(object):
         if humanoid.is_injured():
             self.scorekeeper["killed"] += 1
 
-    def scram(self, humanoid = None):
+    def ambulance_scram(self, humanoid = None):
         """
         scrams
         updates scorekeeper
@@ -125,10 +143,15 @@ class ScoreKeeper(object):
             self.scorekeeper["killed"] += self.ambulance["injured"] + self.ambulance["healthy"]
         else:
             self.scorekeeper["saved"] += self.ambulance["injured"] + self.ambulance["healthy"]
+            self.camp["population"].append(self.ambulance["humans"])
 
         self.ambulance["zombie"] = 0
         self.ambulance["injured"] = 0
         self.ambulance["healthy"] = 0
+        self.ambulance["humans"] = []
+
+
+    #def forager_
     
     def available_action_space(self):
         """
@@ -139,7 +162,7 @@ class ScoreKeeper(object):
             action_dict['save'] = False
             action_dict['squish'] = False
             action_dict['skip'] = False
-        if self.at_capacity():
+        if self.ambulance_at_capacity():
             action_dict['save'] = False
         return [action_dict[s.value] for s in ActionState]
         
@@ -151,7 +174,7 @@ class ScoreKeeper(object):
         idx : the action index 
         """
         if idx == 0:
-            if self.remaining_time <= 0 or self.at_capacity():
+            if self.remaining_time <= 0 or self.ambulance_at_capacity():
                 return False
             self.save(humanoid)
         elif idx == 1:
@@ -181,11 +204,13 @@ class ScoreKeeper(object):
             saved += self.ambulance["injured"] + self.ambulance["healthy"]
         return saved - killed
 
-    def get_current_capacity(self):
-        return sum(self.ambulance.values())
+    def ambulance_get_current_capacity(self, class_type: int):
+        if class_type == 0:
+            return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"]
 
-    def at_capacity(self):
-        return sum(self.ambulance.values()) >= self.capacity
+    def ambulance_at_capacity(self, class_type: int):
+        if class_type == 0:
+            return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"] >= self.ambulance_capacity
 
     def get_score(self):
         self.scram()

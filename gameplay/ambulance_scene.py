@@ -14,14 +14,14 @@ class AmbulanceScene:
         self.log = log
         self.suggest = suggest
         self.widgets = []
-        self.humanoid = self.data_parser.get_random()
+        self.humanoid = self.data_parser.get_random(0) # <---
         self.clock = clock
         
         user_buttons = [
-            ("Skip", lambda: [self.scorekeeper.skip(self.humanoid), self.update_ui(), self.get_next()]),     #self.clock.update_time(ActionCost.SKIP.value), 
-            ("Squish", lambda: [self.scorekeeper.squish(self.humanoid), self.update_ui(), self.get_next()]),     #self.clock.update_time(ActionCost.SQUISH.value), 
-            ("Save", lambda: [self.scorekeeper.save(self.humanoid), self.update_ui(), self.get_next()]),       #self.clock.update_time(ActionCost.SAVE.value), 
-            ("Scram", lambda: [self.scorekeeper.scram(self.humanoid), self.update_ui(), self.get_next()])       #self.clock.update_time(ActionCost.SCRAM.value), 
+            ("Skip", lambda: [self.scorekeeper.ambulance_skip(self.humanoid), self.update_ui(), self.get_next()]),     #self.clock.update_time(ActionCost.SKIP.value), 
+            ("Squish", lambda: [self.scorekeeper.ambulance_squish(self.humanoid), self.update_ui(), self.get_next()]),     #self.clock.update_time(ActionCost.SQUISH.value), 
+            ("Save", lambda: [self.scorekeeper.ambulance_save(self.humanoid), self.update_ui(), self.get_next()]),       #self.clock.update_time(ActionCost.SAVE.value), 
+            ("Scram", lambda: [self.scorekeeper.ambulance_scram(self.humanoid), self.update_ui(), self.get_next()])       #self.clock.update_time(ActionCost.SCRAM.value), 
         ]
         self.button_menu = AmbulanceButtonMenu(root, user_buttons)
         self.capacity_meter = AmbulanceCapacityMeter(root, 1280, 800, 10)
@@ -38,29 +38,30 @@ class AmbulanceScene:
         ])
 
     def update_ui(self):
-        self.capacity_meter.update_fill(self.scorekeeper.get_current_capacity())
+        self.capacity_meter.update_fill(self.scorekeeper.get_current_capacity(0))
 
     def get_next(self):
-        remaining = len(self.data_parser.unvisited)
+        remaining = len(self.data_parser.unvisited[0]) # <---
         if remaining == 0 or self.scorekeeper.remaining_time <= 0:
             pass
         else:
-            humanoid = self.data_parser.get_random()
+            humanoid = self.data_parser.get_random(0) # <---
             self.humanoid = humanoid
-            fp = join(self.data_fp, self.humanoid.fp)
+            fp = join(self.data_fp, "ambulance_" + self.humanoid.fp)
             self.game_viewer.create_photo(fp)
         self.disable_buttons()
     
     def disable_buttons(self):
         remaining = len(self.data_parser.unvisited)
-        self.button_menu.disable_buttons(self.scorekeeper.remaining_time, remaining, self.scorekeeper.at_capacity())
+        self.button_menu.disable_buttons(self.scorekeeper.remaining_time, remaining, self.scorekeeper.at_capacity(0))
 
     def end_day(self):
         if self.log:
             self.scorekeeper.save_log()
         self.capacity_meter.update_fill(0)
         self.game_viewer.delete_photo(None)
-        # Optionally display score or end state here
+        self.scorekeeper.ambulance_scram()
+        # Optionally display score or end state here   <-----------------------------
 
 
     def destroy(self):
