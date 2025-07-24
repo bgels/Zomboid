@@ -9,12 +9,13 @@ import datetime
 class HistoricalStatsScene:
     """
     Displays historical game statistics as graphs, fetched from a local JSON file.
+    Specifically shows Humanoids Saved vs Killed over days.
     """
     def __init__(self, root, history_file_path):
         self.root = root
         self.history_file_path = history_file_path
         self.widgets = []
-        self.figure_canvas = None
+        self.figure_canvas = None # Single canvas for the one plot
 
         print(f"HistoricalStatsScene: Initializing, loading from {self.history_file_path}...")
 
@@ -72,13 +73,6 @@ class HistoricalStatsScene:
         df['saved'] = pd.to_numeric(df['saved'], errors='coerce').fillna(0)
         df['killed'] = pd.to_numeric(df['killed'], errors='coerce').fillna(0)
         df['dayNumber'] = pd.to_numeric(df['dayNumber'], errors='coerce').fillna(0)
-        # Ensure new supply columns are numeric, even if they are currently zeros
-        df['medical_supplies'] = pd.to_numeric(df['medical_supplies'], errors='coerce').fillna(0)
-        df['food_supplies'] = pd.to_numeric(df['food_supplies'], errors='coerce').fillna(0)
-        df['tool_supplies'] = pd.to_numeric(df['tool_supplies'], errors='coerce').fillna(0)
-
-        # We will no longer need 'cumulativeReward' if we are not plotting it,
-        # but leaving it in the DataFrame won't hurt.
         
         df = df.sort_values(by='dayNumber').reset_index(drop=True)
 
@@ -86,56 +80,29 @@ class HistoricalStatsScene:
 
     def _plot_data(self, df):
         """
-        Generates and displays plots using matplotlib: Humanoids Saved vs Killed and Supplies Collected.
+        Generates and displays the Humanoids Saved vs Killed plot.
         """
         # Close existing figure and destroy canvas if re-plotting
         if self.figure_canvas:
             self.figure_canvas.get_tk_widget().destroy()
             plt.close(self.figure_canvas.figure)
 
-        # Create a Matplotlib figure and axes for two subplots
-        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8), layout='constrained')
+        # Create a Matplotlib figure and single subplot
+        fig, ax = plt.subplots(figsize=(10, 6), layout='constrained') # Adjusted size for single plot
         fig.patch.set_facecolor('#ECECEC') # Match Tkinter background
 
-        # Plot 1: Humanoids Saved vs Killed Over Days
-        ax1.plot(df['dayNumber'], df['saved'], marker='o', linestyle='-', color='green', label='Humanoids Saved')
-        ax1.plot(df['dayNumber'], df['killed'], marker='x', linestyle='--', color='red', label='Humanoids Killed')
-        ax1.set_title('Humanoids Saved vs Killed Over Days', fontsize=16, color='#333')
-        ax1.set_xlabel('Day Number', fontsize=12, color='#555')
-        ax1.set_ylabel('Count', fontsize=12, color='#555')
-        ax1.legend()
-        ax1.grid(True, linestyle='--', alpha=0.7) # Both horizontal and vertical grid lines
-        ax1.set_facecolor('white') # Plot background
-        for spine in ax1.spines.values():
+        # Plot: Humanoids Saved vs Killed Over Days
+        ax.plot(df['dayNumber'], df['saved'], marker='o', linestyle='-', color='green', label='Humanoids Saved')
+        ax.plot(df['dayNumber'], df['killed'], marker='x', linestyle='--', color='red', label='Humanoids Killed')
+        ax.set_title('Humanoids Saved vs Killed Over Days', fontsize=16, color='#333')
+        ax.set_xlabel('Day Number', fontsize=12, color='#555')
+        ax.set_ylabel('Count', fontsize=12, color='#555')
+        ax.legend()
+        ax.grid(True, linestyle='--', alpha=0.7) # Both horizontal and vertical grid lines
+        ax.set_facecolor('white') # Plot background
+        for spine in ax.spines.values():
             spine.set_edgecolor('#AAA')
             spine.set_linewidth(0.5)
-
-        # Plot 2: Supplies Collected (Bar Graph)
-        # For a bar graph, we'll plot the supplies from the *latest* day.
-        # If no data is available, plot zeros.
-        latest_day_data = df.iloc[-1] if not df.empty else {
-            'medical_supplies': 0, 'food_supplies': 0, 'tool_supplies': 0
-        }
-
-        supply_types = ['Medical', 'Food', 'Tools']
-        supply_counts = [
-            latest_day_data['medical_supplies'],
-            latest_day_data['food_supplies'],
-            latest_day_data['tool_supplies']
-        ]
-        colors = ['#FFC107', '#4CAF50', '#2196F3'] # Yellow, Green, Blue for supplies
-
-        ax2.bar(supply_types, supply_counts, color=colors)
-        ax2.set_title(f'Supplies Collected (Latest Day: Day {int(latest_day_data["dayNumber"])})', fontsize=16, color='#333')
-        ax2.set_ylabel('Amount', fontsize=12, color='#555')
-        ax2.grid(axis='y', linestyle='--', alpha=0.7) # Only horizontal grid for bar chart
-        ax2.set_facecolor('white')
-        for spine in ax2.spines.values():
-            spine.set_edgecolor('#AAA')
-            spine.set_linewidth(0.5)
-        # Set y-axis limits to start from 0 and ensure a bit of space above bars
-        ax2.set_ylim(bottom=0, top=max(1, max(supply_counts) * 1.2))
-
 
         # Embed the Matplotlib figure into the Tkinter window
         self.figure_canvas = FigureCanvasTkAgg(fig, master=self.main_frame)
