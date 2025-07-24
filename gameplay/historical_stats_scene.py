@@ -15,7 +15,7 @@ class HistoricalStatsScene:
         self.root = root
         self.history_file_path = history_file_path
         self.widgets = []
-        self.figure_canvas = None # Single canvas for the one plot
+        self.figure_canvas = None
 
         print(f"HistoricalStatsScene: Initializing, loading from {self.history_file_path}...")
 
@@ -88,8 +88,8 @@ class HistoricalStatsScene:
             plt.close(self.figure_canvas.figure)
 
         # Create a Matplotlib figure and single subplot
-        fig, ax = plt.subplots(figsize=(10, 6), layout='constrained') # Adjusted size for single plot
-        fig.patch.set_facecolor('#ECECEC') # Match Tkinter background
+        fig, ax = plt.subplots(figsize=(10, 6), layout='constrained')
+        fig.patch.set_facecolor('#ECECEC')
 
         # Plot: Humanoids Saved vs Killed Over Days
         ax.plot(df['dayNumber'], df['saved'], marker='o', linestyle='-', color='green', label='Humanoids Saved')
@@ -98,11 +98,24 @@ class HistoricalStatsScene:
         ax.set_xlabel('Day Number', fontsize=12, color='#555')
         ax.set_ylabel('Count', fontsize=12, color='#555')
         ax.legend()
-        ax.grid(True, linestyle='--', alpha=0.7) # Both horizontal and vertical grid lines
-        ax.set_facecolor('white') # Plot background
+        ax.grid(True, linestyle='--', alpha=0.7)
+        ax.set_facecolor('white')
         for spine in ax.spines.values():
             spine.set_edgecolor('#AAA')
             spine.set_linewidth(0.5)
+
+        # --- NEW: Ensure X-axis ticks are integers ---
+        # Set major ticks to be at integer values of 'dayNumber'
+        ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
+        # Ensure x-axis limits encompass all day numbers without excessive padding
+        # Add a small buffer on both sides for visual appeal, or just min/max if preferred
+        x_min = df['dayNumber'].min() if not df.empty else 0
+        x_max = df['dayNumber'].max() if not df.empty else 1
+        ax.set_xlim(x_min - 0.1, x_max + 0.1) # Small buffer around min/max day numbers
+        # If there's only one day, ensure both x_min and x_max are same day number
+        if x_min == x_max:
+             ax.set_xlim(x_min - 0.5, x_max + 0.5) # Expand range for single point
+
 
         # Embed the Matplotlib figure into the Tkinter window
         self.figure_canvas = FigureCanvasTkAgg(fig, master=self.main_frame)
@@ -116,9 +129,6 @@ class HistoricalStatsScene:
         self.root.event_generate("<<GoToHomeBase>>")
 
     def destroy(self):
-        """
-        Destroys all Tkinter widgets and Matplotlib canvas associated with this scene.
-        """
         if self.figure_canvas:
             plt.close(self.figure_canvas.figure)
         for widget in self.widgets:

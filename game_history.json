@@ -118,5 +118,53 @@
         "medical_supplies": 0,
         "food_supplies": 0,
         "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T15:14:46.555335",
+        "dayNumber": 0,
+        "saved": 0,
+        "killed": 0,
+        "cumulativeReward": 0,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T15:16:45.720665",
+        "dayNumber": 0,
+        "saved": 0,
+        "killed": 0,
+        "cumulativeReward": 0,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T15:17:23.687752",
+        "dayNumber": 0,
+        "saved": 0,
+        "killed": 3,
+        "cumulativeReward": -3,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
     }
 ]
