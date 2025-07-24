@@ -1,0 +1,106 @@
+[
+    {
+        "timestamp": "2025-07-24T14:31:54.110425",
+        "dayNumber": 0,
+        "saved": 0,
+        "killed": 0,
+        "cumulativeReward": 0,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user"
+    },
+    {
+        "timestamp": "2025-07-24T14:32:54.169859",
+        "dayNumber": 0,
+        "saved": 0,
+        "killed": 0,
+        "cumulativeReward": 0,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user"
+    },
+    {
+        "timestamp": "2025-07-24T14:33:31.643992",
+        "dayNumber": 0,
+        "saved": 0,
+        "killed": 0,
+        "cumulativeReward": 0,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user"
+    },
+    {
+        "timestamp": "2025-07-24T14:34:08.409957",
+        "dayNumber": 0,
+        "saved": 0,
+        "killed": 0,
+        "cumulativeReward": 0,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user"
+    },
+    {
+        "timestamp": "2025-07-24T14:34:46.012280",
+        "dayNumber": 0,
+        "saved": 0,
+        "killed": 7,
+        "cumulativeReward": -7,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user"
+    },
+    {
+        "timestamp": "2025-07-24T14:35:07.545759",
+        "dayNumber": 0,
+        "saved": 0,
+        "killed": 7,
+        "cumulativeReward": -7,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user"
+    },
+    {
+        "timestamp": "2025-07-24T14:35:21.890927",
+        "dayNumber": 0,
+        "saved": 0,
+        "killed": 7,
+        "cumulativeReward": -7,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user"
+    },
+    {
+        "timestamp": "2025-07-24T14:35:59.391142",
+        "dayNumber": 1,
+        "saved": 6,
+        "killed": 5,
+        "cumulativeReward": 1,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user"
+    }
+]

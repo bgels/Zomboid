@@ -2,15 +2,14 @@ import tkinter as tk
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import pandas as pd
-import json # For loading JSON data
-import os # For file paths
-import datetime # For handling timestamps
+import json
+import os
+import datetime
 
 class HistoricalStatsScene:
     """
     Displays historical game statistics as graphs, fetched from a local JSON file.
     """
-    # Removed db, user_id, app_id from __init__ as they are not used for local storage
     def __init__(self, root, history_file_path):
         self.root = root
         self.history_file_path = history_file_path
@@ -43,7 +42,7 @@ class HistoricalStatsScene:
         self.quit_button.pack(side=tk.LEFT, padx=10)
         self.widgets.append(self.quit_button)
 
-        self.root.after(100, self._load_and_plot_stats) # Use after to not block UI during file load
+        self.root.after(100, self._load_and_plot_stats)
 
     def _load_and_plot_stats(self):
         """
@@ -68,51 +67,77 @@ class HistoricalStatsScene:
             self.widgets.append(msg_label)
             return
 
-        # Convert timestamps back to datetime objects if needed for sorting,
-        # or rely on dayNumber for x-axis. Using dayNumber is simpler here.
         df = pd.DataFrame(historical_data)
         
-        # Ensure numerical columns are correctly typed
         df['saved'] = pd.to_numeric(df['saved'], errors='coerce').fillna(0)
         df['killed'] = pd.to_numeric(df['killed'], errors='coerce').fillna(0)
         df['dayNumber'] = pd.to_numeric(df['dayNumber'], errors='coerce').fillna(0)
-        df['cumulativeReward'] = pd.to_numeric(df['cumulativeReward'], errors='coerce').fillna(0)
+        # Ensure new supply columns are numeric, even if they are currently zeros
+        df['medical_supplies'] = pd.to_numeric(df['medical_supplies'], errors='coerce').fillna(0)
+        df['food_supplies'] = pd.to_numeric(df['food_supplies'], errors='coerce').fillna(0)
+        df['tool_supplies'] = pd.to_numeric(df['tool_supplies'], errors='coerce').fillna(0)
+
+        # We will no longer need 'cumulativeReward' if we are not plotting it,
+        # but leaving it in the DataFrame won't hurt.
         
-        # Sort by dayNumber to ensure chronological order for plotting
         df = df.sort_values(by='dayNumber').reset_index(drop=True)
 
         self._plot_data(df)
 
     def _plot_data(self, df):
         """
-        Generates and displays plots using matplotlib.
+        Generates and displays plots using matplotlib: Humanoids Saved vs Killed and Supplies Collected.
         """
-        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8), layout='constrained')
-        fig.patch.set_facecolor('#ECECEC')
+        # Close existing figure and destroy canvas if re-plotting
+        if self.figure_canvas:
+            self.figure_canvas.get_tk_widget().destroy()
+            plt.close(self.figure_canvas.figure)
 
+        # Create a Matplotlib figure and axes for two subplots
+        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8), layout='constrained')
+        fig.patch.set_facecolor('#ECECEC') # Match Tkinter background
+
+        # Plot 1: Humanoids Saved vs Killed Over Days
         ax1.plot(df['dayNumber'], df['saved'], marker='o', linestyle='-', color='green', label='Humanoids Saved')
         ax1.plot(df['dayNumber'], df['killed'], marker='x', linestyle='--', color='red', label='Humanoids Killed')
         ax1.set_title('Humanoids Saved vs Killed Over Days', fontsize=16, color='#333')
         ax1.set_xlabel('Day Number', fontsize=12, color='#555')
         ax1.set_ylabel('Count', fontsize=12, color='#555')
         ax1.legend()
-        ax1.grid(True, linestyle='--', alpha=0.7)
-        ax1.set_facecolor('white')
+        ax1.grid(True, linestyle='--', alpha=0.7) # Both horizontal and vertical grid lines
+        ax1.set_facecolor('white') # Plot background
         for spine in ax1.spines.values():
             spine.set_edgecolor('#AAA')
             spine.set_linewidth(0.5)
 
-        ax2.plot(df['dayNumber'], df['cumulativeReward'], marker='^', linestyle='-', color='blue', label='Cumulative Reward')
-        ax2.set_title('Cumulative Reward Over Days', fontsize=16, color='#333')
-        ax2.set_xlabel('Day Number', fontsize=12, color='#555')
-        ax2.set_ylabel('Reward', fontsize=12, color='#555')
-        ax2.legend()
-        ax2.grid(True, linestyle='--', alpha=0.7)
+        # Plot 2: Supplies Collected (Bar Graph)
+        # For a bar graph, we'll plot the supplies from the *latest* day.
+        # If no data is available, plot zeros.
+        latest_day_data = df.iloc[-1] if not df.empty else {
+            'medical_supplies': 0, 'food_supplies': 0, 'tool_supplies': 0
+        }
+
+        supply_types = ['Medical', 'Food', 'Tools']
+        supply_counts = [
+            latest_day_data['medical_supplies'],
+            latest_day_data['food_supplies'],
+            latest_day_data['tool_supplies']
+        ]
+        colors = ['#FFC107', '#4CAF50', '#2196F3'] # Yellow, Green, Blue for supplies
+
+        ax2.bar(supply_types, supply_counts, color=colors)
+        ax2.set_title(f'Supplies Collected (Latest Day: Day {int(latest_day_data["dayNumber"])})', fontsize=16, color='#333')
+        ax2.set_ylabel('Amount', fontsize=12, color='#555')
+        ax2.grid(axis='y', linestyle='--', alpha=0.7) # Only horizontal grid for bar chart
         ax2.set_facecolor('white')
         for spine in ax2.spines.values():
             spine.set_edgecolor('#AAA')
             spine.set_linewidth(0.5)
+        # Set y-axis limits to start from 0 and ensure a bit of space above bars
+        ax2.set_ylim(bottom=0, top=max(1, max(supply_counts) * 1.2))
 
+
+        # Embed the Matplotlib figure into the Tkinter window
         self.figure_canvas = FigureCanvasTkAgg(fig, master=self.main_frame)
         canvas_widget = self.figure_canvas.get_tk_widget()
         canvas_widget.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=20, pady=20)
@@ -124,6 +149,9 @@ class HistoricalStatsScene:
         self.root.event_generate("<<GoToHomeBase>>")
 
     def destroy(self):
+        """
+        Destroys all Tkinter widgets and Matplotlib canvas associated with this scene.
+        """
         if self.figure_canvas:
             plt.close(self.figure_canvas.figure)
         for widget in self.widgets:

@@ -13,11 +13,10 @@ from endpoints.data_parser import DataParser
 from gameplay.historical_stats_scene import HistoricalStatsScene
 
 import datetime
-import json # For saving/loading JSON data
-import os # For file paths
+import json
+import os
 
 class UI(object):
-    # Removed db, user_id, app_id from __init__ as they are not used for local storage
     def __init__(self, data_parser=None, scorekeeper=None, data_fp=None, suggest=None, log=None):
         print("UI: __init__ started.")
         w, h = 1280, 800
@@ -35,20 +34,15 @@ class UI(object):
         tk.Button(button_frame, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE)).pack(side=tk.LEFT, padx=5)
         tk.Button(button_frame, text="Forager", command=lambda: self.show_scene(Scene.FORAGER)).pack(side=tk.LEFT, padx=5)
         tk.Button(button_frame, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE)).pack(side=tk.LEFT, padx=5)
-        # tk.Button(button_frame, text="Historical Stats", command=lambda: self.show_scene(Scene.HISTORICAL_STATS)).pack(side=tk.LEFT, padx=5)
 
         self.data_parser = data_parser
-        self.data_fp = data_fp # This is typically the project's data folder path
+        self.data_fp = data_fp
         self.scorekeeper = scorekeeper
         self.log = log
         self.suggest = suggest
 
-        # --- NEW: Define path for local historical stats file ---
-        # Assuming we want to store it in the project's root or a dedicated stats folder
-        # Let's put it in the same directory as main.py for simplicity.
         self.history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game_history.json')
         print(f"UI: Local game history will be saved to: {self.history_file_path}")
-
 
         self.root.bind("<<StartNewDay>>", self._handle_start_new_day)
         self.root.bind("<<ShowHistoricalStats>>", self._handle_show_historical_stats)
@@ -81,7 +75,6 @@ class UI(object):
         self.game_timer_id = self.root.after(self.game_time_update_interval_ms, self._update_game_time)
         print(f"Game Time Loop: Day ends at {self.day_end_hour}:00.")
 
-
     def _update_game_time(self):
         self.game_minute += self.game_minute_increment_per_interval
         if self.game_minute >= 60:
@@ -99,7 +92,6 @@ class UI(object):
             print("End of day reached! Transitioning to Summary Scene.")
             self._stop_game_time_loop()
 
-            # --- NEW: Save daily stats to local JSON file ---
             self._save_daily_stats_to_local_file()
 
             self.show_scene(Scene.SUMMARY)
@@ -113,30 +105,29 @@ class UI(object):
             self.game_timer_id = None
             print("Game Time Loop: Stopped.")
 
-    # --- NEW METHOD: Save current day's stats to local JSON file ---
     def _save_daily_stats_to_local_file(self):
         try:
-            # Fetch final score and ambulance contents for the day
             final_scores = self.scorekeeper.get_score()
             cumulative_reward = self.scorekeeper.get_cumulative_reward()
             ambulance_snapshot = self.scorekeeper.ambulance
 
-            # Prepare data for JSON document
-            # Convert datetime to string for JSON serialization
             timestamp_str = datetime.datetime.now().isoformat()
-            day_number = len(self.scorekeeper.all_logs) # Assuming all_logs tracks completed days
+            day_number = len(self.scorekeeper.all_logs)
 
             daily_stats_data = {
                 "timestamp": timestamp_str,
                 "dayNumber": day_number,
                 "saved": final_scores.get("saved", 0),
                 "killed": final_scores.get("killed", 0),
-                "cumulativeReward": cumulative_reward,
+                "cumulativeReward": cumulative_reward, # Keeping for now, even if not plotted
                 "ambulanceContents": ambulance_snapshot,
                 "gameMode": "user",
+                # --- NEW: Supplies Collected (initialized to zero as requested) ---
+                "medical_supplies": 0,
+                "food_supplies": 0,
+                "tool_supplies": 0,
             }
 
-            # Read existing data (if any)
             historical_data = []
             if os.path.exists(self.history_file_path):
                 with open(self.history_file_path, 'r') as f:
@@ -144,20 +135,17 @@ class UI(object):
                         historical_data = json.load(f)
                     except json.JSONDecodeError:
                         print(f"Warning: Existing history file '{self.history_file_path}' is empty or malformed. Starting new history.")
-                        historical_data = [] # Reset if file is corrupted
+                        historical_data = []
             
-            # Append new daily stats
             historical_data.append(daily_stats_data)
 
-            # Write updated data back to file
             with open(self.history_file_path, 'w') as f:
-                json.dump(historical_data, f, indent=4) # Use indent for readability
+                json.dump(historical_data, f, indent=4)
             
             print(f"Local Storage: Daily stats for Day {day_number} saved successfully to {self.history_file_path}")
 
         except Exception as e:
             print(f"Local Storage Error: Failed to save daily stats: {e}")
-
 
     def show_scene(self, scene: Scene):
         print(f"UI: Attempting to show scene: {scene.value}")
@@ -180,7 +168,6 @@ class UI(object):
             self._stop_game_time_loop()
         elif scene is Scene.HISTORICAL_STATS:
             print("UI: Transitioning to Historical Stats Scene.")
-            # Pass the path to the history file for loading
             self.active_scene = HistoricalStatsScene(self.root, self.history_file_path)
             self._stop_game_time_loop()
         else:
