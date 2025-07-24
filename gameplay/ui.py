@@ -119,16 +119,16 @@ class UI(object):
         if scene is Scene.AMBULANCE:
             self.active_scene = AmbulanceScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.log, self.suggest)
         elif scene is Scene.FORAGER:
-            # If ForagerScene needs scorekeeper/data_parser later, you'd add them here
+           
             self.active_scene = ForagerScene(self.root)
         elif scene is Scene.HOME_BASE:
-            # If HomeBaseScene needs scorekeeper/data_parser later, you'd add them here
+           
             self.active_scene = HomeBaseScene(self.root)
-            # When returning to Home Base, restart the game time loop
-            self._start_game_time_loop() # <--- NEW: Restart time when starting a new day
+           
+            self._start_game_time_loop() 
         elif scene is Scene.SUMMARY:
             self.active_scene = SummaryScene(self.root, self.scorekeeper, self.data_parser)
-            self._stop_game_time_loop() # <--- NEW: Stop time when showing summary
+            self._stop_game_time_loop() 
         else:
             print(f"Unknown scene type: {scene}")
             return
@@ -147,18 +147,17 @@ class UI(object):
         self.game_minute = 0
         self.clock.update_time(self.game_hour, self.game_minute) # Update clock display immediately
 
-        # Reset the ScoreKeeper for the new day
+        # Reset the ScoreKeeper
         if self.scorekeeper:
             self.scorekeeper.reset_day()
         else:
             print("Warning: ScoreKeeper not initialized, cannot reset for new day.")
         
-        # Reset the DataParser if it holds any day-specific data
+        # Reset the DataParser
         if self.data_parser:
             self.data_parser.reset_day_data()
         else:
             print("Warning: DataParser not initialized, cannot reset for new day.")
 
-        # Switch back to the initial game scene (HOME_BASE)
-        # This will also restart the game time loop via the show_scene method
+        # Switch back to the initial home base
         self.show_scene(Scene.HOME_BASE)
