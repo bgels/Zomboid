@@ -166,5 +166,85 @@
         "medical_supplies": 0,
         "food_supplies": 0,
         "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T15:25:39.071600",
+        "dayNumber": 0,
+        "saved": 10,
+        "killed": 1,
+        "cumulativeReward": 9,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T15:26:05.420013",
+        "dayNumber": 0,
+        "saved": 10,
+        "killed": 1,
+        "cumulativeReward": 9,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T15:26:43.189504",
+        "dayNumber": 1,
+        "saved": 0,
+        "killed": 0,
+        "cumulativeReward": 0,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T15:28:55.666000",
+        "dayNumber": 1,
+        "saved": 0,
+        "killed": 0,
+        "cumulativeReward": 0,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
+    },
+    {
+        "timestamp": "2025-07-24T15:29:33.730273",
+        "dayNumber": 1,
+        "saved": 0,
+        "killed": 0,
+        "cumulativeReward": 0,
+        "ambulanceContents": {
+            "zombie": 0,
+            "injured": 0,
+            "healthy": 0
+        },
+        "gameMode": "user",
+        "medical_supplies": 0,
+        "food_supplies": 0,
+        "tool_supplies": 0
     }
 ]
