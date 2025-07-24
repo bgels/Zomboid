@@ -13,7 +13,7 @@ class AmbulanceGameViewer(object):
 
         self.photo = None
         if data_fp is not None and humanoid is not None:
-            self.create_photo(join(data_fp, humanoid.fp))
+            self.create_photo(join(data_fp, "ambulance_" + humanoid.fp))
 
     def delete_photo(self, event=None):
         self.canvas.delete('photo')

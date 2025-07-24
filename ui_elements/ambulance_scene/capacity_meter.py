@@ -9,6 +9,7 @@ class AmbulanceCapacityMeter(object):
         self.__units = []
         self.unit_size = 40
         self.canvas.update()
+        self.max_cap = max_cap
         self.render(max_cap, self.unit_size)
 
     def render(self, max_cap, size):
