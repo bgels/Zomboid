@@ -42,7 +42,7 @@ class ScoreKeeper(object):
         # Keep new dictionaries from 'main'
         self.forager = {
             "healthy": 0,
-            "rotten": 0
+            "unhealthy": 0
         }
         self.supplyrunner = {
             "supplies": 0 # Assuming 'supplies' means medical, food, tools combined or a general unit
@@ -166,15 +166,26 @@ class ScoreKeeper(object):
         self.ambulance["healthy"] = 0
         self.ambulance["humans"] = [] # Clear the list of actual human objects
 
-    # Placeholder for forager actions (if 'main' introduced them later)
-    def forager_action(self, action_type, items):
-        """Example: logs foraging action and updates supplies/food."""
-        # You'll need to implement actual forager logic here
-        # For now, just a placeholder to show where it would go
-        print(f"Forager: {action_type} for {items}")
-        # self.remaining_time -= ActionCost.FORAGE.value # Assuming a FORAGE action cost
-        # self.camp['food'] += items.get('food', 0)
-        # self.forager['healthy'] += items.get('healthy', 0)
+    def forager_skip(self):
+        pass
+
+    def forager_forage(self, plants):
+        self.forager["healthy"] += plants.healthy
+        self.forager["unhealthy"] += plants.unhealthy
+
+
+    def forager_scram(self):
+        print(str(self.forager["healthy"]) + str(self.forager["unhealthy"]))
+        self.camp["food"] += self.forager["healthy"] - self.forager["unhealthy"]
+        if self.camp["food"] < 0:
+            self.camp["food"] = 0
+
+        print(self.camp["food"])
+
+        self.forager["healthy"] = 0
+        self.forager["unhealthy"] = 0
+        
+
 
     # Placeholder for supplyrunner actions
     def supplyrunner_action(self, action_type, items):
@@ -241,11 +252,17 @@ class ScoreKeeper(object):
         # If you later have get_current_capacity for other types, you'd add similar methods.
         if class_type == 0:
             return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"]
+        if class_type == 1:
+            if self.forager["healthy"] + self.forager["unhealthy"] > self.forager_capacity:
+                return self.forager_capacity
+            return self.forager["healthy"] + self.forager["unhealthy"]
 
     def at_capacity(self, class_type: int):
         # class_type is unused here since this method is specific to ambulance.
         if class_type == 0:
             return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"] >= self.ambulance_capacity
+        if class_type == 1:
+            return self.forager["healthy"] + self.forager["unhealthy"] >= self.forager_capacity
 
     def get_score(self):
         """

@@ -30,7 +30,6 @@ class ForagerButtonMenu(object):
         if at_capacity:
             self.buttons[0].config(state="disabled")
             self.buttons[1].config(state="disabled")
-            self.buttons[2].config(state="disabled")
 
 
 def create_buttons(canvas, items):
