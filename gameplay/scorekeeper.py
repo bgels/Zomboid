@@ -340,9 +340,6 @@ class ScoreKeeper(object):
         # flush ambulance at tge end (if there are any humans left in the ambulance after time runs out, they will be added to the camp roster, not accounted for until the next day)
         self.ambulance_scram()
         
-        # Reset assignments for next day
-        self.assignments["ambulance"] = None
-        self.assignments["foraging"] = None
         
         self.remaining_time = self.shift_len
         self.day += 1

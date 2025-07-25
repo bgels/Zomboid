@@ -21,10 +21,12 @@ class Clock:
             root,
             text=self.format_time(self.current_time),
             font=("Courier", 24),
-            bg="black",
-            fg="red"
+            fg="red",
+            relief="flat",
+            bd=0,
+            highlightthickness=0
         )
-        self.label.pack(side="right", padx=5)
+        self.label.place(x=950, y=20, width=200, height=40)
 
         self.tick()
 

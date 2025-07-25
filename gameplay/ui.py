@@ -28,33 +28,36 @@ class UI(object):
         self.root.resizable(False, False)
 
         # Top bar with all persistent elements
-        top_bar = tk.Frame(self.root, height=80, bg="#F0F0F0")
-        top_bar.pack(side=tk.TOP, fill=tk.X, padx=10, pady=5)
+        top_bar = tk.Frame(self.root, height=80, background= "#2C2C2C")
+        top_bar.pack(side=tk.TOP, fill=tk.X)
         top_bar.pack_propagate(False)
         
-        # Left side: Day counter and scene buttons
-        left_frame = tk.Frame(top_bar, bg="#F0F0F0")
-        left_frame.pack(side=tk.LEFT, fill=tk.Y)
+        self.topbar_bg = tk.PhotoImage(file="gameplay/bgtop.png")
+        bg_label = tk.Label(top_bar, image=self.topbar_bg)
+        bg_label.place(x=-10, y=0, relwidth=1, relheight=1)
         
-        self.day_counter = DayCounter(left_frame)
-        for w in self.day_counter.widgets:
-            w.pack(side=tk.LEFT, padx=5)
+        # Place widgets directly on the background using absolute positioning
+        # Day counter
+        self.day_counter = DayCounter(bg_label, x=10, y=15, w=120, h=30)
         
-        tk.Button(left_frame, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE)).pack(side=tk.LEFT, padx=5)
-        tk.Button(left_frame, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE)).pack(side=tk.LEFT, padx=5)
-        tk.Button(left_frame, text="Forager", command=lambda: self.show_scene(Scene.FORAGER)).pack(side=tk.LEFT, padx=5)
+        # Navigation buttons placed directly on background
+        btn_home = tk.Button(bg_label, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE),
+                           relief="flat", bd=0, highlightthickness=0)
+        btn_home.place(x=140, y=30, width=70, height=20)
         
-        # Center: Console log (compact version)
-        center_frame = tk.Frame(top_bar, bg="#F0F0F0")
-        center_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=False, padx=20)
+        btn_ambulance = tk.Button(bg_label, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE),
+                                relief="flat", bd=0, highlightthickness=0)
+        btn_ambulance.place(x=232, y=30, width=69, height=23)
         
-        self.console = ConsoleLog(center_frame, x=0, y=0, w=400, h=70)
+        btn_forager = tk.Button(bg_label, text="Forager", command=lambda: self.show_scene(Scene.FORAGER),
+                              relief="flat", bd=0, highlightthickness=0)
+        btn_forager.place(x=323, y=27, width=50, height=22)
         
-        # Right side: Clock
-        right_frame = tk.Frame(top_bar, bg="#F0F0F0")
-        right_frame.pack(side=tk.LEFT, fill=tk.Y)
+        # Console log placed directly on background
+        self.console = ConsoleLog(bg_label, x=420, y=5, w=400, h=70)
         
-        self.clock = Clock(right_frame, 200, 70, None, scorekeeper)
+        # Clock placed directly on background
+        self.clock = Clock(bg_label, 200, 70, None, scorekeeper)
 
         self.data_parser = data_parser
         self.data_fp = data_fp
