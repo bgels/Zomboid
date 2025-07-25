@@ -48,8 +48,9 @@ class Main(object):
             return
 
         shift_length = 720
-        capacity = 10
+        capacity = 10 # This capacity might be used for ScoreKeeper's __init__ but is overridden by specific capacities later
         try:
+            # ScoreKeeper's __init__ now uses fixed capacities for ambulance/forager/supplyrunner
             self.scorekeeper = ScoreKeeper(shift_length, capacity)
             print("Main: ScoreKeeper initialized successfully.")
         except Exception as e:
@@ -59,20 +60,31 @@ class Main(object):
         if mode == 'heuristic':
             print("Main: Running in 'heuristic' mode.")
             simon = HeuristicInterface(None, None, None, display = False)
-            while len(self.data_parser.unvisited) > 0:
+            while len(self.data_parser.unvisited[0]) > 0: # unvisited[0] for ambulance data
                 if self.scorekeeper.remaining_time <= 0:
                     print('Ran out of time')
                     break
                 else:
-                    humanoid = self.data_parser.get_random()
-                    simon.suggest(humanoid, self.scorekeeper.at_capacity())
+                    # humanoid = self.data_parser.get_random() # Original call
+                    # REPLACED: get_random now needs class_type. Assuming 0 for ambulance/heuristic mode
+                    humanoid = self.data_parser.get_random(class_type=0) 
+                    
+                    # Resolved conflict: uses ambulance_at_capacity()
+                    simon.suggest(humanoid, self.scorekeeper.ambulance_at_capacity(class_type=0))
+                    
                     action = ActionCost[simon.text]
                     if action == ActionCost.SKIP:
-                        self.scorekeeper.skip(humanoid)
+                        # Resolved: uses ambulance_skip()
+                        self.scorekeeper.ambulance_skip(humanoid)
                     elif action == ActionCost.SQUISH:
-                        self.scorekeeper.squish(humanoid)
+                        # Resolved: uses ambulance_squish()
+                        self.scorekeeper.ambulance_squish(humanoid)
                     elif action == ActionCost.SAVE:
-                        self.scorekeeper.save(humanoid)
+                        # Resolved: uses ambulance_save()
+                        self.scorekeeper.ambulance_save(humanoid)
+                    elif action == ActionCost.SCRAM:
+                        # Resolved: uses ambulance_scram()
+                        self.scorekeeper.ambulance_scram(humanoid)
                     else:
                         raise ValueError("Invalid action suggested")
             if log:
@@ -86,11 +98,11 @@ class Main(object):
         elif mode == 'infer':
             print("Main: Running in 'infer' mode.")
             simon = InferInterface(None, None, None, self.data_parser, self.scorekeeper, display=False,)
-            while len(simon.data_parser.unvisited) > 0:
+            while len(simon.data_parser.unvisited[0]) > 0: # Assuming infer also operates on ambulance data
                 if simon.scorekeeper.remaining_time <= 0:
                     break
                 else:
-                    humanoid = self.data_parser.get_random()
+                    humanoid = self.data_parser.get_random(class_type=0) # Added class_type=0
                     simon.act(humanoid)
             self.scorekeeper = simon.scorekeeper
             if log:
