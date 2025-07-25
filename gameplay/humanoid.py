@@ -15,7 +15,7 @@ class Humanoid(object):
         self.profession = self.set_profession()
         self.loyalty = self.set_loyalty()
         self.set_competency()
-        print(self.get_character())
+        self.camp_job = False
         # self.value = value
 
     def set_profession(self):
@@ -100,7 +100,6 @@ class Humanoid(object):
         return {'Ambulance Competency': self.ambulance_competency,
                 'Supply Running Competency': self.supply_running_competency,
                 'Foraging Competency': self.foraging_competency}
-        
 
     def is_zombie(self):
         return self.state == State.ZOMBIE.value
