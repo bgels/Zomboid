@@ -17,7 +17,7 @@ class AmbulanceButtonMenu(object):
     
     # Ambulance Minigame disable buttons check
     def disable_buttons(self, remaining_time, remaining_humanoids, at_capacity):
-        print(f"remaining_time: {remaining_time}, remaining_humanoids: {remaining_humanoids}, at_capacity: {ambulance_at_capacity}")
+        print(f"remaining_time: {remaining_time}, remaining_humanoids: {remaining_humanoids}, at_capacity: {at_capacity}")
         for button in self.buttons:
             button.config(state="normal")
         if remaining_humanoids == 0 or remaining_time <= 0:

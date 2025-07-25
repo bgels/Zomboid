@@ -61,7 +61,7 @@ class AmbulanceScene:
         self.capacity_meter.update_fill(0)
         self.game_viewer.delete_photo(None)
         self.scorekeeper.ambulance_scram()
-        # Optionally display score or end state here   <-----------------------------
+        # No summary transition here; UI handles it via <<EndOfDay>>
 
 
     def destroy(self):

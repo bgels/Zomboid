@@ -47,7 +47,7 @@ class SummaryScene:
         ambulance_contents_text = "Ambulance Contents: "
         ambulance_counts = self.scorekeeper.ambulance
         
-        content_parts = [f"{count} {state}" for state, count in ambulance_counts.items() if count > 0]
+        content_parts = [f"{count} {state}" for state, count in ambulance_counts.items() if isinstance(count, int) and count > 0]
         if content_parts:
             ambulance_contents_text += ", ".join(content_parts)
         else:
