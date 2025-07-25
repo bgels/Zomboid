@@ -9,12 +9,23 @@ class Scene(Enum):
     HISTORICAL_STATS = "historical_stats"
     SUPPLY_RUNNER = "supply_runner" 
 
-# Enumeration for Ambulance Scene States
+# Enumeration for Humanoid
+class Profession(Enum):
+    CIVILIAN = "civilian"
+    DOCTOR   = "doctor"
+    SOLDIER  = "soldier"
+    CRIMINAL = "criminal"
+    SCAVENGER = "scavenger"
+    NA       = "n/a"
+
 class State(Enum):
     ZOMBIE = "zombie"
     HEALTHY = "healthy"
     INJURED = "injured"
     CORPSE = "corpse"
+
+
+# Enumeration for Ambulance Scene States
 
 class ActionState(Enum):
     SAVE = 'save'

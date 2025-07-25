@@ -1,34 +1,68 @@
-from gameplay.enums import ActionCost, ActionState
+from gameplay.enums import ActionCost, ActionState, Profession
 import pandas as pd
+import datetime
+import json
+import os
 
 
 MAP_ACTION_STR_TO_INT = {s.value:i for i,s in enumerate(ActionState)}
 MAP_ACTION_INT_TO_STR = [s.value for s in ActionState]
 
+
+# NOTES
+# 1. End day calculations for stat + resource changes are not done, supply running + forager calculation is kinda both together for now
+# 2. Don't exactly know what to do with ambulance assignment, perhaps just morale? or maybe some other new resource; generating a list to autoamtically put into your camp roster is also an option
+# 3. new references to UI now, because UI is now instanced (after each day UI is reset and constructed again after summary scene). Scorekeeper is then assigned to the new UI
+
 class ScoreKeeper(object):
     def __init__(self, shift_len, capacity):
         self.shift_len = int(shift_len)  # minutes
-        # Retain specific capacities from 'main'
-        self.ambulance_capacity = 10 # Main had 10
-        self.forager_capacity = 8    # Main had 8
-        self.supplyrunner_capacity = 8 # Main had 8
-        # Use the 'capacity' argument for general purpose or as initial ambulance_capacity
-        # For now, keeping main's specific capacities.
+        self.ui = None  # Will be set by UI after initialization
+
+        self.ambulance_capacity = 10 
+        self.forager_capacity = 8
+        self.supplyrunner_capacity = 8 
         
         self.actions = 4
         
         self.logger = []
         self.all_logs = [] # Stores logs for each run/day
+        
+        self.day = 1
+        self.assignments = {"ambulance": None, "foraging": None}
+        
+        self.camp = {
+            "supplies": 25,
+            "food": 25,
+            "morale": 50.0,  # Initialize morale to 50
+            "population": [] # This will hold humans saved to camp
+        }
+        
+        # ---- stat + resource balancing variables (check function end_day() below for actual resource calculations)
+        # these need to be balacned so bad
+        self.food_per_forager_healthy          = 10
+        self.food_per_forager_injured          = 0
+        
+        self.supplies_per_forager_healthy_criminal = 4
+        self.supplies_per_forager_healthy_other    = 2
+        
+        
+        
+        
+        self.food_consumption_per_person       = 1.5
 
+        self.morale_bonus_doctor   = 0.9
+        self.morale_bonus_scavenger = 0.6
+        self.morale_bonus_generic  = 0.2
+        self.morale_penalty_per_zombie = 1.0
+        
         self.reset() # Initial reset when the ScoreKeeper is created
         
     def reset(self):
         """
-        Resets scorekeeper's day-specific metrics (ambulance, current score, remaining time, current logger).
-        This effectively prepares the ScoreKeeper for a new game day.
+        Resets scorekeeper's day specific metrics on new day (ambulance, current score, remaining time, current logger).
         """
-        # Append the current day's log to all_logs before clearing the logger for the new day
-        # Only append if there was any activity in the logger for the past day
+
         if self.logger:
             self.all_logs.append(self.logger)
         self.logger = [] # Start a fresh log for the new day
@@ -37,9 +71,8 @@ class ScoreKeeper(object):
             "zombie": 0,
             "injured": 0,
             "healthy": 0,
-            "humans": [] # Keep this from 'main' branch
+            "humans": [] 
         }
-        # Keep new dictionaries from 'main'
         self.forager = {
             "healthy": 0,
             "rotten": 0
@@ -47,33 +80,33 @@ class ScoreKeeper(object):
         self.supplyrunner = {
             "supplies": 0 # Assuming 'supplies' means medical, food, tools combined or a general unit
         }
-        self.scorekeeper = { # This holds the day's final saved/killed counts
+        self.scorekeeper = { # day's final saved/killed counts (name is bad, but kept for compatibility)
             "killed": 0,
             "saved": 0,
         }
-        # Keep 'camp' from 'main'
-        self.camp = {
-            "supplies": 25, # Initial camp supplies (medical, food, tools) - assuming these are what you want to plot for daily supplies
-            "food": 25,
-            "population": [] # This will hold humans saved to camp
-        }
         
-        # Reset remaining time based on shift_len (from HEAD)
+        # Sets time for the day
         self.remaining_time = int(self.shift_len)
         
         print("ScoreKeeper: Day statistics (ambulance, forager, supplyrunner, camp, scores, remaining time, current log) reset.")
 
-    # From HEAD: Public method called by the UI to reset the ScoreKeeper for a new game day.
-    def reset_day(self):
+    def set_ui(self, ui):
         """
-        Public method called by the UI to reset the ScoreKeeper for a new game day.
-        It delegates to the internal 'reset' method.
+        Sets the UI reference for scene transitions.
         """
-        self.reset()
-        
-    # From MAIN: updates remaining time (e.g., from UI clock)
+        self.ui = ui
+
+    
+    # clock controls end of day + remaining time rn, please see clock.py for details
     def update_remaining_time(self, time):
         self.remaining_time = time
+        if self.remaining_time <= 0:
+            self.end_day()
+            # Transition to summary scene
+            if self.ui:
+                self.ui.show_summary()
+            else:
+                print("ScoreKeeper: No UI reference for summary transition.")
     
     def log(self, humanoid, action):
         """
@@ -116,55 +149,57 @@ class ScoreKeeper(object):
             print("Logs saved to log.csv")
         else:
             print("No logs to save.")
-        
+    
+
+    # ----- AMBULANCE ACTIONS -----
     def enough_time(self, action_cost):
         return self.remaining_time >= ActionCost.SCRAM.value + action_cost
-
-    # Renamed from 'save' to 'ambulance_save' (from main) and kept time decrement (from HEAD)
+    
     def ambulance_save(self, humanoid):
         self.log(humanoid, 'save')
-        self.remaining_time -= ActionCost.SAVE.value # Keep time decrement from HEAD
+        self.remaining_time -= ActionCost.SAVE.value
         if humanoid.is_zombie():
             self.ambulance["zombie"] += 1
         elif humanoid.is_injured():
             self.ambulance["injured"] += 1
-            self.ambulance["humans"].append(humanoid) # From 'main'
+            self.ambulance["humans"].append(humanoid)
         else:
             self.ambulance["healthy"] += 1
-            self.ambulance["humans"].append(humanoid) # From 'main'
+            self.ambulance["humans"].append(humanoid)
 
-    # Renamed from 'squish' to 'ambulance_squish' (from main) and kept time decrement (from HEAD)
+
     def ambulance_squish(self, humanoid):
         self.log(humanoid, 'squish')
-        self.remaining_time -= ActionCost.SQUISH.value # Keep time decrement from HEAD
+        self.remaining_time -= ActionCost.SQUISH.value
         if not (humanoid.is_zombie() or humanoid.is_corpse()):
             self.scorekeeper["killed"] += 1
 
-    # Renamed from 'skip' to 'ambulance_skip' (from main) and kept time decrement (from HEAD)
+
     def ambulance_skip(self, humanoid):
         self.log(humanoid, 'skip')
-        self.remaining_time -= ActionCost.SKIP.value # Keep time decrement from HEAD
+        self.remaining_time -= ActionCost.SKIP.value 
         if humanoid.is_injured():
             self.scorekeeper["killed"] += 1
 
-    # Renamed from 'scram' to 'ambulance_scram' (from main) and kept time decrement (from HEAD)
+
     def ambulance_scram(self, humanoid=None):
-        if humanoid: # humanoid is optional for scram, if called at end of day
+        if humanoid: # having humanoids in ambulance roster is optional for scram
             self.log(humanoid, 'scram')
-        self.remaining_time -= ActionCost.SCRAM.value # Keep time decrement from HEAD
+        self.remaining_time -= ActionCost.SCRAM.value 
         
         if self.ambulance["zombie"] > 0:
             self.scorekeeper["killed"] += self.ambulance["injured"] + self.ambulance["healthy"]
         else:
             self.scorekeeper["saved"] += self.ambulance["injured"] + self.ambulance["healthy"]
             self.camp["population"].extend(self.ambulance["humans"]) # Use extend to add list items, not list itself
-            # The 'main' branch had .append(self.ambulance["humans"]) which would nest lists.
-            # Using extend assumes camp["population"] will be a flat list of Humanoid objects.
+
 
         self.ambulance["zombie"] = 0
         self.ambulance["injured"] = 0
         self.ambulance["healthy"] = 0
         self.ambulance["humans"] = [] # Clear the list of actual human objects
+    
+    # ----- FORAGER ACTIONS -----
 
     # Placeholder for forager actions (if 'main' introduced them later)
     def forager_action(self, action_type, items):
@@ -175,7 +210,10 @@ class ScoreKeeper(object):
         # self.remaining_time -= ActionCost.FORAGE.value # Assuming a FORAGE action cost
         # self.camp['food'] += items.get('food', 0)
         # self.forager['healthy'] += items.get('healthy', 0)
-
+    
+    
+    # ----- SUPPLY RUNNER ACTIONS -----
+    
     # Placeholder for supplyrunner actions
     def supplyrunner_action(self, action_type, items):
         """Example: logs supply running action and updates supplies."""
@@ -184,8 +222,137 @@ class ScoreKeeper(object):
         print(f"SupplyRunner: {action_type} for {items}")
         # self.remaining_time -= ActionCost.SUPPLYRUN.value # Assuming a SUPPLYRUN action cost
         # self.camp['supplies'] += items.get('medical', 0) + items.get('tools', 0)
+    
+    
+    # =====================  END‑OF‑DAY  ======================================
+    def end_day(self):
+        """
+        Flush ambulance, apply resource production / morale / food use,
+        reset time & increment day.
+        """
+        
+        ambulance_worker = self.assignments["ambulance"]
+        forager = self.assignments["foraging"]
+        
+        # forager job calculation first
+        if forager:
+            if forager.is_injured():
+                food_gain = self.food_per_forager_injured
+                supplies_gain = 0
+            else:
+                food_gain = self.food_per_forager_healthy
+                supplies_gain = (self.supplies_per_forager_healthy_criminal
+                                 if forager.profession == Profession.CRIMINAL
+                                 else self.supplies_per_forager_healthy_other)
+            self.camp["food"]     += food_gain
+            self.camp["supplies"] += supplies_gain
+        
+        # supply runner calculation second
+        
 
 
+        # morale
+        morale_delta = 0.0
+        
+        # role bonus morale
+        if ambulance_worker and ambulance_worker.profession == Profession.DOCTOR and ambulance_worker.is_healthy():
+            morale_delta += self.morale_bonus_doctor
+        if forager and forager.profession == Profession.SCAVENGER and forager.is_healthy():
+            morale_delta += self.morale_bonus_scavenger
+        # generic morale
+        if ambulance_worker and ambulance_worker.is_healthy() and ambulance_worker.profession != Profession.DOCTOR:
+            morale_delta += self.morale_bonus_generic
+        if forager and forager.is_healthy() and forager.profession != Profession.CRIMINAL:
+            morale_delta += self.morale_bonus_generic
+
+        # zombie penalty
+        zombies = self.ambulance["zombie"]
+        morale_delta -= zombies * self.morale_penalty_per_zombie
+        self.camp["morale"] = max(0.0, min(100.0, self.camp["morale"] + morale_delta))
+
+        # food
+        total_people = len(self.camp["population"])
+        consumption = int(total_people * self.food_consumption_per_person)
+        self.camp["food"] = max(0, self.camp["food"] - consumption)
+
+
+        self.ambulance_scram()
+
+        # Save daily stats to local file
+        self._save_daily_stats_to_local_file()
+        self.day += 1
+        print(f"End of day {self.day-1}: morale={self.camp['morale']:.1f}, food={self.camp['food']}, supplies={self.camp['supplies']}")
+
+    # ------------------------------------------------------------------------
+    
+    # Other methods for ScoreKeeper
+    # Might seem redundant, but calling scorekeeper.scorekeeper is weird, so this is the main method to get the # of killed/saved
+    def get_score(self):
+        """
+        Returns the final score for the day after processing ambulance contents.
+        Note: This method calls ambulance_scram() internally, which modifies the scorekeeper's
+        'saved' and 'killed' counts and empties the ambulance.
+        """
+        self.ambulance_scram() # Process remaining ambulance contents before returning the final score
+        return self.scorekeeper
+
+    def _save_daily_stats_to_local_file(self):
+        """
+        Saves the current day's statistics to the local game_history.json file.
+        It reads existing data, appends the new data, and then writes the complete list.
+        """
+        try:
+            # Path for the local history JSON file
+            history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game_history.json')
+            
+            # Use scorekeeper data directly since ambulance_scram has already been called
+            final_scores = self.scorekeeper  # this returns a dict with 'saved' and 'killed'
+            camp_snapshot = self.camp
+
+            timestamp_str = datetime.datetime.now().isoformat()
+            
+            daily_stats_data = {
+                "timestamp": timestamp_str,
+                "dayNumber": self.day - 1,  # Use day - 1 since we increment day at end of end_day
+                "saved": final_scores.get("saved", 0),
+                "killed": final_scores.get("killed", 0),
+                "medical_supplies": camp_snapshot.get("supplies", 0),
+                "food_supplies": camp_snapshot.get("food", 0),
+                "tool_supplies": 0, # Assuming 'tools' might be a separate key or part of 'supplies'
+                                    # If not explicit, keep at 0 or derive if possible
+                "gameMode": "user",
+            }
+
+            historical_data = []
+            if os.path.exists(history_file_path):
+                with open(history_file_path, 'r') as f:
+                    try:
+                        existing_data = json.load(f)
+                        if isinstance(existing_data, list):
+                            historical_data = existing_data
+                        else:
+                            print(f"Warning: History file '{history_file_path}' contains invalid format (not a list). Starting new history.")
+                    except json.JSONDecodeError:
+                        print(f"Warning: History file '{history_file_path}' is empty or malformed. Starting new history.")
+            
+            historical_data.append(daily_stats_data)
+
+            with open(history_file_path, 'w') as f:
+                json.dump(historical_data, f, indent=4)
+            
+            print(f"Local Storage: Daily stats for Day {self.day - 1} saved successfully to {history_file_path}")
+
+        except Exception as e:
+            print(f"Local Storage Error: Failed to save daily stats: {e}")
+
+
+
+
+
+
+
+    # functions below most likely for AI training purposes, not used in gameplay
+    
     def available_action_space(self):
         # This currently returns actions for the ambulance context.
         # If 'main' intends this to be dynamic based on current scene,
@@ -235,7 +402,7 @@ class ScoreKeeper(object):
             saved += self.ambulance["injured"] + self.ambulance["healthy"]
         return saved - killed
 
-    # From MAIN: Specific capacity checks for ambulance
+
     def get_current_capacity(self, class_type: int):
         # class_type is unused here since this method is specific to ambulance.
         # If you later have get_current_capacity for other types, you'd add similar methods.
@@ -245,14 +412,6 @@ class ScoreKeeper(object):
         # class_type is unused here since this method is specific to ambulance.
         return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"] >= self.ambulance_capacity
 
-    def get_score(self):
-        """
-        Returns the final score for the day after processing ambulance contents.
-        Note: This method calls ambulance_scram() internally, which modifies the scorekeeper's
-        'saved' and 'killed' counts and empties the ambulance.
-        """
-        self.ambulance_scram() # Process remaining ambulance contents before returning the final score
-        return self.scorekeeper
     
     @staticmethod
     def get_action_idx(class_string):
