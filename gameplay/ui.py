@@ -37,6 +37,7 @@ class UI(object):
 
         # Persistent clock - now self.scorekeeper is available
         self.clock = Clock(self.root, w, h, Scene.HOME_BASE, self.scorekeeper)
+        print("UI: Clock initialized.")
  
         button_frame = tk.Frame(self.root)
         button_frame.pack(side=tk.TOP, pady=10)
@@ -57,15 +58,14 @@ class UI(object):
         self.root.bind("<<StartNewDay>>", self._handle_start_new_day)
         self.root.bind("<<ShowHistoricalStats>>", self._handle_show_historical_stats)
         self.root.bind("<<GoToHomeBase>>", self._handle_go_to_home_base)
-        self.root.bind("<<EndOfDay>>", self._handle_end_of_day)  # NEW: Bind to end of day event
 
         # Game time management attributes
-        # self.game_hour = 12
-        # self.game_minute = 0
-        # self.day_end_hour = 18
-        # self.game_time_update_interval_ms = 1000
-        # self.game_minute_increment_per_interval = 10
-        # self.game_timer_id = None
+        self.game_hour = 12
+        self.game_minute = 0
+        self.day_end_hour = 18
+        self.game_time_update_interval_ms = 1000
+        self.game_minute_increment_per_interval = 10
+        self.game_timer_id = None
 
         # Initial active scene - ADOPTED from 'main' - starts with HomeBaseScene
         # HomeBaseScene now expects self.clock as an argument
@@ -96,6 +96,52 @@ class UI(object):
             except json.JSONDecodeError:
                 print(f"Warning: History file '{self.history_file_path}' is empty or corrupted. Starting day count from 0.")
         return 0 # If file doesn't exist, is empty, or corrupted, start from Day 0
+
+    def _start_game_time_loop(self):
+        print("Game Time Loop: Starting...")
+        if self.game_timer_id:
+            self.root.after_cancel(self.game_timer_id)
+        self.game_timer_id = self.root.after(self.game_time_update_interval_ms, self._update_game_time)
+        print(f"Game Time Loop: Day ends at {self.day_end_hour}:00.")
+
+    def _update_game_time(self):
+        # Update game minutes and hours
+        self.game_minute += self.game_minute_increment_per_interval
+        if self.game_minute >= 60:
+            self.game_minute = 0
+            self.game_hour += 1
+
+        if self.game_hour >= 24:
+            self.game_hour = 0
+
+        # Update ScoreKeeper's remaining_time for internal game logic/action checks
+        total_minutes = self.game_hour * 60 + self.game_minute
+        # Assuming scorekeeper.shift_len is the total duration of a day in minutes (720 min = 12 hrs)
+        remaining_minutes = self.scorekeeper.shift_len - total_minutes # Calculate remaining time
+        if remaining_minutes < 0: # Ensure it doesn't go negative if past day end hour
+            remaining_minutes = 0
+        self.scorekeeper.update_remaining_time(remaining_minutes) # Update ScoreKeeper's internal time
+
+        self.clock.update_time(self.game_hour, self.game_minute) # Update visual clock display
+        
+        print(f"Game Time: {self.game_hour:02d}:{self.game_minute:02d}, Remaining: {self.scorekeeper.remaining_time} min")
+
+        if self.game_hour >= self.day_end_hour and self.game_minute >= 0:
+            print("End of day reached! Transitioning to Summary Scene.")
+            self._stop_game_time_loop()
+
+            self._save_daily_stats_to_local_file()
+
+            self.show_scene(Scene.SUMMARY)
+        else:
+            self.game_timer_id = self.root.after(self.game_time_update_interval_ms, self._update_game_time)
+
+    def _stop_game_time_loop(self):
+        print("Game Time Loop: Stopping...")
+        if self.game_timer_id:
+            self.root.after_cancel(self.game_timer_id)
+            self.game_timer_id = None
+            print("Game Time Loop: Stopped.")
 
     def _save_daily_stats_to_local_file(self):
         """
@@ -159,24 +205,24 @@ class UI(object):
             self.active_scene = AmbulanceScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.clock, self.log, self.suggest)
         elif scene is Scene.FORAGER:
             # ForagerScene needs clock
-            self.active_scene = ForagerScene(self.root, self.clock)
+            self.active_scene = ForagerScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.clock, self.log)
         elif scene is Scene.HOME_BASE:
             # HomeBaseScene needs clock
             self.active_scene = HomeBaseScene(self.root, self.clock)
-            # self._start_game_time_loop() # Start time loop when HomeBase is activated
+            self._start_game_time_loop() # Start time loop when HomeBase is activated
         elif scene is Scene.SUPPLY_RUNNER: # From 'main'
             # SupplyRunnerScene needs clock
             self.active_scene = SupplyRunnerScene(self.root, self.clock)
-            # self._start_game_time_loop() # Assuming this scene also has a time component
+            self._start_game_time_loop() # Assuming this scene also has a time component
         elif scene is Scene.SUMMARY:
             # SummaryScene needs scorekeeper and data_parser
             self.active_scene = SummaryScene(self.root, self.scorekeeper, self.data_parser)
-            # self._stop_game_time_loop()
+            self._stop_game_time_loop()
         elif scene is Scene.HISTORICAL_STATS:
             print("UI: Transitioning to Historical Stats Scene.")
             # HistoricalStatsScene needs history_file_path
             self.active_scene = HistoricalStatsScene(self.root, self.history_file_path)
-            # self._stop_game_time_loop()
+            self._stop_game_time_loop()
         else:
             print(f"UI: Unknown scene type: {scene}")
             return
@@ -187,9 +233,9 @@ class UI(object):
 
     def _handle_start_new_day(self, event=None):
         print("UI: Handling Start New Day event.")
-        # self.game_hour = 12
-        # self.game_minute = 0
-        self.clock.update_time(self.clock.game_hour, self.clock.game_minute)
+        self.game_hour = 12
+        self.game_minute = 0
+        self.clock.update_time(self.game_hour, self.game_minute)
         self.scorekeeper.update_remaining_time(self.scorekeeper.shift_len) 
 
         if self.scorekeeper:
@@ -211,9 +257,4 @@ class UI(object):
     def _handle_go_to_home_base(self, event=None):
         print("UI: Received signal to go to Home Base.")
         self.show_scene(Scene.HOME_BASE)
-
-    def _handle_end_of_day(self, event=None):
-        print("UI: Handling End of Day event from Clock.")
-        self._save_daily_stats_to_local_file()
-        self.show_scene(Scene.SUMMARY)
 

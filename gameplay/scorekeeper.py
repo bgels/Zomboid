@@ -10,7 +10,7 @@ class ScoreKeeper(object):
         self.shift_len = int(shift_len)  # minutes
         # Retain specific capacities from 'main'
         self.ambulance_capacity = 10 # Main had 10
-        self.forager_capacity = 8    # Main had 8
+        self.forager_capacity = 75   # Main had 8
         self.supplyrunner_capacity = 8 # Main had 8
         # Use the 'capacity' argument for general purpose or as initial ambulance_capacity
         # For now, keeping main's specific capacities.

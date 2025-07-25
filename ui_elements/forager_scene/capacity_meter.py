@@ -7,7 +7,7 @@ class ForagerCapacityMeter(object):
         self.canvas = tk.Canvas(root, width=math.floor(0.2 * w), height=math.floor(0.3 * h))
         self.canvas.place(x=math.floor(0.75 * w), y=math.floor(0.4 * h))
         self.__units = []
-        self.unit_size = 40
+        self.unit_size = 10
         self.canvas.update()
         self.max_cap = max_cap
         self.render(max_cap, self.unit_size)
