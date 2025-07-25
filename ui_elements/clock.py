@@ -41,6 +41,8 @@ class Clock:
             self.label.config(text = self.format_time(datetime.strptime("21:00", "%H:%M")))
             self.current_time = self.end_time
             self.day_over = True
+            # NEW: Generate end-of-day event for UI to handle summary transition
+            self.root.event_generate("<<EndOfDay>>")
 
         #update time in scorekeeper too
         self.scorekeeper.update_remaining_time(self.get_time_left())
