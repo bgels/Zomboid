@@ -36,7 +36,7 @@ class Clock:
         if self.current_time < self.end_time - timedelta(minutes = self.tick_amount):
             self.current_time += timedelta(minutes=self.tick_amount)
             self.label.config(text = self.format_time(self.current_time))
-            self.root.after(1000, self.tick)  # 1 second = 20 minutes
+            self.root.after(1000, self.tick)  # 1 second = 30 minutes
         else:
             self.label.config(text = self.format_time(datetime.strptime("21:00", "%H:%M")))
             self.current_time = self.end_time

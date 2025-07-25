@@ -37,8 +37,7 @@ class UI(object):
 
         # Persistent clock - now self.scorekeeper is available
         self.clock = Clock(self.root, w, h, Scene.HOME_BASE, self.scorekeeper)
-        print("UI: Clock initialized.")
-        
+ 
         button_frame = tk.Frame(self.root)
         button_frame.pack(side=tk.TOP, pady=10)
         tk.Button(button_frame, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE)).pack(side=tk.LEFT, padx=5)

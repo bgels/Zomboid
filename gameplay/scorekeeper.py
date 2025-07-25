@@ -84,9 +84,9 @@ class ScoreKeeper(object):
         current_capacity_info = 0
         if isinstance(humanoid, dict) and 'class_type' in humanoid: # If humanoid is a dict from multi-class system
              # This is a placeholder; you'd need logic to determine which capacity to report
-             current_capacity_info = self.ambulance_get_current_capacity(0) # Assuming this is the relevant capacity for the log
+             current_capacity_info = self.get_current_capacity(0) # Assuming this is the relevant capacity for the log
         else: # Original humanoid object
-            current_capacity_info = self.ambulance_get_current_capacity(0) # Default to ambulance capacity
+            current_capacity_info = self.get_current_capacity(0) # Default to ambulance capacity
         
         self.logger.append({"humanoid_class":humanoid.state if hasattr(humanoid, 'state') else 'N/A',
                             "humanoid_fp":humanoid.fp if hasattr(humanoid, 'fp') else 'N/A',
@@ -195,7 +195,7 @@ class ScoreKeeper(object):
             action_dict['save'] = False
             action_dict['squish'] = False
             action_dict['skip'] = False
-        if self.ambulance_at_capacity(0): # Assume class_type 0 for ambulance
+        if self.at_capacity(0): # Assume class_type 0 for ambulance
             action_dict['save'] = False
         return [action_dict[s.value] for s in ActionState]
         
@@ -204,7 +204,7 @@ class ScoreKeeper(object):
         # If 'main' intends map_do_action to be a generic dispatcher for all scenes,
         # it would need to be re-designed, possibly taking a scene_type argument.
         if idx == 0:
-            if self.remaining_time <= 0 or self.ambulance_at_capacity(0):
+            if self.remaining_time <= 0 or self.at_capacity(0):
                 return False
             self.ambulance_save(humanoid) # Renamed method
         elif idx == 1:
@@ -236,14 +236,16 @@ class ScoreKeeper(object):
         return saved - killed
 
     # From MAIN: Specific capacity checks for ambulance
-    def ambulance_get_current_capacity(self, class_type: int):
+    def get_current_capacity(self, class_type: int):
         # class_type is unused here since this method is specific to ambulance.
         # If you later have get_current_capacity for other types, you'd add similar methods.
-        return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"]
+        if class_type == 0:
+            return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"]
 
-    def ambulance_at_capacity(self, class_type: int):
+    def at_capacity(self, class_type: int):
         # class_type is unused here since this method is specific to ambulance.
-        return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"] >= self.ambulance_capacity
+        if class_type == 0:
+            return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"] >= self.ambulance_capacity
 
     def get_score(self):
         """
