@@ -21,11 +21,13 @@ class Clock:
         self.label = tk.Label(
             root,
             text=self.format_time(self.current_time),
-            font=("Courier", 48),
-            bg="black",
-            fg="red"
+            font=("Courier", 24),
+            fg="red",
+            relief="flat",
+            bd=0,
+            highlightthickness=0
         )
-        self.label.place(relx=1.0, rely=1.0, anchor="se", x=-20, y=-20)  # bottom right with padding
+        self.label.place(x=950, y=20, width=200, height=40)
 
         self.tick()
 
