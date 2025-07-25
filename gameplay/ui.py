@@ -46,19 +46,15 @@ class UI(object):
         
         # Center: Console log (compact version)
         center_frame = tk.Frame(top_bar, bg="#F0F0F0")
-        center_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=20)
+        center_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=False, padx=20)
         
         self.console = ConsoleLog(center_frame, x=0, y=0, w=400, h=70)
         
         # Right side: Clock
         right_frame = tk.Frame(top_bar, bg="#F0F0F0")
-        right_frame.pack(side=tk.RIGHT, fill=tk.Y)
+        right_frame.pack(side=tk.LEFT, fill=tk.Y)
         
-        # Create a small canvas for the clock within the frame
-        clock_canvas = tk.Canvas(right_frame, width=100, height=70, bg="#F0F0F0", highlightthickness=0)
-        clock_canvas.pack()
-        
-        self.clock = Clock(clock_canvas, 100, 70, 12, 0)
+        self.clock = Clock(right_frame, 200, 70, None, scorekeeper)
 
         self.data_parser = data_parser
         self.data_fp = data_fp
