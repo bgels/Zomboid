@@ -9,6 +9,7 @@ from gameplay.enums import Scene
 
 from ui_elements.clock import Clock
 from ui_elements.camp_scene.day_counter   import DayCounter
+from ui_elements.camp_scene.console_log   import ConsoleLog
 
 
 def on_click(event): # This function is bound to mouse click events on the root window.
@@ -26,23 +27,38 @@ class UI(object):
         self.root.geometry(f"{w}x{h}")
         self.root.resizable(False, False)
 
-        # Persistent clock
-        self.clock = Clock(self.root, w, h, 12, 0)
-
-
-        # Scene switch buttons + frame
-        button_frame = tk.Frame(self.root, height=50)
-        button_frame.pack(side=tk.TOP, fill=tk.X, padx=10, pady=10)
-        button_frame.pack_propagate(False)
+        # Top bar with all persistent elements
+        top_bar = tk.Frame(self.root, height=80, bg="#F0F0F0")
+        top_bar.pack(side=tk.TOP, fill=tk.X, padx=10, pady=5)
+        top_bar.pack_propagate(False)
         
-        self.day_counter = DayCounter(button_frame)
+        # Left side: Day counter and scene buttons
+        left_frame = tk.Frame(top_bar, bg="#F0F0F0")
+        left_frame.pack(side=tk.LEFT, fill=tk.Y)
+        
+        self.day_counter = DayCounter(left_frame)
         for w in self.day_counter.widgets:
             w.pack(side=tk.LEFT, padx=5)
         
-        button_frame.pack(side=tk.TOP, pady=10)
-        tk.Button(button_frame, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE)).pack(side=tk.LEFT, padx=5)
-        tk.Button(button_frame, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE)).pack(side=tk.LEFT, padx=5)
-        tk.Button(button_frame, text="Forager", command=lambda: self.show_scene(Scene.FORAGER)).pack(side=tk.LEFT, padx=5)
+        tk.Button(left_frame, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE)).pack(side=tk.LEFT, padx=5)
+        tk.Button(left_frame, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE)).pack(side=tk.LEFT, padx=5)
+        tk.Button(left_frame, text="Forager", command=lambda: self.show_scene(Scene.FORAGER)).pack(side=tk.LEFT, padx=5)
+        
+        # Center: Console log (compact version)
+        center_frame = tk.Frame(top_bar, bg="#F0F0F0")
+        center_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=20)
+        
+        self.console = ConsoleLog(center_frame, x=0, y=0, w=400, h=70)
+        
+        # Right side: Clock
+        right_frame = tk.Frame(top_bar, bg="#F0F0F0")
+        right_frame.pack(side=tk.RIGHT, fill=tk.Y)
+        
+        # Create a small canvas for the clock within the frame
+        clock_canvas = tk.Canvas(right_frame, width=100, height=70, bg="#F0F0F0", highlightthickness=0)
+        clock_canvas.pack()
+        
+        self.clock = Clock(clock_canvas, 100, 70, 12, 0)
 
         self.data_parser = data_parser
         self.data_fp = data_fp
@@ -81,7 +97,7 @@ class UI(object):
         elif scene is Scene.FORAGER:
             self.active_scene = ForagerScene(self.content_frame)
         elif scene is Scene.HOME_BASE:
-            self.active_scene = HomeBaseScene(self.content_frame, self.scorekeeper)
+            self.active_scene = HomeBaseScene(self.content_frame, self.scorekeeper, nav_callback=self.show_scene, console=self.console, day_counter=self.day_counter)
         else:
             raise ValueError(f"Unknown scene: {scene}")
 

@@ -6,13 +6,22 @@ class Scene(Enum):
     FORAGER = "forager"
     HOME_BASE = "home_base"
 
+# Enumeration for Humanoid
+class Profession(Enum):
+    CIVILIAN = "civilian"
+    DOCTOR   = "doctor"
+    SOLDIER  = "soldier"
+    CRIMINAL = "criminal"
+    NA       = "n/a"
 
-# Enumeration for Ambulance Scene States
 class State(Enum):
     ZOMBIE = "zombie"
     HEALTHY = "healthy"
     INJURED = "injured"
     CORPSE = "corpse"
+
+
+# Enumeration for Ambulance Scene States
 
 class ActionState(Enum):
     SAVE = 'save'

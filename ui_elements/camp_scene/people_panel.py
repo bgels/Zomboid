@@ -13,8 +13,9 @@ class PeoplePanel:
       panel.add_humanoid(h)  # call when ambulance saves someone
     """
 
-    def __init__(self, parent, scorekeeper, x=50, y=225, w=400, h=500):
+    def __init__(self, parent, scorekeeper, console=None, x=50, y=225, w=500, h=600):
         self.scorekeeper = scorekeeper
+        self.console = console
         
         outer = tk.Frame(parent)
         outer.place(x=x, y=y, width=w, height=h)
@@ -45,8 +46,8 @@ class PeoplePanel:
 
 
         tk.Label(row, text=h.fp.split("/")[-1]).pack(side="left", padx=4)
-        tk.Label(row, text=h.state).pack(side="left", padx=4)
-        tk.Label(row, text=h.profession).pack(side="left", padx=4)
+        tk.Label(row, text=h.state.value).pack(side="left", padx=4)  # Use .value for enum
+        tk.Label(row, text=h.profession.value).pack(side="left", padx=4)  # Use .value for enum
 
 
         spec = f"A:{h.ambulance_competency}  S:{h.supply_running_competency}  F:{h.foraging_competency}"
@@ -65,12 +66,16 @@ class PeoplePanel:
 
     def _kick(self, h, row):
         print("kick", h.fp)
-        self.scorekeeper.kick(h)
+        self.scorekeeper.camp_kick(h)
+        if self.console:
+            self.console.log(f"Kicked {h.fp.split('/')[-1]} from camp")
         row.destroy()
 
     def _kill(self, h, row):
         print("kill", h.fp)
-        self.scorekeeper.kill(h)
+        self.scorekeeper.camp_kill(h)
+        if self.console:
+            self.console.log(f"Executed {h.fp.split('/')[-1]}")
         row.destroy()
 
     ## Internal

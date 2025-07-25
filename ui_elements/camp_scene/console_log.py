@@ -6,14 +6,23 @@ class ConsoleLog:
     def __init__(self, parent, x=25, y=0, w=450, h=200):
         self.widgets = []
         frame = tk.Frame(parent)
-        frame.place(x=x, y=y, width=w, height=h)
-        txt = tk.Text(frame, state="disabled", bg="#000000", fg="#00FF00", bd=0)
+        
+        # If parent is a frame (not root window), pack instead of place
+        if x == 0 and y == 0:
+            frame.pack(fill="both", expand=True)
+        else:
+            frame.place(x=x, y=y, width=w, height=h)
+            
+        txt = tk.Text(frame, state="disabled", bg="#000000", fg="#00FF00", bd=0, font=("Consolas", 8))
         vs  = tk.Scrollbar(frame, command=txt.yview)
         txt.configure(yscrollcommand=vs.set)
         txt.pack(side="left", fill="both", expand=True)
         vs.pack(side="right", fill="y")
         self.widgets += [frame, txt, vs]
         self._text = txt
+        
+        # Log startup message
+        self.log("=== Camp Management System Online ===")
 
     def log(self, line: str):
         self._text.configure(state="normal")

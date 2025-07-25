@@ -1,7 +1,6 @@
 
 import tkinter as tk
 from ui_elements.camp_scene.people_panel  import PeoplePanel
-from ui_elements.camp_scene.console_log   import ConsoleLog
 from ui_elements.camp_scene.status_box    import StatusBox
 from ui_elements.camp_scene.nav_buttons   import NavButtons
 
@@ -16,10 +15,13 @@ def _png(name, cache={}):
         cache[name] = ImageTk.PhotoImage(file =f"{_GRAPHICS}/{name}")
     return cache[name]
 
+# Console is now in the top bar instead of here
 
 class HomeBaseScene:
-    def __init__(self, root, scorekeeper):
+    def __init__(self, root, scorekeeper, nav_callback, console=None, day_counter=None):    
         self.scorekeeper = scorekeeper
+        self.console = console  # External console from UI
+        self.day_counter = day_counter  # External day counter from UI
         
         if scorekeeper is None:
             raise ValueError("scorekeeper cannot be None in HomeBaseScene, Check UI initialization!!!")
@@ -31,14 +33,13 @@ class HomeBaseScene:
         bg.place(x=0, y=0, relwidth=1, relheight=1)
         self.widgets.append(bg)
         
-        self.people = PeoplePanel(root, scorekeeper)      ; self.widgets += self.people.widgets
+        self.people = PeoplePanel(root, scorekeeper, console=self.console)      ; self.widgets += self.people.widgets
         for h in self.scorekeeper.camp_survivors:
             self.people.add_humanoid(h)
         
-        self.console  = ConsoleLog(root)       ; self.widgets += self.console.widgets
-        self.status   = StatusBox(root)        ; self.widgets += self.status.widgets
-        self.nav      = NavButtons(root, callback=lambda i: print("nav", i), scorekeeper=scorekeeper) ; self.widgets += self.nav.widgets
-    
+        self.status   = StatusBox(root, scorekeeper)        ; self.widgets += self.status.widgets
+        self.nav      = NavButtons(root, callback=nav_callback, scorekeeper=scorekeeper, console=self.console, day_counter=self.day_counter) ; self.widgets += self.nav.widgets
+
     def add_survivor(self, h):
         self.people.add_humanoid(h)
         
