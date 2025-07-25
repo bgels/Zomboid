@@ -82,12 +82,14 @@ class Humanoid(object):
             self.ambulance_competency = default_competency()
         
         if self.profession is Profession.SCAVENGER:
-            self.supply_running_competency = weighted_choice([
+            self.foraging_competency = weighted_choice([
                 (1, 0.50),
                 (2, 0.30),
                 (3, 0.20)
             ])
-        elif self.profession is Profession.CRIMINAL:
+        else:
+            self.foraging_competency = default_competency()
+        if self.profession is Profession.CRIMINAL:
             self.supply_running_competency = weighted_choice([
                 (1, 0.40),
                 (2, 0.40),
@@ -95,8 +97,6 @@ class Humanoid(object):
             ])
         else:
             self.supply_running_competency = default_competency()
-
-        self.foraging_competency = default_competency()
 
 
         if self.state in (State.ZOMBIE, State.CORPSE): #if zombies or corpse, doesn't matter
