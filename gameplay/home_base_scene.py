@@ -34,7 +34,7 @@ class HomeBaseScene:
         self.widgets.append(bg)
         
         self.people = PeoplePanel(root, scorekeeper, console=self.console)      ; self.widgets += self.people.widgets
-        for h in self.scorekeeper.camp_survivors:
+        for h in self.scorekeeper.camp["population"]:
             self.people.add_humanoid(h)
         
         self.status   = StatusBox(root, scorekeeper)        ; self.widgets += self.status.widgets

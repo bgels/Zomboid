@@ -60,7 +60,7 @@ class StatusBox:
         if self.scorekeeper:
             self.stat_labels["food"].config(text=str(self.scorekeeper.camp["food"]))
             self.stat_labels["supplies"].config(text=str(self.scorekeeper.camp["supplies"]))
-            self.stat_labels["population"].config(text=str(self.scorekeeper.camp["population"]))
+            self.stat_labels["population"].config(text=str(len(self.scorekeeper.camp["population"])))
             self.stat_labels["morale"].config(text=f"{self.scorekeeper.camp['morale']:.1f}")
             self.stat_labels["day"].config(text=str(self.scorekeeper.day))
             self.stat_labels["time"].config(text=str(self.scorekeeper.remaining_time))

@@ -468,9 +468,9 @@ class ScoreKeeper(object):
             self.camp["supplies"] += supplies_gain
         
         # population stat (NOT CAMP ROSTER) change (doctors + healthy non‑doctors minus zombies)
-        doctors = sum(1 for h in self.camp_survivors if h.profession == Profession.DOCTOR)
-        healthy_non_doctors = sum(1 for h in self.camp_survivors if h.profession != Profession.DOCTOR and h.is_healthy())
-        zombies = sum(1 for h in self.camp_survivors if h.is_zombie())
+        doctors = sum(1 for h in self.camp["population"] if h.profession == Profession.DOCTOR)
+        healthy_non_doctors = sum(1 for h in self.camp["population"] if h.profession != Profession.DOCTOR and h.is_healthy())
+        zombies = sum(1 for h in self.camp["population"] if h.is_zombie())
         
         pop_delta = doctors * self.population_gain_per_doctor + healthy_non_doctors * self.population_gain_per_healthy_non_doctor - zombies * self.population_loss_per_zombie
         self.camp["population"] += pop_delta
@@ -509,10 +509,9 @@ class ScoreKeeper(object):
         self.day += 1
 
     def camp_kick(self, humanoid):
-        """Remove a humanoid from camp_survivors (exile them)"""
-        if humanoid in self.camp_survivors:
-            self.camp_survivors.remove(humanoid)
-            self.camp["population"] -= 1 # UNSAFE PROBABLY LOL PLEASE CHANGE
+        """Remove a humanoid from camp["population"] (exile them)"""
+        if humanoid in self.camp["population"]:
+            self.camp["population"].remove(humanoid)
             print(f"[KICK] {humanoid.fp} removed from camp")
             
             # Remove from assignments if they were assigned
@@ -523,9 +522,8 @@ class ScoreKeeper(object):
 
     def camp_kill(self, humanoid):
         """Kill a humanoid (remove from camp and update killed count)"""
-        if humanoid in self.camp_survivors:
-            self.camp_survivors.remove(humanoid)
-            self.camp["population"] -= 1 # UNSAFE PROBABLY LOL PLEASE CHANGE
+        if humanoid in self.camp["population"]:
+            self.camp["population"].remove(humanoid)
             self.scorekeeper["killed"] += 1
             print(f"[KILL] {humanoid.fp} killed")
             

@@ -4,7 +4,7 @@ from ui_elements.forager_scene.game_viewer import ForagerGameViewer
 from ui_elements.forager_scene.machine_menu import ForagerMachineMenu
 
 class ForagerScene:
-    def __init__(self, root, clock):
+    def __init__(self, root):
         self.root = root
         self.widgets = []
         self.button_menu = ForagerButtonMenu(
@@ -23,7 +23,6 @@ class ForagerScene:
             self.game_viewer.canvas,
             self.machine_menu.canvas
         ])
-        self.clock = clock #for later use, buttons don't do anything yet so don't need to update time
         
     def destroy(self):
         for widget in self.widgets:

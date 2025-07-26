@@ -4,7 +4,7 @@ from ui_elements.supply_runner_scene.game_viewer import SupplyRunnerGameViewer
 from ui_elements.supply_runner_scene.machine_menu import SupplyRunnerMachineMenu
 
 class SupplyRunnerScene:
-    def __init__(self, root, clock):
+    def __init__(self, root):
         self.root = root
         self.widgets = []
         self.button_menu = SupplyRunnerButtonMenu(
@@ -23,7 +23,6 @@ class SupplyRunnerScene:
             self.game_viewer.canvas,
             self.machine_menu.canvas
         ])
-        self.clock = clock #for later use, buttons don't do anything yet so don't need to update time
         
     def destroy(self):
         for widget in self.widgets:

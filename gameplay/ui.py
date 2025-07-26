@@ -23,7 +23,6 @@ from endpoints.data_parser import DataParser
 # clock should be on top nav bar
 # time management should be in scorekeeper
 
-from ui_elements.clock import Clock
 from ui_elements.camp_scene.day_counter   import DayCounter
 from ui_elements.camp_scene.console_log   import ConsoleLog
 
@@ -58,16 +57,24 @@ class UI(object):
         
         # Navigation buttons placed directly on background
         btn_home = tk.Button(bg_label, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE),
-                           relief="flat", bd=0, highlightthickness=0)
+                           relief="flat", bd=0, highlightthickness=0, takefocus=False, 
+                           activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
         btn_home.place(x=140, y=30, width=70, height=20)
         
         btn_ambulance = tk.Button(bg_label, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE),
-                                relief="flat", bd=0, highlightthickness=0)
+                                relief="flat", bd=0, highlightthickness=0, takefocus=False,
+                                activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
         btn_ambulance.place(x=232, y=30, width=69, height=23)
         
         btn_forager = tk.Button(bg_label, text="Forager", command=lambda: self.show_scene(Scene.FORAGER),
-                              relief="flat", bd=0, highlightthickness=0)
+                              relief="flat", bd=0, highlightthickness=0, takefocus=False,
+                              activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
         btn_forager.place(x=323, y=27, width=50, height=22)
+        
+        btn_supply_runner = tk.Button(bg_label, text="Supply Runner", command=lambda: self.show_scene(Scene.SUPPLY_RUNNER),
+                                    relief="flat", bd=0, highlightthickness=0, takefocus=False,
+                                    activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
+        btn_supply_runner.place(x=383, y=27, width=85, height=22)
         
         # Console log placed directly on background
         self.console = ConsoleLog(bg_label, x=420, y=5, w=400, h=70)
@@ -87,9 +94,6 @@ class UI(object):
             self.scorekeeper.set_ui(self)
         
         # tk.Button(button_frame, text = "Supply Runner", command=lambda: self.show_scene(Scene.SUPPLY_RUNNER)).pack(side=tk.LEFT, padx=5)
-
-        
-
     
         # Scenes now live in their own content frame, so top nav buttons can be persistent over scenes
         self.content_frame = tk.Frame(self.root)
@@ -97,7 +101,7 @@ class UI(object):
 
         # HomeBaseScene now expects self.clock as an argument
         # ??? WHY
-        self.active_scene      = HomeBaseScene(self.root, self.clock)
+        self.active_scene      = HomeBaseScene(self.content_frame, self.scorekeeper, nav_callback=self.show_scene, console=self.console, day_counter=self.day_counter)
         self.active_scene_name = Scene.HOME_BASE
         self.clock.update_scene(self.active_scene) # CHANGE LATER
         print(f"UI: Initial scene set to {self.active_scene_name.value}.")
@@ -126,18 +130,18 @@ class UI(object):
             self.active_scene.destroy()
 
         if scene is Scene.AMBULANCE:
-            # AmbulanceScene needs data_parser, scorekeeper, clock, log, suggest
-            self.active_scene = AmbulanceScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.clock, self.log, self.suggest)
+            # AmbulanceScene needs data_parser, scorekeeper, log, suggest
+            self.active_scene = AmbulanceScene(self.content_frame, self.data_fp, self.data_parser, self.scorekeeper, self.log, self.suggest)
         elif scene is Scene.FORAGER:
-            # ForagerScene needs clock
-            self.active_scene = ForagerScene(self.root, self.clock)
+            # ForagerScene 
+            self.active_scene = ForagerScene(self.content_frame)
         elif scene is Scene.HOME_BASE:
-            # HomeBaseScene needs clock
-            self.active_scene = HomeBaseScene(self.root, self.clock)
+            # HomeBaseScene
+            self.active_scene = HomeBaseScene(self.content_frame, self.scorekeeper, nav_callback=self.show_scene, console=self.console, day_counter=self.day_counter)
             # self._start_game_time_loop() # Start time loop when HomeBase is activated
         elif scene is Scene.SUPPLY_RUNNER: # From 'main'
-            # SupplyRunnerScene needs clock
-            self.active_scene = SupplyRunnerScene(self.root, self.clock)
+            # SupplyRunnerScene
+            self.active_scene = SupplyRunnerScene(self.content_frame)
             # self._start_game_time_loop() # Assuming this scene also has a time component
         elif scene is Scene.SUMMARY:
             # SummaryScene needs scorekeeper, data_parser, and ui reference
