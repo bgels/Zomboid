@@ -34,7 +34,6 @@ class ForagerScene:
             self.game_viewer.canvas,
             self.machine_menu.canvas
         ])
-        self.clock = clock #for later use, buttons don't do anything yet so don't need to update time
         
     def update_ui(self):
         self.capacity_meter.update_fill(self.scorekeeper.get_current_capacity(1))

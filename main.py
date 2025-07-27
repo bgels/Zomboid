@@ -15,7 +15,6 @@ from gameplay.ui import UI
 from gameplay.enums import ActionCost
 from model_training.rl_training import train
 
-
 class Main(object):
     """
     Base class for the SGAI 2023 game

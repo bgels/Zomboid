@@ -6,7 +6,7 @@ from os.path import join
 from gameplay.enums import ActionCost
 
 class AmbulanceScene:
-    def __init__(self, root, data_fp, data_parser, scorekeeper, clock, log=None, suggest=None):
+    def __init__(self, root, data_fp, data_parser, scorekeeper, log=None, suggest=None):
         self.root = root
         self.data_fp = data_fp
         self.data_parser = data_parser
@@ -15,13 +15,12 @@ class AmbulanceScene:
         self.suggest = suggest
         self.widgets = []
         self.humanoid = self.data_parser.get_random(0) # <---
-        self.clock = clock
         
         user_buttons = [
-            ("Skip", lambda: [self.scorekeeper.ambulance_skip(self.humanoid), self.update_ui(), self.get_next()]),     #self.clock.update_time(ActionCost.SKIP.value), 
-            ("Squish", lambda: [self.scorekeeper.ambulance_squish(self.humanoid), self.update_ui(), self.get_next()]),     #self.clock.update_time(ActionCost.SQUISH.value), 
-            ("Save", lambda: [self.scorekeeper.ambulance_save(self.humanoid), self.update_ui(), self.get_next()]),       #self.clock.update_time(ActionCost.SAVE.value), 
-            ("Scram", lambda: [self.scorekeeper.ambulance_scram(self.humanoid), self.update_ui(), self.get_next()])       #self.clock.update_time(ActionCost.SCRAM.value), 
+            ("Skip", lambda: [self.scorekeeper.ambulance_skip(self.humanoid), self.update_ui(), self.get_next()]),
+            ("Squish", lambda: [self.scorekeeper.ambulance_squish(self.humanoid), self.update_ui(), self.get_next()]),
+            ("Save", lambda: [self.scorekeeper.ambulance_save(self.humanoid), self.update_ui(), self.get_next()]),
+            ("Scram", lambda: [self.scorekeeper.ambulance_scram(self.humanoid), self.update_ui(), self.capacity_meter.update_fill(0)])
         ]
         self.button_menu = AmbulanceButtonMenu(root, user_buttons)
         self.capacity_meter = AmbulanceCapacityMeter(root, 1280, 800, 10)
@@ -36,6 +35,10 @@ class AmbulanceScene:
             self.game_viewer.canvas,
             self.machine_menu.canvas
         ])
+        
+        # Initialize UI with current state
+        self.update_ui()
+        self.disable_buttons()
 
     def update_ui(self):
         self.capacity_meter.update_fill(self.scorekeeper.get_current_capacity(0))

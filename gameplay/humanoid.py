@@ -1,8 +1,9 @@
 import random
 from gameplay.enums import State, Profession
 
-MAP_CLASS_STR_TO_INT = {s.value:i for i,s in enumerate(State)}
-MAP_CLASS_INT_TO_STR = [s.value for s in State]
+#MAP_CLASS_STR_TO_INT = {s.value:i for i,s in enumerate(State)}
+#MAP_CLASS_INT_TO_STR = [s.value for s in State] 
+# UNUSED ABOVE, FOR NOW?
 
 class Humanoid(object):
     """

@@ -1,3 +1,4 @@
+from logging import root
 import math
 import tkinter as tk
 
@@ -22,14 +23,65 @@ from endpoints.data_parser import DataParser
 # clock should be on top nav bar
 # time management should be in scorekeeper
 
+from ui_elements.camp_scene.day_counter   import DayCounter
+from ui_elements.camp_scene.console_log   import ConsoleLog
+
+
+def on_click(event): # This function is bound to mouse click events on the root window.
+    # event.x, event.y  coords relative to the widget
+    # event.x_root, event.y_root  coords relative to the screen
+    print(f"Click at  widget=({event.x}, {event.y})   screen=({event.x_root}, {event.y_root})")
+    
+    
 class UI(object):
     def __init__(self, data_parser=None, scorekeeper=None, data_fp=None, suggest=None, log=None):
-        print("UI: __init__ started.")
-        w, h = 1280, 800
+        # Base window setup
+        w, h = 1280, 900
         self.root = tk.Tk()
+        
+        # Set 2x scaling for the entire application
+        self.root.tk.call('tk', 'scaling', 1.5)
+        
         self.root.title("Beaverworks SGAI 2025 - Project Zomboid")
         self.root.geometry(f"{w}x{h}")
         self.root.resizable(False, False)
+
+
+        self.top_bar = tk.Frame(self.root, height=80, background="#2C2C2C")
+        self.top_bar.pack(side=tk.TOP, fill=tk.X)
+        self.top_bar.pack_propagate(False)
+        
+        self.topbar_bg = tk.PhotoImage(file="gameplay/bgtop.png")
+        self.bg_label = tk.Label(self.top_bar, image=self.topbar_bg)
+        self.bg_label.place(x=-10, y=0, relwidth=1, relheight=1)
+        self.day_counter = DayCounter(self.bg_label, x=10, y=15, w=120, h=30)
+        
+        # Navigation buttons placed directly on background
+        self.btn_home = tk.Button(self.bg_label, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE),
+                           relief="flat", bd=0, highlightthickness=0, takefocus=False, 
+                           activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
+        self.btn_home.place(x=149, y=27, width=74, height=40)
+        
+        self.btn_ambulance = tk.Button(self.bg_label, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE),
+                                relief="flat", bd=0, highlightthickness=0, takefocus=False,
+                                activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
+        self.btn_ambulance.place(x=241, y=24, width=75, height=40)
+        
+        self.btn_forager = tk.Button(self.bg_label, text="Forager", command=lambda: self.show_scene(Scene.FORAGER),
+                              relief="flat", bd=0, highlightthickness=0, takefocus=False,
+                              activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
+        self.btn_forager.place(x=330, y=25, width=55, height=40)
+        
+        self.btn_supply_runner = tk.Button(self.bg_label, text="Supply Runner", command=lambda: self.show_scene(Scene.SUPPLY_RUNNER),
+                                    relief="flat", bd=0, highlightthickness=0, takefocus=False,
+                                    activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
+        self.btn_supply_runner.place(x=400, y=27, width=85, height=40)
+        
+        # Console log placed directly on background
+        self.console = ConsoleLog(self.bg_label, x=500, y=5, w=500, h=70)
+        
+        # Clock placed directly on background
+        self.clock = Clock(self.bg_label, 200, 70, None, scorekeeper)
 
         self.data_parser = data_parser
         self.data_fp = data_fp
@@ -37,78 +89,97 @@ class UI(object):
         self.log = log
         self.suggest = suggest
         # ----------------------------------------------------
-
-        # Persistent clock - now self.scorekeeper is available
-        self.clock = Clock(self.root, w, h, Scene.HOME_BASE, self.scorekeeper, self)
         
         # Set UI reference in scorekeeper for end-of-day transitions
         if self.scorekeeper:
             self.scorekeeper.set_ui(self)
+            self.scorekeeper.set_console(self.console)  # Add console reference
+            # Initialize day counter with current day
+            self.day_counter.set_day(self.scorekeeper.day)
         
-        button_frame = tk.Frame(self.root)
-        button_frame.pack(side=tk.TOP, pady=10)
-        tk.Button(button_frame, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE)).pack(side=tk.LEFT, padx=5)
-        tk.Button(button_frame, text="Forager", command=lambda: self.show_scene(Scene.FORAGER)).pack(side=tk.LEFT, padx=5)
-        tk.Button(button_frame, text = "Supply Runner", command=lambda: self.show_scene(Scene.SUPPLY_RUNNER)).pack(side=tk.LEFT, padx=5)
-        tk.Button(button_frame, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE)).pack(side=tk.LEFT, padx=5)
-        
-
+        # tk.Button(button_frame, text = "Supply Runner", command=lambda: self.show_scene(Scene.SUPPLY_RUNNER)).pack(side=tk.LEFT, padx=5)
     
-
+        # Scenes now live in their own content frame, so top nav buttons can be persistent over scenes
+        self.content_frame = tk.Frame(self.root, bg='black') # Set a background color for debugging
+        self.content_frame.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
         # HomeBaseScene now expects self.clock as an argument
         # ??? WHY
-        self.active_scene      = HomeBaseScene(self.root, self.clock)
+        self.active_scene      = HomeBaseScene(self.content_frame, self.scorekeeper, nav_callback=self.show_scene, console=self.console, day_counter=self.day_counter)
         self.active_scene_name = Scene.HOME_BASE
-        self.clock.update_scene(self.active_scene) # From 'main' - crucial for clock
+        self.clock.update_scene(self.active_scene) # CHANGE LATER
         print(f"UI: Initial scene set to {self.active_scene_name.value}.")
         self.show_scene(self.active_scene_name) # This will also start game loop if it's HomeBaseScene
         print("UI: show_scene called for initial scene.")
 
+        
+
+        
+        
+        # DEBUGGING
+        # Coordinate logging 
+        self.root.bind("<Button-1>", on_click)
+        
+        
+        ####
         self.root.mainloop()
 
     def show_scene(self, scene: Scene):
         print(f"UI: Attempting to show scene: {scene.value}")
-        if scene == self.active_scene_name:
+        
+        # Don't destroy and recreate if the scene is already active
+        if scene == self.active_scene_name and self.active_scene is not None:
             print(f"UI: Scene {scene.value} is already active.")
+            # If it's the home base, just refresh the panels
+            if scene == Scene.HOME_BASE:
+                self.active_scene.refresh_people_panel()
             return
+
         if self.active_scene is not None:
             print(f"UI: Destroying previous scene: {self.active_scene_name.value}")
             self.active_scene.destroy()
 
+        # Restore the top bar for all scenes except SUMMARY
+        if scene != Scene.SUMMARY:
+            self.top_bar.pack(side=tk.TOP, fill=tk.X, before=self.content_frame)
+
+        # Re-raise the top bar to ensure it's not obscured (only if it's visible)
+        if scene != Scene.SUMMARY:
+            self.top_bar.lift()
+
         if scene is Scene.AMBULANCE:
-            # AmbulanceScene needs data_parser, scorekeeper, clock, log, suggest
-            self.active_scene = AmbulanceScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.clock, self.log, self.suggest)
+            # AmbulanceScene needs data_parser, scorekeeper, log, suggest
+            self.active_scene = AmbulanceScene(self.content_frame, self.data_fp, self.data_parser, self.scorekeeper, self.log, self.suggest)
         elif scene is Scene.FORAGER:
             # ForagerScene needs clock
             self.active_scene = ForagerScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.clock, self.log)
         elif scene is Scene.HOME_BASE:
-            # HomeBaseScene needs clock
-            self.active_scene = HomeBaseScene(self.root, self.clock)
-            # self._start_game_time_loop() # Start time loop when HomeBase is activated
+            # HomeBaseScene
+            self.active_scene = HomeBaseScene(self.content_frame, self.scorekeeper, nav_callback=self.show_scene, console=self.console, day_counter=self.day_counter)
+            # Update day counter when switching to home base
+            self.day_counter.set_day(self.scorekeeper.day)
+            # Refresh the people panel to show any newly saved survivors
+            self.active_scene.refresh_people_panel()
         elif scene is Scene.SUPPLY_RUNNER: # From 'main'
-            # SupplyRunnerScene needs clock
-            self.active_scene = SupplyRunnerScene(self.root, self.clock)
-            # self._start_game_time_loop() # Assuming this scene also has a time component
+            # SupplyRunnerScene
+            self.active_scene = SupplyRunnerScene(self.content_frame)
         elif scene is Scene.SUMMARY:
+            # Hide the top bar for full-screen summary
+            self.top_bar.pack_forget()
             # SummaryScene needs scorekeeper, data_parser, and ui reference
             self.active_scene = SummaryScene(self.root, self.scorekeeper, self.data_parser, self)
-            # self._stop_game_time_loop()
         elif scene is Scene.HISTORICAL_STATS:
             print("UI: Transitioning to Historical Stats Scene.")
             # HistoricalStatsScene needs history_file_path and ui reference
-            # Create the path to the history file (same as in scorekeeper)
             import os
             history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game_history.json')
             self.active_scene = HistoricalStatsScene(self.root, history_file_path, self)
-            # self._stop_game_time_loop()
         else:
             print(f"UI: Unknown scene type: {scene}")
             return
 
         self.active_scene_name = scene
-        # REMOVE BELOW LATER
-        self.clock.update_scene(self.active_scene) # From 'main' - update clock with current active scene
+        self.clock.update_scene(self.active_scene)
         print(f"UI: Successfully switched to scene: {self.active_scene_name.value}")
 
     def start_new_day(self):
@@ -116,6 +187,9 @@ class UI(object):
         Starts a new game day by resetting the scorekeeper and transitioning to home base.
         """
         print("UI: Starting new day...")
+        
+        # Restore the top bar if it was hidden (e.g., from summary screen)
+        self.top_bar.pack(side=tk.TOP, fill=tk.X, before=self.content_frame)
         
         # Reset the data parser for the new day (make all data available again)
         if self.data_parser:
@@ -127,6 +201,9 @@ class UI(object):
         # Reset the clock for the new day
         self.clock.reset_day()
         
+        # Update the day counter to show current day
+        self.day_counter.set_day(self.scorekeeper.day)
+        
         # Transition to home base scene to start the new day
         self.show_scene(Scene.HOME_BASE)
         
@@ -137,6 +214,10 @@ class UI(object):
         Transitions to the historical stats scene.
         """
         print("UI: Transitioning to historical stats...")
+        
+        # Restore the top bar if it was hidden (e.g., from summary screen)
+        self.top_bar.pack(side=tk.TOP, fill=tk.X, before=self.content_frame)
+        
         self.show_scene(Scene.HISTORICAL_STATS)
 
     def show_summary(self):

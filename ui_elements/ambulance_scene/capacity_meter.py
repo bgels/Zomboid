@@ -25,12 +25,21 @@ class AmbulanceCapacityMeter(object):
                 y += size * 1.5
 
     def update_fill(self, index):
-        # Guard against out-of-range index
-        if index < 1:
+        # Clear all units first
+        for unit in self.__units:
+            self.canvas.itemconfig(unit, stipple="gray25")
+        
+        # If index is 0 or less, leave all units empty (cleared)
+        if index <= 0:
             return
+            
+        # Guard against out-of-range index
         if index > len(self.__units):
             index = len(self.__units)
-        self.canvas.itemconfig(self.__units[index-1], stipple="")
+            
+        # Fill units up to the current index
+        for i in range(index):
+            self.canvas.itemconfig(self.__units[i], stipple="")
 
 
 def create_unit(canvas, x, y, size):
