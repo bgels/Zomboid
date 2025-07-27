@@ -61,8 +61,8 @@ class NavButtons:
                         command=lambda: self._assign_none(role, var))
         
         for h in self.scorekeeper.camp["population"]:
-            # Skip zombies and corpses - they can't be assigned to roles
-            if h.is_zombie() or h.is_corpse():
+            # Skip zombies, corpses, and injured people - they can't be assigned to roles
+            if h.is_zombie() or h.is_corpse() or not h.is_healthy():
                 continue
                 
             label = h.fp.split("/")[-1]

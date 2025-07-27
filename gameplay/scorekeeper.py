@@ -11,26 +11,17 @@ MAP_ACTION_INT_TO_STR = [s.value for s in ActionState]
 
 
 # NOTES
-# 1. End day calculations for stat + resource changes are not done, supply running + forager calculation is kinda both together for now
-# 2. Don't exactly know what to do with ambulance assignment, perhaps just morale? or maybe some other new resource; generating a list to autoamtically put into your camp roster is also an option
-# 3. new references to UI now, because UI is now instanced (after each day UI is reset and constructed again after summary scene). Scorekeeper is then assigned to the new UI
+#  Don't exactly know what to do with ambulance assignment, perhaps just morale? or maybe some other new resource; generating a list to autoamtically put into your camp roster is also an option
 
-# NOTES, PLEASE CAUTION!! + READ
-# 1. Ambulance saving currently doesnt allow zombies to be brought back into the camp roster, we can easily change this
+# Ambulance saving currently doesnt allow zombies to be brought back into the camp roster, we can easily change this
 # Ideally we allow zombies to be saved as humanoids to be added to camp roster (so soliders can do a role) / Or we can just fail that ambulance scram if there are zombies in the ambulance if we want to go that route.
 
-# 2. stats and resources of the camp is calculated at the end of every day. look for end_day() function at the bottom for every calculation
+#  stats and resources of the camp is calculated at the end of every day. look for end_day() function at the bottom for every calculation
+# End day calculations for stat + resource changes are not done, supply running + forager calculation is kinda both together for now
 
-# 3. Foraging currently affects both supplies and food because supply running not implemented yet, should be changed when supply running is implemented
+# Foraging currently affects both supplies and food because supply running not implemented yet, should be changed when supply running is implemented
 
-# 4. Balance changes should be made to balance how camp ppl affect food/supplies/population/morale, tweak the numbers in #configuration section below
-# Food consumption is based on population stat and not # of ppl in camp roster. either buff foragers/nerf food consumption per person, or just make it based on camp roster size
-
-# 5. The competency stats of the humanoids are not used in the current implementation, but they can be used to affect the foraging/supply running/ambulance actions in the future
-
-# 6. readded action cost value to the ambulance actions, were they removed for soem reason? I don't remember, but they were there before
-
-# 7. Eventually need the day to affect the amoutn of resources we need
+#  The competency stats of the humanoids are not used in the current implementation, but they can be used to affect the foraging/supply running/ambulance actions in the future
 
 class ScoreKeeper(object):
     def __init__(self, shift_len, capacity):
@@ -47,7 +38,7 @@ class ScoreKeeper(object):
         self.all_logs = [] # Stores logs for each run/day
         
         self.day = 1
-        self.assignments = {"ambulance": None, "foraging": None}
+        self.assignments = {"ambulance": None, "foraging": None, "supply_runner": None}
         
         self.camp = {
             "supplies": 25,
@@ -64,13 +55,11 @@ class ScoreKeeper(object):
         self.supplies_per_forager_healthy_criminal = 4
         self.supplies_per_forager_healthy_other    = 2
         
-        
-        
-        
         self.food_consumption_per_person       = 1.5
 
         self.morale_bonus_doctor   = 0.9
         self.morale_bonus_scavenger = 0.6
+        self.morale_bonus_civilian = 0.4
         self.morale_bonus_generic  = 0.2
         self.morale_penalty_per_zombie = 1.0
         
@@ -207,12 +196,20 @@ class ScoreKeeper(object):
             self.log(humanoid, 'scram')
         self.remaining_time -= ActionCost.SCRAM.value 
         
+        print(f"[SCRAM DEBUG] Before scram: ambulance has {self.ambulance['zombie']} zombies, {self.ambulance['injured']} injured, {self.ambulance['healthy']} healthy")
+        print(f"[SCRAM DEBUG] Humans in ambulance: {len(self.ambulance['humans'])} humans")
+        print(f"[SCRAM DEBUG] Camp population before: {len(self.camp['population'])} people")
+        
         if self.ambulance["zombie"] > 0:
+            print("[SCRAM DEBUG] Zombies detected - all humans killed")
             self.scorekeeper["killed"] += self.ambulance["injured"] + self.ambulance["healthy"]
         else:
+            print("[SCRAM DEBUG] No zombies - saving all humans to camp")
             self.scorekeeper["saved"] += self.ambulance["injured"] + self.ambulance["healthy"]
             self.camp["population"].extend(self.ambulance["humans"]) # Use extend to add list items, not list itself
+            print(f"[SCRAM DEBUG] Added {len(self.ambulance['humans'])} humans to camp")
 
+        print(f"[SCRAM DEBUG] Camp population after: {len(self.camp['population'])} people")
 
         self.ambulance["zombie"] = 0
         self.ambulance["injured"] = 0
@@ -365,12 +362,87 @@ class ScoreKeeper(object):
         except Exception as e:
             print(f"Local Storage Error: Failed to save daily stats: {e}")
 
+    # ------------------ END OF DAY SYSTEM ------------------
+    def end_day(self):
+        """
+        Process end of day: flush ambulance, produce resources, update population/morale,
+        consume food, reset time and assignments.
+        """
+        print(f"--- End of Day {self.day} ---")
+        
+        # 1. Process assignments for resource and morale changes
+        ambulance_worker = self.assignments.get("ambulance")
+        forager = self.assignments.get("foraging")
+        
+        # Forager job calculation
+        if forager:
+            if forager.is_injured():
+                food_gain = self.food_per_forager_injured
+                supplies_gain = 0
+            else:
+                food_gain = self.food_per_forager_healthy
+                supplies_gain = (self.supplies_per_forager_healthy_criminal
+                                 if forager.profession == Profession.CRIMINAL
+                                 else self.supplies_per_forager_healthy_other)
+            self.camp["food"] += food_gain
+            self.camp["supplies"] += supplies_gain
+            print(f"[END DAY] Forager {forager.fp.split('/')[-1]} brought back {food_gain} food and {supplies_gain} supplies.")
 
+        # Morale calculation
+        morale_delta = 0.0
+        if ambulance_worker and ambulance_worker.profession == Profession.DOCTOR and ambulance_worker.is_healthy():
+            morale_delta += self.morale_bonus_doctor
+        if forager and forager.profession == Profession.SCAVENGER and forager.is_healthy():
+            morale_delta += self.morale_bonus_scavenger
+        if ambulance_worker and ambulance_worker.is_healthy() and ambulance_worker.profession != Profession.DOCTOR:
+            morale_delta += self.morale_bonus_generic
+        if forager and forager.is_healthy() and forager.profession != Profession.CRIMINAL:
+            morale_delta += self.morale_bonus_generic
 
+        # Zombie penalty for morale
+        zombies_in_camp = sum(1 for h in self.camp["population"] if h.is_zombie())
+        morale_delta -= zombies_in_camp * self.morale_penalty_per_zombie
+        self.camp["morale"] = max(0.0, min(100.0, self.camp["morale"] + morale_delta))
+        print(f"[END DAY] Morale changed by {morale_delta:.2f}. New morale: {self.camp['morale']:.2f}")
 
+        # 2. Food Consumption
+        total_people = len(self.camp["population"])
+        consumption = int(total_people * self.food_consumption_per_person)
+        self.camp["food"] = max(0, self.camp["food"] - consumption)
+        print(f"[END DAY] Camp consumed {consumption} food. Food remaining: {self.camp['food']}")
 
+        # 3. Flush ambulance for any remaining people
+        self.ambulance_scram()
 
+        # 4. Save stats and prepare for next day
+        self._save_daily_stats_to_local_file()
+        self.day += 1
+        
+        print(f"--- Day {self.day-1} concluded. Starting Day {self.day}. ---")
 
+    def camp_kick(self, humanoid):
+        """Remove a humanoid from camp["population"] (exile them)"""
+        if humanoid in self.camp["population"]:
+            self.camp["population"].remove(humanoid)
+            print(f"[KICK] {humanoid.fp} removed from camp")
+            
+            # Remove from assignments if they were assigned
+            for role, assigned in self.assignments.items():
+                if assigned == humanoid:
+                    self.assignments[role] = None
+
+    def camp_kill(self, humanoid):
+        """Kill a humanoid (remove from camp and update killed count)"""
+        if humanoid in self.camp["population"]:
+            self.camp["population"].remove(humanoid)
+            self.scorekeeper["killed"] += 1
+            print(f"[KILL] {humanoid.fp} killed")
+            
+            # Remove from assignments if they were assigned
+            for role, assigned in self.assignments.items():
+                if assigned == humanoid:
+                    self.assignments[role] = None
+    
     # functions below most likely for AI training purposes, not used in gameplay
     
     def available_action_space(self):
@@ -444,91 +516,3 @@ class ScoreKeeper(object):
     @staticmethod
     def get_all_actions():
         return MAP_ACTION_INT_TO_STR
-
-    # ------------------ END OF DAY SYSTEM ------------------
-    def end_day(self):
-        """
-        Process end of day: flush ambulance, produce resources, update population/morale,
-        consume food, reset time and assignments.
-        """
-        
-        # foraging production, competency stat should be added as a factor here? maybe?
-        forager = self.assignments["foraging"]
-        if forager:
-            if forager.is_injured():
-                food_gain = self.food_per_forager_injured
-                supplies_gain = 0
-            else:
-                food_gain = self.food_per_forager_healthy
-                if forager.profession == Profession.CRIMINAL:
-                    supplies_gain = self.supplies_per_forager_healthy_criminal
-                else:
-                    supplies_gain = self.supplies_per_forager_healthy_other
-            self.camp["food"] += food_gain
-            self.camp["supplies"] += supplies_gain
-        
-        # population stat (NOT CAMP ROSTER) change (doctors + healthy non‑doctors minus zombies)
-        doctors = sum(1 for h in self.camp["population"] if h.profession == Profession.DOCTOR)
-        healthy_non_doctors = sum(1 for h in self.camp["population"] if h.profession != Profession.DOCTOR and h.is_healthy())
-        zombies = sum(1 for h in self.camp["population"] if h.is_zombie())
-        
-        pop_delta = doctors * self.population_gain_per_doctor + healthy_non_doctors * self.population_gain_per_healthy_non_doctor - zombies * self.population_loss_per_zombie
-        self.camp["population"] += pop_delta
-        
-        
-        # morale (assignments bonuses)
-        morale_delta = 0.0
-        ambulance_worker = self.assignments["ambulance"]
-        
-        # Extra morale for occupying jobs with the right professions
-        if ambulance_worker and ambulance_worker.profession == Profession.DOCTOR and ambulance_worker.is_healthy():
-            morale_delta += self.morale_bonus_doctor
-        if forager and forager.profession == Profession.CIVILIAN and forager.is_healthy():
-            morale_delta += self.morale_bonus_civilian
-        
-        # generic morale for just occupying jobs
-        if ambulance_worker and ambulance_worker.is_healthy() and ambulance_worker.profession not in (Profession.DOCTOR):
-            morale_delta += self.morale_bonus_generic
-        if forager and forager.is_healthy() and forager.profession not in (Profession.CRIMINAL):
-            morale_delta += self.morale_bonus_generic
-        
-        # zombie penalty
-        morale_delta -= zombies * self.morale_penalty_per_zombie
-        self.camp["morale"] = max(0.0, min(100.0, self.camp["morale"] + morale_delta))
-        
-        # food consumption, using population rn and not camp roster
-        total_people = self.camp["population"]
-        consumption = int(total_people * self.food_consumption_per_person)
-        self.camp["food"] = max(0, self.camp["food"] - consumption)
-        
-        # flush ambulance at tge end (if there are any humans left in the ambulance after time runs out, they will be added to the camp roster, not accounted for until the next day)
-        self.ambulance_scram()
-        
-        
-        self.remaining_time = self.shift_len
-        self.day += 1
-
-    def camp_kick(self, humanoid):
-        """Remove a humanoid from camp["population"] (exile them)"""
-        if humanoid in self.camp["population"]:
-            self.camp["population"].remove(humanoid)
-            print(f"[KICK] {humanoid.fp} removed from camp")
-            
-            # Remove from assignments if they were assigned
-            if self.assignments["ambulance"] == humanoid:
-                self.assignments["ambulance"] = None
-            if self.assignments["foraging"] == humanoid:
-                self.assignments["foraging"] = None
-
-    def camp_kill(self, humanoid):
-        """Kill a humanoid (remove from camp and update killed count)"""
-        if humanoid in self.camp["population"]:
-            self.camp["population"].remove(humanoid)
-            self.scorekeeper["killed"] += 1
-            print(f"[KILL] {humanoid.fp} killed")
-            
-            # Remove from assignments if they were assigned
-            if self.assignments["ambulance"] == humanoid:
-                self.assignments["ambulance"] = None
-            if self.assignments["foraging"] == humanoid:
-                self.assignments["foraging"] = None

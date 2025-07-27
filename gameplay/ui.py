@@ -43,44 +43,44 @@ class UI(object):
         self.root.resizable(False, False)
 
         # Top bar with all persistent elements
-        top_bar = tk.Frame(self.root, height=80, background= "#2C2C2C")
-        top_bar.pack(side=tk.TOP, fill=tk.X)
-        top_bar.pack_propagate(False)
+        self.top_bar = tk.Frame(self.root, height=80, background="#2C2C2C")
+        self.top_bar.pack(side=tk.TOP, fill=tk.X)
+        self.top_bar.pack_propagate(False)
         
         self.topbar_bg = tk.PhotoImage(file="gameplay/bgtop.png")
-        bg_label = tk.Label(top_bar, image=self.topbar_bg)
-        bg_label.place(x=-10, y=0, relwidth=1, relheight=1)
+        self.bg_label = tk.Label(self.top_bar, image=self.topbar_bg)
+        self.bg_label.place(x=-10, y=0, relwidth=1, relheight=1)
         
         # Place widgets directly on the background using absolute positioning
         # Day counter
-        self.day_counter = DayCounter(bg_label, x=10, y=15, w=120, h=30)
+        self.day_counter = DayCounter(self.bg_label, x=10, y=15, w=120, h=30)
         
         # Navigation buttons placed directly on background
-        btn_home = tk.Button(bg_label, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE),
+        self.btn_home = tk.Button(self.bg_label, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE),
                            relief="flat", bd=0, highlightthickness=0, takefocus=False, 
                            activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
-        btn_home.place(x=140, y=30, width=70, height=20)
+        self.btn_home.place(x=140, y=30, width=70, height=20)
         
-        btn_ambulance = tk.Button(bg_label, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE),
+        self.btn_ambulance = tk.Button(self.bg_label, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE),
                                 relief="flat", bd=0, highlightthickness=0, takefocus=False,
                                 activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
-        btn_ambulance.place(x=232, y=30, width=69, height=23)
+        self.btn_ambulance.place(x=232, y=30, width=69, height=23)
         
-        btn_forager = tk.Button(bg_label, text="Forager", command=lambda: self.show_scene(Scene.FORAGER),
+        self.btn_forager = tk.Button(self.bg_label, text="Forager", command=lambda: self.show_scene(Scene.FORAGER),
                               relief="flat", bd=0, highlightthickness=0, takefocus=False,
                               activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
-        btn_forager.place(x=323, y=27, width=50, height=22)
+        self.btn_forager.place(x=323, y=27, width=50, height=22)
         
-        btn_supply_runner = tk.Button(bg_label, text="Supply Runner", command=lambda: self.show_scene(Scene.SUPPLY_RUNNER),
+        self.btn_supply_runner = tk.Button(self.bg_label, text="Supply Runner", command=lambda: self.show_scene(Scene.SUPPLY_RUNNER),
                                     relief="flat", bd=0, highlightthickness=0, takefocus=False,
                                     activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
-        btn_supply_runner.place(x=383, y=27, width=85, height=22)
+        self.btn_supply_runner.place(x=383, y=27, width=85, height=22)
         
         # Console log placed directly on background
-        self.console = ConsoleLog(bg_label, x=420, y=5, w=400, h=70)
+        self.console = ConsoleLog(self.bg_label, x=420, y=5, w=400, h=70)
         
         # Clock placed directly on background
-        self.clock = Clock(bg_label, 200, 70, None, scorekeeper)
+        self.clock = Clock(self.bg_label, 200, 70, None, scorekeeper)
 
         self.data_parser = data_parser
         self.data_fp = data_fp
@@ -96,7 +96,7 @@ class UI(object):
         # tk.Button(button_frame, text = "Supply Runner", command=lambda: self.show_scene(Scene.SUPPLY_RUNNER)).pack(side=tk.LEFT, padx=5)
     
         # Scenes now live in their own content frame, so top nav buttons can be persistent over scenes
-        self.content_frame = tk.Frame(self.root)
+        self.content_frame = tk.Frame(self.root, bg='black') # Set a background color for debugging
         self.content_frame.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
         # HomeBaseScene now expects self.clock as an argument
@@ -122,12 +122,21 @@ class UI(object):
 
     def show_scene(self, scene: Scene):
         print(f"UI: Attempting to show scene: {scene.value}")
-        if scene == self.active_scene_name:
+        
+        # Don't destroy and recreate if the scene is already active
+        if scene == self.active_scene_name and self.active_scene is not None:
             print(f"UI: Scene {scene.value} is already active.")
+            # If it's the home base, just refresh the panels
+            if scene == Scene.HOME_BASE:
+                self.active_scene.refresh_people_panel()
             return
+
         if self.active_scene is not None:
             print(f"UI: Destroying previous scene: {self.active_scene_name.value}")
             self.active_scene.destroy()
+
+        # Re-raise the top bar to ensure it's not obscured
+        self.top_bar.lift()
 
         if scene is Scene.AMBULANCE:
             # AmbulanceScene needs data_parser, scorekeeper, log, suggest
@@ -138,30 +147,26 @@ class UI(object):
         elif scene is Scene.HOME_BASE:
             # HomeBaseScene
             self.active_scene = HomeBaseScene(self.content_frame, self.scorekeeper, nav_callback=self.show_scene, console=self.console, day_counter=self.day_counter)
-            # self._start_game_time_loop() # Start time loop when HomeBase is activated
+            # Refresh the people panel to show any newly saved survivors
+            self.active_scene.refresh_people_panel()
         elif scene is Scene.SUPPLY_RUNNER: # From 'main'
             # SupplyRunnerScene
             self.active_scene = SupplyRunnerScene(self.content_frame)
-            # self._start_game_time_loop() # Assuming this scene also has a time component
         elif scene is Scene.SUMMARY:
             # SummaryScene needs scorekeeper, data_parser, and ui reference
             self.active_scene = SummaryScene(self.root, self.scorekeeper, self.data_parser, self)
-            # self._stop_game_time_loop()
         elif scene is Scene.HISTORICAL_STATS:
             print("UI: Transitioning to Historical Stats Scene.")
             # HistoricalStatsScene needs history_file_path and ui reference
-            # Create the path to the history file (same as in scorekeeper)
             import os
             history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game_history.json')
             self.active_scene = HistoricalStatsScene(self.root, history_file_path, self)
-            # self._stop_game_time_loop()
         else:
             print(f"UI: Unknown scene type: {scene}")
             return
 
         self.active_scene_name = scene
-        # REMOVE BELOW LATER
-        self.clock.update_scene(self.active_scene) # From 'main' - update clock with current active scene
+        self.clock.update_scene(self.active_scene)
         print(f"UI: Successfully switched to scene: {self.active_scene_name.value}")
 
     def start_new_day(self):
@@ -198,4 +203,5 @@ class UI(object):
         """
         print("UI: Day ended, transitioning to summary scene...")
         self.show_scene(Scene.SUMMARY)
+        self.top_bar.lift() # Ensure top bar is visible on summary screen
 

@@ -34,14 +34,20 @@ class HomeBaseScene:
         self.widgets.append(bg)
         
         self.people = PeoplePanel(root, scorekeeper, console=self.console)      ; self.widgets += self.people.widgets
-        for h in self.scorekeeper.camp["population"]:
-            self.people.add_humanoid(h)
         
         self.status   = StatusBox(root, scorekeeper)        ; self.widgets += self.status.widgets
         self.nav      = NavButtons(root, callback=nav_callback, scorekeeper=scorekeeper, console=self.console, day_counter=self.day_counter) ; self.widgets += self.nav.widgets
 
+        self.refresh_people_panel() # Initial population of the panel
+
     def add_survivor(self, h):
         self.people.add_humanoid(h)
+        
+    def refresh_people_panel(self):
+        """Refresh the people panel to show current camp population"""
+        print("[HOME BASE] Refreshing people panel")
+        self.people.refresh_from_scorekeeper()
+        self.status.update_stats()  # Also update status to show current population count
         
     def destroy(self):
         for w in self.widgets:

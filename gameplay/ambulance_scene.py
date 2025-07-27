@@ -20,7 +20,7 @@ class AmbulanceScene:
             ("Skip", lambda: [self.scorekeeper.ambulance_skip(self.humanoid), self.update_ui(), self.get_next()]),
             ("Squish", lambda: [self.scorekeeper.ambulance_squish(self.humanoid), self.update_ui(), self.get_next()]),
             ("Save", lambda: [self.scorekeeper.ambulance_save(self.humanoid), self.update_ui(), self.get_next()]),
-            ("Scram", lambda: [self.scorekeeper.ambulance_scram(self.humanoid), self.update_ui(), self.get_next()])
+            ("Scram", lambda: [self.scorekeeper.ambulance_scram(self.humanoid), self.update_ui(), self.capacity_meter.update_fill(0)])
         ]
         self.button_menu = AmbulanceButtonMenu(root, user_buttons)
         self.capacity_meter = AmbulanceCapacityMeter(root, 1280, 800, 10)
