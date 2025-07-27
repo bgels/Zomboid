@@ -59,7 +59,7 @@ def create_menu(buttons, parent=None):
         parent.logo = logo
 
     # Position logo image
-    label.place(x=10, y=10)
+    #label.place(x=10, y=10)
 
     for button in buttons:
         button.pack(side=tk.TOP, pady=10)

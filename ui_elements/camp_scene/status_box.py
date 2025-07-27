@@ -1,6 +1,7 @@
 import tkinter as tk
 
 # WORK IN PROGRESS
+# almost done, time doesnt work just delete it
 class StatusBox:
     def __init__(self, parent, scorekeeper=None, x=807, y=107, w=430, h=223):
         self.widgets = []

@@ -18,9 +18,9 @@ class SummaryScene:
         self.widgets = []
         self.supplies_canvas = None # To store the Matplotlib canvas for supplies graph
 
-        # Create a main frame that will hold all summary screen elements.
-        self.main_frame = tk.Frame(root, bg="lightgray", width=root.winfo_width(), height=root.winfo_height())
-        self.main_frame.pack(fill="both", expand=True)
+        # Create a main frame that will hold all summary screen elements and cover the entire window.
+        self.main_frame = tk.Frame(root, bg="lightgray")
+        self.main_frame.place(x=0, y=0, relwidth=1, relheight=1)  # Cover entire window
         self.widgets.append(self.main_frame)
 
         # Title Label

@@ -13,7 +13,7 @@ class PeoplePanel:
       panel.add_humanoid(h)  # call when ambulance saves someone
     """
 
-    def __init__(self, parent, scorekeeper, console=None, x=50, y=225, w=500, h=600):
+    def __init__(self, parent, scorekeeper, console=None, x=50, y=225, w=650, h=600):
         self.scorekeeper = scorekeeper
         self.console = console
         
@@ -52,8 +52,8 @@ class PeoplePanel:
         # Kick / Kill buttons
         kill = tk.Button(row, text="Kill", state=("normal" if h.is_zombie() else "disabled"), command=partial(self._kill, h, row))
         kick = tk.Button(row, text="Kick", state=("disabled" if h.is_zombie() else "normal"), command=partial(self._kick, h, row))
-        kill.pack(side="right", padx=2)
-        kick.pack(side="right", padx=2)
+        kill.pack(side="left", padx=2)
+        kick.pack(side="left", padx=2)
 
 
     def _kick(self, h, row):

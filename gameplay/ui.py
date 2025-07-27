@@ -42,7 +42,7 @@ class UI(object):
         self.root.geometry(f"{w}x{h}")
         self.root.resizable(False, False)
 
-        # Top bar with all persistent elements
+
         self.top_bar = tk.Frame(self.root, height=80, background="#2C2C2C")
         self.top_bar.pack(side=tk.TOP, fill=tk.X)
         self.top_bar.pack_propagate(False)
@@ -50,9 +50,6 @@ class UI(object):
         self.topbar_bg = tk.PhotoImage(file="gameplay/bgtop.png")
         self.bg_label = tk.Label(self.top_bar, image=self.topbar_bg)
         self.bg_label.place(x=-10, y=0, relwidth=1, relheight=1)
-        
-        # Place widgets directly on the background using absolute positioning
-        # Day counter
         self.day_counter = DayCounter(self.bg_label, x=10, y=15, w=120, h=30)
         
         # Navigation buttons placed directly on background
@@ -77,7 +74,7 @@ class UI(object):
         self.btn_supply_runner.place(x=383, y=27, width=85, height=22)
         
         # Console log placed directly on background
-        self.console = ConsoleLog(self.bg_label, x=420, y=5, w=400, h=70)
+        self.console = ConsoleLog(self.bg_label, x=500, y=5, w=400, h=70)
         
         # Clock placed directly on background
         self.clock = Clock(self.bg_label, 200, 70, None, scorekeeper)
@@ -135,8 +132,13 @@ class UI(object):
             print(f"UI: Destroying previous scene: {self.active_scene_name.value}")
             self.active_scene.destroy()
 
-        # Re-raise the top bar to ensure it's not obscured
-        self.top_bar.lift()
+        # Restore the top bar for all scenes except SUMMARY
+        if scene != Scene.SUMMARY:
+            self.top_bar.pack(side=tk.TOP, fill=tk.X, before=self.content_frame)
+
+        # Re-raise the top bar to ensure it's not obscured (only if it's visible)
+        if scene != Scene.SUMMARY:
+            self.top_bar.lift()
 
         if scene is Scene.AMBULANCE:
             # AmbulanceScene needs data_parser, scorekeeper, log, suggest
@@ -153,6 +155,8 @@ class UI(object):
             # SupplyRunnerScene
             self.active_scene = SupplyRunnerScene(self.content_frame)
         elif scene is Scene.SUMMARY:
+            # Hide the top bar for full-screen summary
+            self.top_bar.pack_forget()
             # SummaryScene needs scorekeeper, data_parser, and ui reference
             self.active_scene = SummaryScene(self.root, self.scorekeeper, self.data_parser, self)
         elif scene is Scene.HISTORICAL_STATS:
@@ -175,6 +179,9 @@ class UI(object):
         """
         print("UI: Starting new day...")
         
+        # Restore the top bar if it was hidden (e.g., from summary screen)
+        self.top_bar.pack(side=tk.TOP, fill=tk.X, before=self.content_frame)
+        
         # Reset the data parser for the new day (make all data available again)
         if self.data_parser:
             self.data_parser.reset_day_data()
@@ -195,6 +202,10 @@ class UI(object):
         Transitions to the historical stats scene.
         """
         print("UI: Transitioning to historical stats...")
+        
+        # Restore the top bar if it was hidden (e.g., from summary screen)
+        self.top_bar.pack(side=tk.TOP, fill=tk.X, before=self.content_frame)
+        
         self.show_scene(Scene.HISTORICAL_STATS)
 
     def show_summary(self):
@@ -203,5 +214,5 @@ class UI(object):
         """
         print("UI: Day ended, transitioning to summary scene...")
         self.show_scene(Scene.SUMMARY)
-        self.top_bar.lift() # Ensure top bar is visible on summary screen
+        # Top bar is hidden in show_scene for SUMMARY
 

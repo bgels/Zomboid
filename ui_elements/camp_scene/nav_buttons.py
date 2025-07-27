@@ -25,12 +25,13 @@ class NavButtons:
         self.console = console
         self.day_counter = day_counter
         
-        # Assignment panels (two)
+        # Assignment panels (three)
         self._make_assignment(parent, "ambulance", 400)
         self._make_assignment(parent, "foraging", 519)
+        self._make_assignment(parent, "supply_runner", 588)
         
-        # End day button for debugging
-        self._add_end_day_button(parent, 638)
+        # End day button for debugging (moved down to accommodate third assignment)
+        self._add_end_day_button(parent, 657)
         
     def _make_assignment(self, parent, role, top):
         frame = tk.Frame(parent, bg="#929292", width=304, height=62)
