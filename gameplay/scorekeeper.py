@@ -229,6 +229,14 @@ class ScoreKeeper(object):
 
 
     def forager_scram(self):
+        healthy = True
+        while (self.forager["healthy"] + self.forager["unhealthy"] > 75):
+            if healthy:
+                self.forager["healthy"] -= 1
+                healthy = False
+            else:
+                self.forager["unhealthy"] -= 1
+                healthy = True
         print(str(self.forager["healthy"]) + str(self.forager["unhealthy"]))
         self.camp["food"] += self.forager["healthy"] - self.forager["unhealthy"]
         if self.camp["food"] < 0:
