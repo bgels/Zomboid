@@ -1,43 +1,50 @@
 import math
 import tkinter as tk
+
 from ui_elements.clock import Clock
 from gameplay.ambulance_scene import AmbulanceScene
 from gameplay.forager_scene import ForagerScene
 from gameplay.home_base_scene import HomeBaseScene
 from gameplay.supply_runner_scene import SupplyRunnerScene
+
+# PENDING REVIEW
+from gameplay.summary_scene import SummaryScene
+from gameplay.historical_stats_scene import HistoricalStatsScene
+
 from gameplay.enums import Scene
 from enum import Enum
-from gameplay.summary_scene import SummaryScene
+
 from gameplay.scorekeeper import ScoreKeeper
 from endpoints.data_parser import DataParser
 
-from gameplay.historical_stats_scene import HistoricalStatsScene
 
-import datetime
-import json
-import os
+# to do
+# clock should be on top nav bar
+# time management should be in scorekeeper
 
 class UI(object):
     def __init__(self, data_parser=None, scorekeeper=None, data_fp=None, suggest=None, log=None):
         print("UI: __init__ started.")
         w, h = 1280, 800
         self.root = tk.Tk()
-        self.root.title("Beaverworks SGAI 2023 - Dead or Alive")
+        self.root.title("Beaverworks SGAI 2025 - Project Zomboid")
         self.root.geometry(f"{w}x{h}")
         self.root.resizable(False, False)
-        print("UI: Tkinter root window created.")
 
-        # --- FIX: Assign scorekeeper before clock uses it ---
         self.data_parser = data_parser
         self.data_fp = data_fp
-        self.scorekeeper = scorekeeper # <--- MOVED THIS UP
+        self.scorekeeper = scorekeeper
         self.log = log
         self.suggest = suggest
         # ----------------------------------------------------
 
         # Persistent clock - now self.scorekeeper is available
-        self.clock = Clock(self.root, w, h, Scene.HOME_BASE, self.scorekeeper)
- 
+        self.clock = Clock(self.root, w, h, Scene.HOME_BASE, self.scorekeeper, self)
+        
+        # Set UI reference in scorekeeper for end-of-day transitions
+        if self.scorekeeper:
+            self.scorekeeper.set_ui(self)
+        
         button_frame = tk.Frame(self.root)
         button_frame.pack(side=tk.TOP, pady=10)
         tk.Button(button_frame, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE)).pack(side=tk.LEFT, padx=5)
@@ -45,30 +52,12 @@ class UI(object):
         tk.Button(button_frame, text = "Supply Runner", command=lambda: self.show_scene(Scene.SUPPLY_RUNNER)).pack(side=tk.LEFT, padx=5)
         tk.Button(button_frame, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE)).pack(side=tk.LEFT, padx=5)
         
-        # Path for the local history JSON file
-        self.history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game_history.json')
-        print(f"UI: Local game history will be saved to: {self.history_file_path}")
 
-        # Initialize current_game_day_number by checking existing history
-        self.current_game_day_number = self._get_next_available_day_number()
-        print(f"UI: Starting game session at Day {self.current_game_day_number}")
+    
 
-        # Event bindings
-        self.root.bind("<<StartNewDay>>", self._handle_start_new_day)
-        self.root.bind("<<ShowHistoricalStats>>", self._handle_show_historical_stats)
-        self.root.bind("<<GoToHomeBase>>", self._handle_go_to_home_base)
-        self.root.bind("<<EndOfDay>>", self._handle_end_of_day)  # NEW: Bind to end of day event
 
-        # Game time management attributes
-        # self.game_hour = 12
-        # self.game_minute = 0
-        # self.day_end_hour = 18
-        # self.game_time_update_interval_ms = 1000
-        # self.game_minute_increment_per_interval = 10
-        # self.game_timer_id = None
-
-        # Initial active scene - ADOPTED from 'main' - starts with HomeBaseScene
         # HomeBaseScene now expects self.clock as an argument
+        # ??? WHY
         self.active_scene      = HomeBaseScene(self.root, self.clock)
         self.active_scene_name = Scene.HOME_BASE
         self.clock.update_scene(self.active_scene) # From 'main' - crucial for clock
@@ -76,74 +65,7 @@ class UI(object):
         self.show_scene(self.active_scene_name) # This will also start game loop if it's HomeBaseScene
         print("UI: show_scene called for initial scene.")
 
-        print("UI: Calling root.mainloop()...")
         self.root.mainloop()
-        print("UI: root.mainloop() exited.")
-
-    def _get_next_available_day_number(self):
-        """
-        Determines the next available day number based on existing data in the history file.
-        This ensures day numbers are continuous across game sessions.
-        """
-        if os.path.exists(self.history_file_path):
-            try:
-                with open(self.history_file_path, 'r') as f:
-                    historical_data = json.load(f)
-                if historical_data and isinstance(historical_data, list):
-                    # Find the maximum dayNumber recorded and add 1 for the next day
-                    max_day = max(d.get('dayNumber', -1) for d in historical_data)
-                    return max_day + 1
-            except json.JSONDecodeError:
-                print(f"Warning: History file '{self.history_file_path}' is empty or corrupted. Starting day count from 0.")
-        return 0 # If file doesn't exist, is empty, or corrupted, start from Day 0
-
-    def _save_daily_stats_to_local_file(self):
-        """
-        Saves the current day's statistics to the local game_history.json file.
-        It reads existing data, appends the new data, and then writes the complete list.
-        """
-        try:
-            final_scores = self.scorekeeper.get_score()
-            camp_snapshot = self.scorekeeper.camp
-
-            timestamp_str = datetime.datetime.now().isoformat()
-            
-            daily_stats_data = {
-                "timestamp": timestamp_str,
-                "dayNumber": self.current_game_day_number,
-                "saved": final_scores.get("saved", 0),
-                "killed": final_scores.get("killed", 0),
-                "medical_supplies": camp_snapshot.get("supplies", 0),
-                "food_supplies": camp_snapshot.get("food", 0),
-                "tool_supplies": 0, # Assuming 'tools' might be a separate key or part of 'supplies'
-                                    # If not explicit, keep at 0 or derive if possible
-                "gameMode": "user",
-            }
-
-            historical_data = []
-            if os.path.exists(self.history_file_path):
-                with open(self.history_file_path, 'r') as f:
-                    try:
-                        existing_data = json.load(f)
-                        if isinstance(existing_data, list):
-                            historical_data = existing_data
-                        else:
-                            print(f"Warning: History file '{self.history_file_path}' contains invalid format (not a list). Starting new history.")
-                    except json.JSONDecodeError:
-                        print(f"Warning: History file '{self.history_file_path}' is empty or malformed. Starting new history.")
-            
-            historical_data.append(daily_stats_data)
-
-            with open(self.history_file_path, 'w') as f:
-                json.dump(historical_data, f, indent=4)
-            
-            print(f"Local Storage: Daily stats for Day {self.current_game_day_number} saved successfully to {self.history_file_path}")
-
-            # Increment the day number for the *next* day of this game session
-            self.current_game_day_number += 1 
-
-        except Exception as e:
-            print(f"Local Storage Error: Failed to save daily stats: {e}")
 
     def show_scene(self, scene: Scene):
         print(f"UI: Attempting to show scene: {scene.value}")
@@ -169,50 +91,57 @@ class UI(object):
             self.active_scene = SupplyRunnerScene(self.root, self.clock)
             # self._start_game_time_loop() # Assuming this scene also has a time component
         elif scene is Scene.SUMMARY:
-            # SummaryScene needs scorekeeper and data_parser
-            self.active_scene = SummaryScene(self.root, self.scorekeeper, self.data_parser)
+            # SummaryScene needs scorekeeper, data_parser, and ui reference
+            self.active_scene = SummaryScene(self.root, self.scorekeeper, self.data_parser, self)
             # self._stop_game_time_loop()
         elif scene is Scene.HISTORICAL_STATS:
             print("UI: Transitioning to Historical Stats Scene.")
-            # HistoricalStatsScene needs history_file_path
-            self.active_scene = HistoricalStatsScene(self.root, self.history_file_path)
+            # HistoricalStatsScene needs history_file_path and ui reference
+            # Create the path to the history file (same as in scorekeeper)
+            import os
+            history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game_history.json')
+            self.active_scene = HistoricalStatsScene(self.root, history_file_path, self)
             # self._stop_game_time_loop()
         else:
             print(f"UI: Unknown scene type: {scene}")
             return
 
         self.active_scene_name = scene
+        # REMOVE BELOW LATER
         self.clock.update_scene(self.active_scene) # From 'main' - update clock with current active scene
         print(f"UI: Successfully switched to scene: {self.active_scene_name.value}")
 
-    def _handle_start_new_day(self, event=None):
-        print("UI: Handling Start New Day event.")
-        # self.game_hour = 12
-        # self.game_minute = 0
-        self.clock.update_time(self.clock.game_hour, self.clock.game_minute)
-        self.scorekeeper.update_remaining_time(self.scorekeeper.shift_len) 
-
-        if self.scorekeeper:
-            self.scorekeeper.reset_day()
-        else:
-            print("Warning: ScoreKeeper not initialized, cannot reset for new day.")
+    def start_new_day(self):
+        """
+        Starts a new game day by resetting the scorekeeper and transitioning to home base.
+        """
+        print("UI: Starting new day...")
         
+        # Reset the data parser for the new day (make all data available again)
         if self.data_parser:
             self.data_parser.reset_day_data()
-        else:
-            print("Warning: DataParser not initialized, cannot reset for new day.")
-
+        
+        # Reset the scorekeeper for the new day
+        self.scorekeeper.reset()
+        
+        # Reset the clock for the new day
+        self.clock.reset_day()
+        
+        # Transition to home base scene to start the new day
         self.show_scene(Scene.HOME_BASE)
+        
+        print("UI: New day started successfully.")
 
-    def _handle_show_historical_stats(self, event=None):
-        print("UI: Received signal to show historical stats.")
+    def show_historical_stats(self):
+        """
+        Transitions to the historical stats scene.
+        """
+        print("UI: Transitioning to historical stats...")
         self.show_scene(Scene.HISTORICAL_STATS)
 
-    def _handle_go_to_home_base(self, event=None):
-        print("UI: Received signal to go to Home Base.")
-        self.show_scene(Scene.HOME_BASE)
-
-    def _handle_end_of_day(self, event=None):
-        print("UI: Handling End of Day event from Clock.")
-        self._save_daily_stats_to_local_file()
+    def show_summary(self):
+        """
+        Transitions to the summary scene at the end of the day.
+        """
+        print("UI: Day ended, transitioning to summary scene...")
         self.show_scene(Scene.SUMMARY)

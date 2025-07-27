@@ -60,8 +60,8 @@ class AmbulanceScene:
             self.scorekeeper.save_log()
         self.capacity_meter.update_fill(0)
         self.game_viewer.delete_photo(None)
-        self.scorekeeper.ambulance_scram()
-        # No summary transition here; UI handles it via <<EndOfDay>>
+        # ambulance_scram() is now handled by scorekeeper.end_day()
+        # No summary transition here; UI handles it via scorekeeper
 
 
     def destroy(self):

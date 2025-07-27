@@ -10,10 +10,11 @@ class SummaryScene:
     Displays player performance, including saved/killed humanoids and supplies collected.
     Offers options to start a new day, view historical stats, or quit.
     """
-    def __init__(self, root, scorekeeper, data_parser):
+    def __init__(self, root, scorekeeper, data_parser, ui):
         self.root = root
         self.scorekeeper = scorekeeper
         self.data_parser = data_parser 
+        self.ui = ui  # Reference to the UI object for handling transitions
         self.widgets = []
         self.supplies_canvas = None # To store the Matplotlib canvas for supplies graph
 
@@ -32,6 +33,8 @@ class SummaryScene:
         final_reward = self.scorekeeper.get_cumulative_reward() 
 
         # Display Summary Statistics using Tkinter Labels.
+        
+        # score is currently caculated by just saved - killed, this shouold be changed later to be more complex
         score_label = tk.Label(self.main_frame, text=f"Total Score: {final_score_data.get('saved', 0) - final_score_data.get('killed', 0)}", font=("Arial", 28), bg="lightgray")
         score_label.pack(pady=5)
         self.widgets.append(score_label)
@@ -57,20 +60,21 @@ class SummaryScene:
         ambulance_label.pack(pady=10)
         self.widgets.append(ambulance_label)
 
+        
+        
+        # we need to implement this later
+        
         # --- NEW: Supplies Collected Bar Graph ---
-        # The supplies data is not directly available from ScoreKeeper in this scene's init.
-        # It's passed to ui._save_daily_stats_to_local_file.
-        # For now, we use default zeros, matching ui.py's save.
-        # In the future, if this data is tracked, you'd pass it here or get from scorekeeper.
+        # Get actual supplies data from the scorekeeper's camp
         current_day_supplies = {
-            "medical_supplies": 0, # Placeholder, will be replaced with actual data if tracked
-            "food_supplies": 0,    # Placeholder
-            "tool_supplies": 0,    # Placeholder
+            "medical_supplies": self.scorekeeper.camp.get("supplies", 0),  # Medical supplies from camp
+            "food_supplies": self.scorekeeper.camp.get("food", 0),         # Food supplies from camp
+            "tool_supplies": 0,    # Placeholder - could be added to camp later if needed
         }
         self._plot_supplies_bar_graph(current_day_supplies)
 
 
-        # Action Buttons
+        # Action Buttons, change to lambdas here
         button_frame = tk.Frame(self.main_frame, bg="lightgray")
         button_frame.pack(pady=20) # Adjusted pady
         self.widgets.append(button_frame)
@@ -129,12 +133,25 @@ class SummaryScene:
         self.widgets.append(canvas_widget)
         self.supplies_canvas.draw()
 
-
     def _start_new_day(self):
-        self.root.event_generate("<<StartNewDay>>")
+        """
+        Handles the Start New Day button click by calling the UI's start_new_day method.
+        """
+        print("SummaryScene: Start New Day button clicked.")
+        if self.ui:
+            self.ui.start_new_day()
+        else:
+            print("SummaryScene: UI reference not available.")
 
     def _show_historical_stats(self):
-        self.root.event_generate("<<ShowHistoricalStats>>")
+        """
+        Handles the Show Historical Stats button click by calling the UI's show_historical_stats method.
+        """
+        print("SummaryScene: Show Historical Stats button clicked.")
+        if self.ui:
+            self.ui.show_historical_stats()
+        else:
+            print("SummaryScene: UI reference not available.")
 
     def destroy(self):
         if self.supplies_canvas:

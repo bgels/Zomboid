@@ -4,10 +4,11 @@ from gameplay.enums import Scene
 import gameplay.ambulance_scene
 
 class Clock:
-    def __init__(self, root, width, height, current_scene, scorekeeper):
+    def __init__(self, root, width, height, current_scene, scorekeeper, ui=None):
         self.root = root
         self.width = width
         self.height = height
+        self.ui = ui  # Reference to UI for direct method calls
 
         self.start_time = datetime.strptime("07:00", "%H:%M")
         self.end_time = datetime.strptime("21:00", "%H:%M")
@@ -40,11 +41,10 @@ class Clock:
         else:
             self.label.config(text = self.format_time(datetime.strptime("21:00", "%H:%M")))
             self.current_time = self.end_time
-            self.day_over = True
-            # NEW: Generate end-of-day event for UI to handle summary transition
-            self.root.event_generate("<<EndOfDay>>")
+            if not self.day_over:  # Only trigger end-of-day once
+                self.day_over = True
 
-        #update time in scorekeeper too
+        #update time in scorekeeper (scorekeeper handles end-of-day transitions)
         self.scorekeeper.update_remaining_time(self.get_time_left())
 
         #check if buttons need to be disabled
@@ -87,6 +87,17 @@ class Clock:
     def update_scene(self, scene):
         self.current_scene = scene
         print(self.current_scene)
+
+    def reset_day(self):
+        """
+        Resets the clock for a new day.
+        """
+        self.current_time = self.start_time
+        self.day_over = False
+        self.label.config(text=self.format_time(self.current_time))
+        print("Clock: Reset for new day.")
+        # Restart the tick since we're starting a new day
+        self.root.after(1000, self.tick)
 
 
 if __name__ == '__main__':
