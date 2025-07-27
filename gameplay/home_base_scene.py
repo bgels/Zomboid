@@ -41,7 +41,7 @@ class HomeBaseScene:
         self.refresh_people_panel() # Initial population of the panel
 
     def add_survivor(self, h):
-        self.people.add_humanoid(h)
+        self.people.add_humanoid(h) #why not just reference scorekeeper? <------
         
     def refresh_people_panel(self):
         """Refresh the people panel to show current camp population"""
