@@ -20,8 +20,14 @@ class ScoreKeeper(object):
         self.ui = None  # Will be set by UI after initialization
 
         self.ambulance_capacity = 10 
-        self.forager_capacity = 8
+        self.forager_capacity = 75
         self.supplyrunner_capacity = 8 
+        # Retain specific capacities from 'main'
+        self.ambulance_capacity = 10 # Main had 10
+        self.forager_capacity = 75   # Main had 8
+        self.supplyrunner_capacity = 8 # Main had 8
+        # Use the 'capacity' argument for general purpose or as initial ambulance_capacity
+        # For now, keeping main's specific capacities.
         
         self.actions = 4
         
@@ -75,7 +81,7 @@ class ScoreKeeper(object):
         }
         self.forager = {
             "healthy": 0,
-            "rotten": 0
+            "unhealthy": 0
         }
         self.supplyrunner = {
             "supplies": 0 # Assuming 'supplies' means medical, food, tools combined or a general unit
@@ -214,6 +220,34 @@ class ScoreKeeper(object):
     
     # ----- SUPPLY RUNNER ACTIONS -----
     
+    def forager_skip(self):
+        pass
+
+    def forager_forage(self, plants):
+        self.forager["healthy"] += plants.healthy
+        self.forager["unhealthy"] += plants.unhealthy
+
+
+    def forager_scram(self):
+        healthy = True
+        while (self.forager["healthy"] + self.forager["unhealthy"] > 75):
+            if healthy:
+                self.forager["healthy"] -= 1
+                healthy = False
+            else:
+                self.forager["unhealthy"] -= 1
+                healthy = True
+        self.camp["food"] += self.forager["healthy"] - self.forager["unhealthy"]
+        if self.camp["food"] < 0:
+            self.camp["food"] = 0
+
+        print(self.camp["food"])
+
+        self.forager["healthy"] = 0
+        self.forager["unhealthy"] = 0
+        
+
+
     # Placeholder for supplyrunner actions
     def supplyrunner_action(self, action_type, items):
         """Example: logs supply running action and updates supplies."""
@@ -406,12 +440,28 @@ class ScoreKeeper(object):
     def get_current_capacity(self, class_type: int):
         # class_type is unused here since this method is specific to ambulance.
         # If you later have get_current_capacity for other types, you'd add similar methods.
-        return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"]
+        if class_type == 0:
+            return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"]
+        if class_type == 1:
+            if self.forager["healthy"] + self.forager["unhealthy"] > self.forager_capacity:
+                return self.forager_capacity
+            return self.forager["healthy"] + self.forager["unhealthy"]
 
     def at_capacity(self, class_type: int):
         # class_type is unused here since this method is specific to ambulance.
-        return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"] >= self.ambulance_capacity
-
+        if class_type == 0:
+            return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"] >= self.ambulance_capacity
+        if class_type == 1:
+            return self.forager["healthy"] + self.forager["unhealthy"] >= self.forager_capacity
+        
+    def get_score(self):
+        """
+        Returns the final score for the day after processing ambulance contents.
+        Note: This method calls ambulance_scram() internally, which modifies the scorekeeper's
+        'saved' and 'killed' counts and empties the ambulance.
+        """
+        self.ambulance_scram() # Process remaining ambulance contents before returning the final score
+        return self.scorekeeper
     
     @staticmethod
     def get_action_idx(class_string):

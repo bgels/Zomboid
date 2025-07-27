@@ -52,7 +52,7 @@ class AmbulanceScene:
         self.disable_buttons()
     
     def disable_buttons(self):
-        remaining = len(self.data_parser.unvisited)
+        remaining = len(self.data_parser.unvisited[0]) #<----__
         self.button_menu.disable_buttons(self.scorekeeper.remaining_time, remaining, self.scorekeeper.at_capacity(0))
 
     def end_day(self):

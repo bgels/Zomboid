@@ -15,7 +15,7 @@ class Humanoid(object):
         self.profession = self.roll_profession()
         self.loyalty = self.roll_loyalty()
         self.set_competency()
-        print(self.get_character())
+        self.camp_job = False
         # self.value = value
 
     def roll_profession(self):

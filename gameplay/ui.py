@@ -81,7 +81,7 @@ class UI(object):
             self.active_scene = AmbulanceScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.clock, self.log, self.suggest)
         elif scene is Scene.FORAGER:
             # ForagerScene needs clock
-            self.active_scene = ForagerScene(self.root, self.clock)
+            self.active_scene = ForagerScene(self.root, self.data_fp, self.data_parser, self.scorekeeper, self.clock, self.log)
         elif scene is Scene.HOME_BASE:
             # HomeBaseScene needs clock
             self.active_scene = HomeBaseScene(self.root, self.clock)
@@ -145,4 +145,3 @@ class UI(object):
         """
         print("UI: Day ended, transitioning to summary scene...")
         self.show_scene(Scene.SUMMARY)
-

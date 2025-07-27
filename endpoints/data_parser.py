@@ -1,6 +1,7 @@
 import random
 import pandas as pd
 from gameplay.humanoid import Humanoid
+from gameplay.plants import Plants
 from gameplay.enums import State
 import os
 
@@ -68,9 +69,6 @@ class DataParser(object):
         """
         if not (0 <= class_type < len(self.unvisited)):
             raise ValueError(f"Invalid class_type: {class_type}. Must be between 0 and {len(self.unvisited)-1}.")
-
-        if len(self.unvisited[class_type]) == 0:
-            raise ValueError(f"No humanoids remain in the unvisited pool for class_type {class_type}.")
         
         index = random.choice(self.unvisited[class_type]) # Select a random index from the specific pool
         self.unvisited[class_type].remove(index) # Remove it from unvisited
@@ -82,11 +80,17 @@ class DataParser(object):
 
         # Assuming all class_types return data that can be converted to a Humanoid state
         # The datarow_to_state function should be able to handle this.
-        state = datarow_to_state(datarow)
+        if class_type == 0:
+            state = datarow_to_state(datarow)
 
-        humanoid = Humanoid(fp=datarow['Filename'],
-                            state=state)
-        return humanoid
+            humanoid = Humanoid(fp=datarow['Filename'],
+                                state=state)
+            return humanoid
+        if class_type == 1:
+            plants = Plants(fp = datarow['Filename'],
+                            healthy = datarow['Healthy'],
+                            unhealthy = datarow['Unhealthy'])
+            return plants
 
 
 # This helper function remains outside the class.
