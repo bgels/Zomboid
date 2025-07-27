@@ -36,8 +36,12 @@ def on_click(event): # This function is bound to mouse click events on the root 
 class UI(object):
     def __init__(self, data_parser=None, scorekeeper=None, data_fp=None, suggest=None, log=None):
         # Base window setup
-        w, h = 1280, 850
+        w, h = 1280, 900
         self.root = tk.Tk()
+        
+        # Set 2x scaling for the entire application
+        self.root.tk.call('tk', 'scaling', 1.5)
+        
         self.root.title("Beaverworks SGAI 2025 - Project Zomboid")
         self.root.geometry(f"{w}x{h}")
         self.root.resizable(False, False)
@@ -56,25 +60,25 @@ class UI(object):
         self.btn_home = tk.Button(self.bg_label, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE),
                            relief="flat", bd=0, highlightthickness=0, takefocus=False, 
                            activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
-        self.btn_home.place(x=140, y=30, width=70, height=20)
+        self.btn_home.place(x=149, y=27, width=74, height=40)
         
         self.btn_ambulance = tk.Button(self.bg_label, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE),
                                 relief="flat", bd=0, highlightthickness=0, takefocus=False,
                                 activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
-        self.btn_ambulance.place(x=232, y=30, width=69, height=23)
+        self.btn_ambulance.place(x=241, y=24, width=75, height=40)
         
         self.btn_forager = tk.Button(self.bg_label, text="Forager", command=lambda: self.show_scene(Scene.FORAGER),
                               relief="flat", bd=0, highlightthickness=0, takefocus=False,
                               activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
-        self.btn_forager.place(x=323, y=27, width=50, height=22)
+        self.btn_forager.place(x=330, y=25, width=55, height=40)
         
         self.btn_supply_runner = tk.Button(self.bg_label, text="Supply Runner", command=lambda: self.show_scene(Scene.SUPPLY_RUNNER),
                                     relief="flat", bd=0, highlightthickness=0, takefocus=False,
                                     activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
-        self.btn_supply_runner.place(x=383, y=27, width=85, height=22)
+        self.btn_supply_runner.place(x=400, y=27, width=85, height=40)
         
         # Console log placed directly on background
-        self.console = ConsoleLog(self.bg_label, x=500, y=5, w=400, h=70)
+        self.console = ConsoleLog(self.bg_label, x=500, y=5, w=500, h=70)
         
         # Clock placed directly on background
         self.clock = Clock(self.bg_label, 200, 70, None, scorekeeper)
@@ -89,6 +93,9 @@ class UI(object):
         # Set UI reference in scorekeeper for end-of-day transitions
         if self.scorekeeper:
             self.scorekeeper.set_ui(self)
+            self.scorekeeper.set_console(self.console)  # Add console reference
+            # Initialize day counter with current day
+            self.day_counter.set_day(self.scorekeeper.day)
         
         # tk.Button(button_frame, text = "Supply Runner", command=lambda: self.show_scene(Scene.SUPPLY_RUNNER)).pack(side=tk.LEFT, padx=5)
     
@@ -149,6 +156,8 @@ class UI(object):
         elif scene is Scene.HOME_BASE:
             # HomeBaseScene
             self.active_scene = HomeBaseScene(self.content_frame, self.scorekeeper, nav_callback=self.show_scene, console=self.console, day_counter=self.day_counter)
+            # Update day counter when switching to home base
+            self.day_counter.set_day(self.scorekeeper.day)
             # Refresh the people panel to show any newly saved survivors
             self.active_scene.refresh_people_panel()
         elif scene is Scene.SUPPLY_RUNNER: # From 'main'
@@ -191,6 +200,9 @@ class UI(object):
         
         # Reset the clock for the new day
         self.clock.reset_day()
+        
+        # Update the day counter to show current day
+        self.day_counter.set_day(self.scorekeeper.day)
         
         # Transition to home base scene to start the new day
         self.show_scene(Scene.HOME_BASE)

@@ -50,9 +50,9 @@ class PeoplePanel:
         tk.Label(row, text=spec, font=("Consolas", 8), width=30, anchor='w').pack(side="left", padx=4)
 
         # Kick / Kill buttons
-        kill = tk.Button(row, text="Kill", state=("normal" if h.is_zombie() else "disabled"), command=partial(self._kill, h, row))
+       # kill = tk.Button(row, text="Kill", state=("normal" if h.is_zombie() else "disabled"), command=partial(self._kill, h, row))
         kick = tk.Button(row, text="Kick", state=("disabled" if h.is_zombie() else "normal"), command=partial(self._kick, h, row))
-        kill.pack(side="left", padx=2)
+        # #kill.pack(side="left", padx=2)
         kick.pack(side="left", padx=2)
 
 
@@ -60,7 +60,7 @@ class PeoplePanel:
         print("kick", h.fp)
         self.scorekeeper.camp_kick(h)
         if self.console:
-            self.console.log(f"Kicked {h.fp.split('/')[-1]} from camp")
+            self.console.log(f"[CAMP]: Kicking...")
         row.destroy()
 
     def _kill(self, h, row):

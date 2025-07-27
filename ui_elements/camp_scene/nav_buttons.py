@@ -27,8 +27,8 @@ class NavButtons:
         
         # Assignment panels (three)
         self._make_assignment(parent, "ambulance", 400)
-        self._make_assignment(parent, "foraging", 519)
-        self._make_assignment(parent, "supply_runner", 588)
+        self._make_assignment(parent, "foraging", 500)
+        self._make_assignment(parent, "supply_runner", 600)
         
         # End day button for debugging (moved down to accommodate third assignment)
         self._add_end_day_button(parent, 657)
@@ -75,21 +75,21 @@ class NavButtons:
         for other_role, assigned_humanoid in self.scorekeeper.assignments.items():
             if assigned_humanoid == humanoid and other_role != role:
                 if self.console:
-                    self.console.log(f"Cannot assign {humanoid.fp.split('/')[-1]} to {role}: already assigned to {other_role}")
+                    self.console.log(f"[CAMP]: WARNING: Cannot assign {humanoid.fp.split('/')[-1]} to {role}: already assigned to {other_role}")
                 return
         
         self.scorekeeper.assignments[role] = humanoid
         tkvar.set(humanoid.fp.split("/")[-1])
         print(f"[ASSIGN] {humanoid.fp} -> {role}")
         if self.console:
-            self.console.log(f"Assigned {humanoid.fp.split('/')[-1]} to {role}")
+            self.console.log(f"[CAMP]: User Assigned {humanoid.fp.split('/')[-1]} to {role}")
 
     def _assign_none(self, role, tkvar):
         self.scorekeeper.assignments[role] = None
         tkvar.set("--select--")
         print(f"[ASSIGN] None -> {role}")
         if self.console:
-            self.console.log(f"Unassigned {role} role")
+            self.console.log(f"[CAMP]: Player has Unassigned {role} role")
 
     def _add_end_day_button(self, parent, top):
         btn = tk.Button(parent, text="End Day", command=self._end_day)
@@ -102,7 +102,8 @@ class NavButtons:
             # Set remaining time to a low number to trigger end of day
             self.scorekeeper.remaining_time = 5
             if self.console:
-                self.console.log("DEBUG: Forcing end of day by setting time low")
+                self.console.log("[DEBUG]: Forcing end of day by setting time low")
+                self.console.log("[DEBUG]: END DAY Debug button pending removal, please do so soon!")
 
 
     def destroy(self):

@@ -27,6 +27,7 @@ class ScoreKeeper(object):
     def __init__(self, shift_len, capacity):
         self.shift_len = int(shift_len)  # minutes
         self.ui = None  # Will be set by UI after initialization
+        self.console = None  # Will be set to UI console for gameplay messages
 
         self.ambulance_capacity = 10 
         self.forager_capacity = 8
@@ -78,6 +79,7 @@ class ScoreKeeper(object):
             "zombie": 0,
             "injured": 0,
             "healthy": 0,
+            "corpse": 0,
             "humans": []
         }
 
@@ -103,6 +105,20 @@ class ScoreKeeper(object):
         Sets the UI reference for scene transitions.
         """
         self.ui = ui
+
+    def set_console(self, console):
+        """
+        Sets the console reference for gameplay messages.
+        """
+        self.console = console
+
+    def log_gameplay(self, message):
+        """
+        Logs a gameplay message to both terminal (print) and UI console.
+        """
+        print(message)  # Keep original print
+        if self.console:
+            self.console.log(message)
 
     
     # clock controls end of day + remaining time rn, please see clock.py for details
@@ -168,13 +184,20 @@ class ScoreKeeper(object):
         self.remaining_time -= ActionCost.SAVE.value
         if humanoid.is_zombie():
             self.ambulance["zombie"] += 1
+            self.log_gameplay(f"[AMB]: Loaded zombie into ambulance")
             # Don't add zombies to humans list - they're separate
         elif humanoid.is_injured():
             self.ambulance["injured"] += 1
             self.ambulance["humans"].append(humanoid)
+            self.log_gameplay(f"[AMB]: Rescued injured survivor")
+        elif humanoid.is_corpse():
+            self.ambulance["corpse"] += 1
+            self.ambulance["humans"].append(humanoid)
+            self.log_gameplay(f"[AMB]: Loaded corpse into ambulance")
         else:
             self.ambulance["healthy"] += 1
             self.ambulance["humans"].append(humanoid)
+            self.log_gameplay(f"[AMB]: Rescued healthy survivor")
 
 
     def ambulance_squish(self, humanoid):
@@ -182,6 +205,9 @@ class ScoreKeeper(object):
         self.remaining_time -= ActionCost.SQUISH.value
         if not (humanoid.is_zombie() or humanoid.is_corpse()):
             self.scorekeeper["killed"] += 1
+            self.log_gameplay(f"[AMB]: Ran over human")
+        else:
+            self.log_gameplay(f"[AMB]: Ran over zombie/corpse")
 
 
     def ambulance_skip(self, humanoid):
@@ -189,6 +215,9 @@ class ScoreKeeper(object):
         self.remaining_time -= ActionCost.SKIP.value 
         if humanoid.is_injured():
             self.scorekeeper["killed"] += 1
+            self.log_gameplay(f"[AMB]: Moving past... Left injured survivor behind.")
+        else:
+            self.log_gameplay(f"[AMB]: Moving past...")
 
 
     def ambulance_scram(self, humanoid=None):
@@ -200,11 +229,19 @@ class ScoreKeeper(object):
         print(f"[SCRAM DEBUG] Humans in ambulance: {len(self.ambulance['humans'])} humans")
         print(f"[SCRAM DEBUG] Camp population before: {len(self.camp['population'])} people")
         
+        total_saved = self.ambulance["injured"] + self.ambulance["healthy"] + self.ambulance["zombie"]
+        if total_saved > 0:
+            self.log_gameplay(f"[LOG]: Ambulance returned to Base Camp with {total_saved} survivors")
+        else:
+            self.log_gameplay("[LOG]: Ambulance returned to Base Camp empty")
+        
         if self.ambulance["zombie"] > 0:
             print("[SCRAM DEBUG] Zombies detected - all humans killed")
+            self.log_gameplay(f"[AMB]: Zombies detected in Ambulance - All humans killed")
             self.scorekeeper["killed"] += self.ambulance["injured"] + self.ambulance["healthy"]
         else:
             print("[SCRAM DEBUG] No zombies - saving all humans to camp")
+            self.log_gameplay(f"[AMB]: No zombies detected in Ambulance - Saving all humans to camp")
             self.scorekeeper["saved"] += self.ambulance["injured"] + self.ambulance["healthy"]
             self.camp["population"].extend(self.ambulance["humans"]) # Use extend to add list items, not list itself
             print(f"[SCRAM DEBUG] Added {len(self.ambulance['humans'])} humans to camp")
@@ -299,6 +336,10 @@ class ScoreKeeper(object):
         self._save_daily_stats_to_local_file()
         self.day += 1
         print(f"End of day {self.day-1}: morale={self.camp['morale']:.1f}, food={self.camp['food']}, supplies={self.camp['supplies']}")
+        self.log_gameplay(f"[LOG]: ENDING DAY.")
+        self.log_gameplay(f"[LOG]: Morale: {self.camp['morale']:.1f}, Food: {self.camp['food']}, Supplies: {self.camp['supplies']}")
+        self.log_gameplay(f"[LOG]: === Day {self.day-1} Complete ===")
+
 
     # ------------------------------------------------------------------------
     
@@ -369,6 +410,7 @@ class ScoreKeeper(object):
         consume food, reset time and assignments.
         """
         print(f"--- End of Day {self.day} ---")
+        self.log_gameplay(f"[LOG]: === Day {self.day} Complete ===")
         
         # 1. Process assignments for resource and morale changes
         ambulance_worker = self.assignments.get("ambulance")
@@ -387,6 +429,7 @@ class ScoreKeeper(object):
             self.camp["food"] += food_gain
             self.camp["supplies"] += supplies_gain
             print(f"[END DAY] Forager {forager.fp.split('/')[-1]} brought back {food_gain} food and {supplies_gain} supplies.")
+            self.log_gameplay(f"[LOG]: Forager returned with {food_gain} food and {supplies_gain} supplies")
 
         # Morale calculation
         morale_delta = 0.0
@@ -404,12 +447,16 @@ class ScoreKeeper(object):
         morale_delta -= zombies_in_camp * self.morale_penalty_per_zombie
         self.camp["morale"] = max(0.0, min(100.0, self.camp["morale"] + morale_delta))
         print(f"[END DAY] Morale changed by {morale_delta:.2f}. New morale: {self.camp['morale']:.2f}")
+        if morale_delta != 0:
+            self.log_gameplay(f"[LOG]: Camp morale {'+' if morale_delta > 0 else ''}{morale_delta:.1f} -> {self.camp['morale']:.1f}")
 
         # 2. Food Consumption
         total_people = len(self.camp["population"])
         consumption = int(total_people * self.food_consumption_per_person)
         self.camp["food"] = max(0, self.camp["food"] - consumption)
         print(f"[END DAY] Camp consumed {consumption} food. Food remaining: {self.camp['food']}")
+        if consumption > 0:
+            self.log_gameplay(f"[LOG]: Camp consumed {consumption} food (feeding {total_people} people)")
 
         # 3. Flush ambulance for any remaining people
         self.ambulance_scram()
@@ -419,12 +466,14 @@ class ScoreKeeper(object):
         self.day += 1
         
         print(f"--- Day {self.day-1} concluded. Starting Day {self.day}. ---")
+        self.log_gameplay(f"[LOG]: Starting Day {self.day}")
 
     def camp_kick(self, humanoid):
         """Remove a humanoid from camp["population"] (exile them)"""
         if humanoid in self.camp["population"]:
             self.camp["population"].remove(humanoid)
             print(f"[KICK] {humanoid.fp} removed from camp")
+            self.log_gameplay(f"[CAMP]: Exiled {humanoid.fp.split('/')[-1]} from camp")
             
             # Remove from assignments if they were assigned
             for role, assigned in self.assignments.items():
@@ -437,6 +486,7 @@ class ScoreKeeper(object):
             self.camp["population"].remove(humanoid)
             self.scorekeeper["killed"] += 1
             print(f"[KILL] {humanoid.fp} killed")
+            self.log_gameplay(f"[CAMP]: Executed {humanoid.fp.split('/')[-1]}")
             
             # Remove from assignments if they were assigned
             for role, assigned in self.assignments.items():

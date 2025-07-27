@@ -27,7 +27,7 @@ class Clock:
             bd=0,
             highlightthickness=0
         )
-        self.label.place(x=950, y=20, width=200, height=40)
+        self.label.place(x=1000, y=20, width=200, height=40)
 
         self.tick()
 

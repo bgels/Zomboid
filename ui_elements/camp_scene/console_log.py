@@ -13,7 +13,7 @@ class ConsoleLog:
         else:
             frame.place(x=x, y=y, width=w, height=h)
             
-        txt = tk.Text(frame, state="disabled", bg="#000000", fg="#00FF00", bd=0, font=("Consolas", 8))
+        txt = tk.Text(frame, state="disabled", bg="#000000", fg="#00FF00", bd=0, font=("Consolas", 8), wrap=tk.WORD)
         vs  = tk.Scrollbar(frame, command=txt.yview)
         txt.configure(yscrollcommand=vs.set)
         txt.pack(side="left", fill="both", expand=True)

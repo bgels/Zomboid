@@ -35,6 +35,10 @@ class AmbulanceScene:
             self.game_viewer.canvas,
             self.machine_menu.canvas
         ])
+        
+        # Initialize UI with current state
+        self.update_ui()
+        self.disable_buttons()
 
     def update_ui(self):
         self.capacity_meter.update_fill(self.scorekeeper.get_current_capacity(0))
@@ -51,7 +55,7 @@ class AmbulanceScene:
         self.disable_buttons()
     
     def disable_buttons(self):
-        remaining = len(self.data_parser.unvisited)
+        remaining = len(self.data_parser.unvisited[0])  # Fix: add [0] for consistency
         self.button_menu.disable_buttons(self.scorekeeper.remaining_time, remaining, self.scorekeeper.at_capacity(0))
 
     def end_day(self):
