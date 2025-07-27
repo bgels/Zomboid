@@ -11,9 +11,10 @@ class HistoricalStatsScene:
     Displays historical game statistics as graphs, fetched from a local JSON file.
     Specifically shows Humanoids Saved vs Killed over days.
     """
-    def __init__(self, root, history_file_path):
+    def __init__(self, root, history_file_path, ui=None):
         self.root = root
         self.history_file_path = history_file_path
+        self.ui = ui  # Reference to the UI object for handling transitions
         self.widgets = []
         self.figure_canvas = None
 
@@ -122,10 +123,13 @@ class HistoricalStatsScene:
     # --- NEW METHOD: To signal starting a new day ---
     def _start_new_day(self):
         """
-        Signals the UI to start a new day (similar to the button on SummaryScene).
+        Handles the Start New Day button click by calling the UI's start_new_day method.
         """
-        print("HistoricalStatsScene: Signalling UI to start new day.")
-        self.root.event_generate("<<StartNewDay>>")
+        print("HistoricalStatsScene: Start New Day button clicked.")
+        if self.ui:
+            self.ui.start_new_day()
+        else:
+            print("HistoricalStatsScene: UI reference not available.")
 
     def destroy(self):
         if self.figure_canvas:
