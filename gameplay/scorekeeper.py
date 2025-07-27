@@ -237,7 +237,6 @@ class ScoreKeeper(object):
             else:
                 self.forager["unhealthy"] -= 1
                 healthy = True
-        print(str(self.forager["healthy"]) + str(self.forager["unhealthy"]))
         self.camp["food"] += self.forager["healthy"] - self.forager["unhealthy"]
         if self.camp["food"] < 0:
             self.camp["food"] = 0
