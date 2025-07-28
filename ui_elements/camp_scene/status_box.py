@@ -3,7 +3,7 @@ import tkinter as tk
 # WORK IN PROGRESS
 # almost done, time doesnt work just delete it
 class StatusBox:
-    def __init__(self, parent, scorekeeper=None, x=807, y=107, w=430, h=223):
+    def __init__(self, parent, scorekeeper=None, x=50, y=0, w=430, h=223):
         self.widgets = []
         self.scorekeeper = scorekeeper
         
@@ -31,14 +31,6 @@ class StatusBox:
         self.stat_labels["population"] = self._create_stat_box(row2, "Population", "0")
         self.stat_labels["morale"] = self._create_stat_box(row2, "Morale", "50.0")
         
-        # Row 3: Day & Time
-        row3 = tk.Frame(main_frame, bg="#D9D9D9")
-        row3.pack(fill="x", padx=5, pady=2)
-        self.widgets.append(row3)
-        
-        self.stat_labels["day"] = self._create_stat_box(row3, "Day", "1")
-        self.stat_labels["time"] = self._create_stat_box(row3, "Time Left", "720")
-        
         # Update initially
         self.update_stats()
     
@@ -63,8 +55,6 @@ class StatusBox:
             self.stat_labels["supplies"].config(text=str(self.scorekeeper.camp["supplies"]))
             self.stat_labels["population"].config(text=str(len(self.scorekeeper.camp["population"])))
             self.stat_labels["morale"].config(text=f"{self.scorekeeper.camp['morale']:.1f}")
-            self.stat_labels["day"].config(text=str(self.scorekeeper.day))
-            self.stat_labels["time"].config(text=str(self.scorekeeper.remaining_time))
 
     def set_text(self, msg): 
         # Legacy method - now updates all stats
