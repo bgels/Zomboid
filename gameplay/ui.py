@@ -19,6 +19,9 @@ from enum import Enum
 from gameplay.scorekeeper import ScoreKeeper
 from endpoints.data_parser import DataParser
 
+from gameplay.title_scene import TitleScene
+from gameplay.tutorial_scene import TutorialScene
+
 
 # to do
 # clock should be on top nav bar
@@ -60,22 +63,22 @@ class UI(object):
         # Navigation buttons placed directly on background
         self.btn_home = tk.Button(self.bg_label, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE),
                            relief="flat", bd=0, highlightthickness=0, takefocus=False, 
-                           activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
+                           activebackground="white", activeforeground="black", bg="white", fg="black")
         self.btn_home.place(x=149, y=27, width=74, height=40)
         
         self.btn_ambulance = tk.Button(self.bg_label, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE),
                                 relief="flat", bd=0, highlightthickness=0, takefocus=False,
-                                activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
+                                activebackground="white", activeforeground="black", bg="white", fg="black")
         self.btn_ambulance.place(x=241, y=24, width=75, height=40)
         
         self.btn_forager = tk.Button(self.bg_label, text="Forager", command=lambda: self.show_scene(Scene.FORAGER),
                               relief="flat", bd=0, highlightthickness=0, takefocus=False,
-                              activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
+                              activebackground="white", activeforeground="black", bg="white", fg="black")
         self.btn_forager.place(x=330, y=25, width=55, height=40)
         
         self.btn_supply_runner = tk.Button(self.bg_label, text="Supply Runner", command=lambda: self.show_scene(Scene.SUPPLY_RUNNER),
                                     relief="flat", bd=0, highlightthickness=0, takefocus=False,
-                                    activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
+                                    activebackground="white", activeforeground="black", bg="white", fg="black")
         self.btn_supply_runner.place(x=400, y=27, width=85, height=40)
         
         # Console log placed directly on background
@@ -106,11 +109,14 @@ class UI(object):
 
         # HomeBaseScene now expects self.clock as an argument
         # ??? WHY
-        self.active_scene      = HomeBaseScene(self.content_frame, self.scorekeeper, nav_callback=self.show_scene, console=self.console, day_counter=self.day_counter)
-        self.active_scene_name = Scene.HOME_BASE
-        self.clock.update_scene(self.active_scene) # CHANGE LATER
+        self.active_scene      = TitleScene(self.content_frame, self.show_scene)
+        self.active_scene_name = Scene.TITLE
+        # Pause the clock immediately on the title screen
+        if hasattr(self.clock, 'pause'):
+            self.clock.pause()
+        self.clock.update_scene(self.active_scene)
         print(f"UI: Initial scene set to {self.active_scene_name.value}.")
-        self.show_scene(self.active_scene_name) # This will also start game loop if it's HomeBaseScene
+        self.show_scene(self.active_scene_name)
         print("UI: show_scene called for initial scene.")
 
         
@@ -154,7 +160,19 @@ class UI(object):
         if scene != Scene.SUMMARY:
             self.top_bar.lift()
 
-        if scene is Scene.AMBULANCE:
+        # Pause clock ticking on TITLE and TUTORIAL scenes
+        if scene in [Scene.TITLE, Scene.TUTORIAL]:
+            if hasattr(self.clock, 'pause'):
+                self.clock.pause()
+        else:
+            if hasattr(self.clock, 'resume'):
+                self.clock.resume()
+
+        if scene is Scene.TITLE:
+            self.active_scene = TitleScene(self.content_frame, self.show_scene)
+        elif scene is Scene.TUTORIAL:
+            self.active_scene = TutorialScene(self.content_frame, self.show_scene)
+        elif scene is Scene.AMBULANCE:
             # AmbulanceScene needs data_parser, scorekeeper, log, suggest
             self.active_scene = AmbulanceScene(self.content_frame, self.data_fp, self.data_parser, self.scorekeeper, self.log, self.suggest)
         elif scene is Scene.FORAGER:
@@ -169,7 +187,7 @@ class UI(object):
             self.active_scene.refresh_people_panel()
         elif scene is Scene.SUPPLY_RUNNER: # From 'main'
             # SupplyRunnerScene
-            self.active_scene = SupplyRunnerScene(self.content_frame, self.data_fp, self.data_parser, self.scorekeeper, self.log)
+            self.active_scene = SupplyRunnerScene(self.content_frame, self.data_fp, self.data_parser, self.scorekeeper, self.log, self)
         elif scene is Scene.SUMMARY:
             # Hide the top bar for full-screen summary
             self.top_bar.pack_forget()

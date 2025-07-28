@@ -2,12 +2,14 @@ from enum import Enum
 
 # Enumeration for Game Scenes
 class Scene(Enum):
+    TITLE = "title"
+    HOME_BASE = "home_base"
     AMBULANCE = "ambulance"
     FORAGER = "forager"
-    HOME_BASE = "home_base"
+    SUPPLY_RUNNER = "supply_runner"
     SUMMARY = "summary"
     HISTORICAL_STATS = "historical_stats"
-    SUPPLY_RUNNER = "supply_runner" 
+    TUTORIAL = "tutorial"
 
 # Enumeration for Humanoid
 class Profession(Enum):

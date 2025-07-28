@@ -58,8 +58,9 @@ def create_menu(buttons, parent=None):
     if parent is not None:
         parent.logo = logo
 
-    # Position logo image
+    # Position image
     #label.place(x=10, y=10)
 
     for button in buttons:
+        button.config(bg="white", fg="black", activebackground="white", activeforeground="black")
         button.pack(side=tk.TOP, pady=10)

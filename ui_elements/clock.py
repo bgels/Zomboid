@@ -17,6 +17,8 @@ class Clock:
         self.current_scene = current_scene
         self.scorekeeper = scorekeeper
         self.tick_amount = 30 #how much time we want to tick every second (set to 60 rn to speed up testing)
+        self._paused = False
+        self._tick_after_id = None
 
         self.label = tk.Label(
             root,
@@ -36,10 +38,12 @@ class Clock:
 
     #the normal ticking of time. 1 second = 20 minutes in game, 7am-9pm.
     def tick(self):
+        if self._paused:
+            return
         if self.current_time < self.end_time - timedelta(minutes = self.tick_amount):
             self.current_time += timedelta(minutes=self.tick_amount)
             self.label.config(text = self.format_time(self.current_time))
-            self.root.after(1000, self.tick)  # 1 second = 30 minutes
+            self._tick_after_id = self.root.after(1000, self.tick)  # 1 second = 30 minutes
         else:
             self.label.config(text = self.format_time(datetime.strptime("21:00", "%H:%M")))
             self.current_time = self.end_time
@@ -100,6 +104,18 @@ class Clock:
         print("Clock: Reset for new day.")
         # Restart the tick since we're starting a new day
         self.root.after(1000, self.tick)
+
+    def pause(self):
+        self._paused = True
+        if self._tick_after_id is not None:
+            self.root.after_cancel(self._tick_after_id)
+            self._tick_after_id = None
+    def resume(self):
+        if not self._paused:
+            return
+        self._paused = False
+        if self.current_time < self.end_time:
+            self.tick()
 
 
 if __name__ == '__main__':
