@@ -17,10 +17,10 @@ class AmbulanceScene:
         self.humanoid = self.data_parser.get_random(0) # <---
         
         user_buttons = [
-            ("Skip", lambda: [self.scorekeeper.ambulance_skip(self.humanoid), self.update_ui(), self.get_next()]),
-            ("Squish", lambda: [self.scorekeeper.ambulance_squish(self.humanoid), self.update_ui(), self.get_next()]),
-            ("Save", lambda: [self.scorekeeper.ambulance_save(self.humanoid), self.update_ui(), self.get_next()]),
-            ("Scram", lambda: [self.scorekeeper.ambulance_scram(self.humanoid), self.update_ui(), self.capacity_meter.update_fill(0)])
+            ("Skip", lambda: [self.scorekeeper.log_button_press("Skip", "ambulance"), self.scorekeeper.ambulance_skip(self.humanoid), self.update_ui(), self.get_next()]),
+            ("Squish", lambda: [self.scorekeeper.log_button_press("Squish", "ambulance"), self.scorekeeper.ambulance_squish(self.humanoid), self.update_ui(), self.get_next()]),
+            ("Save", lambda: [self.scorekeeper.log_button_press("Save", "ambulance"), self.scorekeeper.ambulance_save(self.humanoid), self.update_ui(), self.get_next()]),
+            ("Scram", lambda: [self.scorekeeper.log_button_press("Scram", "ambulance"), self.scorekeeper.ambulance_scram(self.humanoid), self.update_ui(), self.capacity_meter.update_fill(0)])
         ]
         self.button_menu = AmbulanceButtonMenu(root, user_buttons)
         self.capacity_meter = AmbulanceCapacityMeter(root, 1280, 800, 10)
