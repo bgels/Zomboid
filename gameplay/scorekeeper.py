@@ -350,7 +350,7 @@ class ScoreKeeper(object):
             print("[SCRAM DEBUG] Zombies detected - all humans killed")
             self.log_gameplay(f"[AMB]: Zombies detected in Ambulance - All humans killed")
             self.scorekeeper["killed"] += self.ambulance["injured"] + self.ambulance["healthy"]
-            self.camp["moral"] -= self.zombie_scram_penalty
+            self.camp["morale"] -= self.zombie_scram_penalty
         else:
             print("[SCRAM DEBUG] No zombies - saving all humans to camp")
             self.log_gameplay(f"[AMB]: No zombies detected in Ambulance - Saving all humans to camp")
@@ -650,7 +650,7 @@ class ScoreKeeper(object):
             dead = math.ceil((consumption - self.camp["food"]) / self.food_consumption_per_person)
             for x in range(dead):
                 died = random.choice(self.camp["population"])
-                self.log_gameplay(died + " died to starvation.")
+                self.log_gameplay(died.first_name + " " + died.last_name + " died to starvation.")
                 self.camp["population"].remove(died)
                 self.camp["morale"] -= self.starvation_penalty
 
