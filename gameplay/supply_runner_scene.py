@@ -163,12 +163,12 @@ class SupplyRunnerScene:
         self.cooldown = True
         self.update_ui()
         def cooldown_thread():
-            time.sleep(3)
+            time.sleep(2)  # Reduced from 3 to 2 seconds
             self.cooldown = False
             self.action_message = ""
             if post_cooldown:
-                post_cooldown()
-            self.update_ui()
+                self.root.after(0, post_cooldown)
+            self.root.after(0, self.update_ui)
         threading.Thread(target=cooldown_thread, daemon=True).start()
 
     def destroy(self):

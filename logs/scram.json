@@ -1,7 +1,25 @@
 [
     {
-        "timestamp": "2025-07-28T08:21:56.037255",
-        "dayNumber": 4,
+        "timestamp": "2025-07-28T10:29:11.051782",
+        "dayNumber": 6,
+        "game_clock_time": 0,
+        "scram_type": "supplyrunner",
+        "scram_data": {
+            "supplyrunner_state": {
+                "supplies": 0,
+                "weight": 0.0,
+                "item_count": 0,
+                "locations": []
+            },
+            "camp_supplies_before": 4,
+            "supplyrunner_capacity": 100,
+            "remaining_time": 0,
+            "worker": "consolidated_dataset/test_00196.png"
+        }
+    },
+    {
+        "timestamp": "2025-07-28T10:29:11.052442",
+        "dayNumber": 6,
         "game_clock_time": 0,
         "scram_type": "ambulance",
         "scram_data": {
@@ -12,7 +30,7 @@
                 "corpse": 1,
                 "humans": []
             },
-            "camp_population_before": 5,
+            "camp_population_before": 22,
             "remaining_time_before_scram": 0
         }
     }
