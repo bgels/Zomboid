@@ -623,21 +623,32 @@ class ScoreKeeper(object):
                         else:
                             self.ambulance_save(human)
                 self.ambulance_scram()
+                # --- Before injury removal ---
+                print('DEBUG: Population before injury removal:', [(h.first_name, h.last_name, getattr(h, 'state', None)) for h in self.camp["population"]])
+                to_remove = []
                 for human in self.camp["population"]:
-                    if human.is_injured: 
+                    print(f'DEBUG: Checking for injury: {human.first_name} {human.last_name}, state={getattr(human, "state", None)}, is_injured={getattr(human, "is_injured", None) if callable(getattr(human, "is_injured", None)) else human.is_injured}')
+                    if human.is_injured():
                         if self.camp["supplies"] - self.heal_cost < 0:
-                            self.log_gameplay("Not enough supplies, " + human.first_name + " " + human.last_name + " died to their injuries.")
-                            self.camp["population"].remove(human)
+                            self.log_gameplay(f"Not enough supplies, {human.first_name} {human.last_name} died to their injuries.")
+                            to_remove.append(human)
                             self.camp["morale"] -= self.injured_death_penalty
                         else:
                             self.camp["supplies"] -= self.heal_cost
                             human.state = State.HEALTHY
-        else:
-            for human in self.camp["population"]:
-                if human.is_injured:
-                    self.log_gameplay(human.first_name + " " + human.last_name + " died to their injuries.")
+                for human in to_remove:
                     self.camp["population"].remove(human)
+                print('DEBUG: Population after injury removal:', [(h.first_name, h.last_name, getattr(h, 'state', None)) for h in self.camp["population"]])
+                # --- End injury removal ---
+        else:
+            to_remove = []
+            for human in self.camp["population"]:
+                if human.is_injured():
+                    self.log_gameplay(human.first_name + " " + human.last_name + " died to their injuries.")
+                    to_remove.append(human)
                     self.camp["morale"] -= self.injured_death_penalty
+            for human in to_remove:
+                self.camp["population"].remove(human)
 
 
 
@@ -646,22 +657,27 @@ class ScoreKeeper(object):
         # food
         total_people = len(self.camp["population"])
         consumption = int(total_people * self.food_consumption_per_person)
+        # --- Before starvation removal ---
+        print('DEBUG: Population before starvation removal:', [(h.first_name, h.last_name, getattr(h, 'state', None)) for h in self.camp["population"]])
         if self.camp["food"] - consumption < 0:
             dead = math.ceil((consumption - self.camp["food"]) / self.food_consumption_per_person)
             for x in range(dead):
+                if not self.camp["population"]:
+                    break
                 died = random.choice(self.camp["population"])
-                self.log_gameplay(died.first_name + " " + died.last_name + " died to starvation.")
+                print(f'DEBUG: Starvation death: {died.first_name} {died.last_name}, state={getattr(died, "state", None)}')
+                self.log_gameplay(f"{died.first_name} {died.last_name} died to starvation.")
                 self.camp["population"].remove(died)
                 self.camp["morale"] -= self.starvation_penalty
-
                 # Remove from assignments if they were assigned
                 for role, assigned in self.assignments.items():
                     if assigned == died:
                         self.assignments[role] = None
-                        
             self.camp["food"] = 0
         else:
             self.camp["food"] -= consumption
+        print('DEBUG: Population after starvation removal:', [(h.first_name, h.last_name, getattr(h, 'state', None)) for h in self.camp["population"]])
+        # --- End starvation removal ---
 
         # Save daily stats to local file
         self._save_daily_stats_to_local_file()

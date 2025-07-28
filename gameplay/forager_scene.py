@@ -64,7 +64,7 @@ class ForagerScene:
         self.scorekeeper.forager_skip()
         self.update_ui()
         self.get_next()
-        self.start_cooldown()
+        # No cooldown for skip
 
     def forage_with_cooldown(self):
         if self.cooldown:
@@ -85,7 +85,7 @@ class ForagerScene:
         self.cooldown = True
         self.disable_buttons()
         def cooldown_thread():
-            time.sleep(3)
+            time.sleep(2)  # Reduced from 3 to 2 seconds
             self.cooldown = False
             self.disable_buttons()
         threading.Thread(target=cooldown_thread, daemon=True).start()
@@ -112,3 +112,5 @@ class ForagerScene:
     def destroy(self):
         for widget in self.widgets:
             widget.destroy()
+        # Auto-scram if not already done
+        self.scorekeeper.forager_scram()
