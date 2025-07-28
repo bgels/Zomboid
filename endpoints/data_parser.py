@@ -27,7 +27,10 @@ class DataParser(object):
 
         for x in range(len(metadata_fn)):
             current_metadata_fp = os.path.join(data_fp, metadata_fn[x])
-            current_df = pd.read_csv(current_metadata_fp)
+            if 'supplyrunner' in metadata_fn[x]:
+                current_df = pd.read_csv(current_metadata_fp, delimiter='\\t')
+            else:
+                current_df = pd.read_csv(current_metadata_fp)
             self.df.append(current_df)
             self.unvisited.append(current_df.index.to_list())
             self.visited.append([]) # Initialize visited list for this type
@@ -91,6 +94,15 @@ class DataParser(object):
                             healthy = datarow['Healthy'],
                             unhealthy = datarow['Unhealthy'])
             return plants
+        if class_type == 2:
+            # For supply runner, return a dict with all relevant fields
+            location = {
+                'has_zombie': datarow['has_zombie'],
+                'loot_count': datarow['loot_count'],
+                'total_weight': datarow['total_weight'],
+                'filename': datarow['filename']
+            }
+            return location
 
 
 # This helper function remains outside the class.
