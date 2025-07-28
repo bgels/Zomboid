@@ -24,10 +24,11 @@ MAP_ACTION_INT_TO_STR = [s.value for s in ActionState]
 #  The competency stats of the humanoids are not used in the current implementation, but they can be used to affect the foraging/supply running/ambulance actions in the future
 
 class ScoreKeeper(object):
-    def __init__(self, shift_len, capacity):
+    def __init__(self, shift_len, capacity, data_parser):
         self.shift_len = int(shift_len)  # minutes
         self.ui = None  # Will be set by UI after initialization
         self.console = None  # Will be set to UI console for gameplay messages
+        self.data_parser = data_parser
 
         self.ambulance_capacity = 10 
         self.forager_capacity = 75
