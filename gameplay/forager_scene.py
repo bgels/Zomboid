@@ -19,13 +19,12 @@ class ForagerScene:
         self.clock = clock
         self.cooldown = False
         self.button_menu = ForagerButtonMenu(
-            root,
-            [
-                ("Skip", self.skip_with_cooldown),
-                ("Forage", self.forage_with_cooldown),
-                ("Scram", self.scram_no_cooldown)
-            ]
-        )
+
+                                    root,
+                                    [("Skip", lambda: [self.scorekeeper.log_button_press("Skip", "forager"), print("Skip"), self.skip_with_cooldown()]), 
+                                    ("Forage", lambda: [self.scorekeeper.log_button_press("Forage", "forager"), print("Forage"), self.forage_with_cooldown()]), 
+                                    ("Scram", lambda: [self.scorekeeper.log_button_press("Scram", "forager"), print("Scram"), self.scram_no_cooldown()])]
+                                            )
         print("buttons done")
         self.capacity_meter = ForagerCapacityMeter(root, 1280, 800, self.scorekeeper.forager_capacity)
         print("capacity meter done")

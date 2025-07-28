@@ -1,10 +1,10 @@
-from gameplay.enums import ActionCost, ActionState, Profession
+from gameplay.enums import ActionCost, ActionState, Profession, State
 import pandas as pd
 import datetime
 import json
 import os
-
-
+import random
+import math
 
 MAP_ACTION_STR_TO_INT = {s.value:i for i,s in enumerate(ActionState)}
 MAP_ACTION_INT_TO_STR = [s.value for s in ActionState]
@@ -24,10 +24,11 @@ MAP_ACTION_INT_TO_STR = [s.value for s in ActionState]
 #  The competency stats of the humanoids are not used in the current implementation, but they can be used to affect the foraging/supply running/ambulance actions in the future
 
 class ScoreKeeper(object):
-    def __init__(self, shift_len, capacity):
+    def __init__(self, shift_len, capacity, data_parser):
         self.shift_len = int(shift_len)  # minutes
         self.ui = None  # Will be set by UI after initialization
         self.console = None  # Will be set to UI console for gameplay messages
+        self.data_parser = data_parser
 
         self.ambulance_capacity = 10 
         self.forager_capacity = 75
@@ -43,6 +44,12 @@ class ScoreKeeper(object):
         
         self.logger = []
         self.all_logs = [] # Stores logs for each run/day
+        
+        self.console_history = [] # Tracks all console messages for current session
+        self.daily_console_history = [] # Tracks console messages for current day
+        
+        self.button_history = [] # Tracks button presses for current session
+        self.daily_button_history = [] # Tracks button presses for current day
         
         self.day = 1
         self.assignments = {"ambulance": None, "foraging": None, "supply_runner": None}
@@ -62,14 +69,22 @@ class ScoreKeeper(object):
         self.supplies_per_forager_healthy_criminal = 4
         self.supplies_per_forager_healthy_other    = 2
         
-        self.food_consumption_per_person       = 1.5
+        self.food_consumption_per_person       = 2
 
         self.morale_bonus_doctor   = 0.9
         self.morale_bonus_scavenger = 0.6
         self.morale_bonus_civilian = 0.4
         self.morale_bonus_generic  = 0.2
         self.morale_penalty_per_zombie = 1.0
-        
+
+        self.job_cost = 3
+        self.zombie_scram_penalty = 5
+        self.heal_cost = 3
+        self.injured_death_penalty = 3
+        self.firing_penalty = 3
+        self.starvation_penalty = 5
+        self.camp_kick_penalty = 3
+
         self.reset() # Initial reset when the ScoreKeeper is created
         
     def reset(self):
@@ -80,6 +95,16 @@ class ScoreKeeper(object):
         if self.logger:
             self.all_logs.append(self.logger)
         self.logger = [] # Start a fresh log for the new day
+        
+        # Save previous day's console history before resetting
+        if hasattr(self, 'daily_console_history') and self.daily_console_history:
+            self._save_console_history()
+        self.daily_console_history = [] # Start fresh console history for new day
+        
+        # Save previous day's button history before resetting
+        if hasattr(self, 'daily_button_history') and self.daily_button_history:
+            self._save_button_history()
+        self.daily_button_history = [] # Start fresh button history for new day
         
         self.ambulance = {
             "zombie": 0,
@@ -126,10 +151,77 @@ class ScoreKeeper(object):
     def log_gameplay(self, message):
         """
         Logs a gameplay message to both terminal (print) and UI console.
+        Also tracks the message in console history.
         """
+        timestamp = datetime.datetime.now().isoformat()
+        
         print(message)  # Keep original print
         if self.console:
             self.console.log(message)
+        
+        # Track console message with timestamp
+        console_entry = {
+            "timestamp": timestamp,
+            "message": message
+        }
+        
+        # Add to both daily and overall console history
+        if not hasattr(self, 'daily_console_history'):
+            self.daily_console_history = []
+        if not hasattr(self, 'console_history'):
+            self.console_history = []
+            
+        self.daily_console_history.append(console_entry)
+        self.console_history.append(console_entry)
+
+    def log_console_message(self, message):
+        """
+        Logs a console message directly (for UI elements that call console.log directly).
+        This should be called by UI elements when they log to console.
+        """
+        timestamp = datetime.datetime.now().isoformat()
+        
+        # Track console message with timestamp
+        console_entry = {
+            "timestamp": timestamp,
+            "message": message
+        }
+        
+        # Add to both daily and overall console history
+        if not hasattr(self, 'daily_console_history'):
+            self.daily_console_history = []
+        if not hasattr(self, 'console_history'):
+            self.console_history = []
+            
+        self.daily_console_history.append(console_entry)
+        self.console_history.append(console_entry)
+
+    def log_button_press(self, button_name, scene_name=None):
+        """
+        Logs a button press with current timestamp and game clock time.
+        """
+        import datetime
+        timestamp = datetime.datetime.now().isoformat()
+        
+        # Get current game clock time
+        clock_time = self.remaining_time
+        
+        button_entry = {
+            "timestamp": timestamp,
+            "button_name": button_name,
+            "scene_name": scene_name or "unknown",
+            "game_clock_time": clock_time,
+            "day": self.day
+        }
+        
+        # Add to both daily and overall button history
+        if not hasattr(self, 'daily_button_history'):
+            self.daily_button_history = []
+        if not hasattr(self, 'button_history'):
+            self.button_history = []
+            
+        self.daily_button_history.append(button_entry)
+        self.button_history.append(button_entry)
 
     
     # clock controls end of day + remaining time rn, please see clock.py for details
@@ -236,6 +328,14 @@ class ScoreKeeper(object):
             self.log(humanoid, 'scram')
         self.remaining_time -= ActionCost.SCRAM.value 
         
+        # Log scram data before modifying anything
+        scram_data = {
+            "ambulance_state": dict(self.ambulance),  # Copy current ambulance state
+            "camp_population_before": len(self.camp["population"]),
+            "remaining_time_before_scram": self.remaining_time + ActionCost.SCRAM.value
+        }
+        self._save_scram_log("ambulance", scram_data)
+        
         print(f"[SCRAM DEBUG] Before scram: ambulance has {self.ambulance['zombie']} zombies, {self.ambulance['injured']} injured, {self.ambulance['healthy']} healthy")
         print(f"[SCRAM DEBUG] Humans in ambulance: {len(self.ambulance['humans'])} humans")
         print(f"[SCRAM DEBUG] Camp population before: {len(self.camp['population'])} people")
@@ -250,6 +350,7 @@ class ScoreKeeper(object):
             print("[SCRAM DEBUG] Zombies detected - all humans killed")
             self.log_gameplay(f"[AMB]: Zombies detected in Ambulance - All humans killed")
             self.scorekeeper["killed"] += self.ambulance["injured"] + self.ambulance["healthy"]
+            self.camp["moral"] -= self.zombie_scram_penalty
         else:
             print("[SCRAM DEBUG] No zombies - saving all humans to camp")
             self.log_gameplay(f"[AMB]: No zombies detected in Ambulance - Saving all humans to camp")
@@ -293,6 +394,15 @@ class ScoreKeeper(object):
 
 
     def forager_scram(self):
+        # Log scram data before modifying anything
+        scram_data = {
+            "forager_state": dict(self.forager),  # Copy current forager state
+            "camp_food_before": self.camp["food"],
+            "forager_capacity": self.forager_capacity,
+            "remaining_time": self.remaining_time
+        }
+        self._save_scram_log("forager", scram_data)
+        
         # Handle overflow by discarding excess plants
         total_plants = self.forager["healthy"] + self.forager["unhealthy"]
         if total_plants > self.forager_capacity:
@@ -361,6 +471,16 @@ class ScoreKeeper(object):
 
     def supplyrunner_scram(self):
         """Add collected supplies to camp, reset inventory, and mark scrammed."""
+        # Log scram data before modifying anything
+        scram_data = {
+            "supplyrunner_state": dict(self.supplyrunner),  # Copy current supplyrunner state
+            "camp_supplies_before": self.camp["supplies"],
+            "supplyrunner_capacity": self.supplyrunner_capacity,
+            "remaining_time": self.remaining_time,
+            "worker": getattr(self.supplyrunner_worker, 'fp', 'None') if self.supplyrunner_worker else 'None'
+        }
+        self._save_scram_log("supplyrunner", scram_data)
+        
         self.camp["supplies"] += self.supplyrunner["supplies"]
         self.supplyrunner["supplies"] = 0
         self.supplyrunner["weight"] = 0.0
@@ -381,36 +501,55 @@ class ScoreKeeper(object):
         
         # forager job calculation first
         if forager:
-            if forager.is_injured():
-                food_gain = self.food_per_forager_injured
-                supplies_gain = 0
+            if self.camp["supplies"] - self.job_cost < 0:
+                self.log_gameplay("Not enough supplies, forager did not deploy")
             else:
-                food_gain = self.food_per_forager_healthy
-                supplies_gain = (self.supplies_per_forager_healthy_criminal
-                                 if forager.profession == Profession.CRIMINAL
-                                 else self.supplies_per_forager_healthy_other)
-            self.camp["food"]     += food_gain
-            self.camp["supplies"] += supplies_gain
+                self.camp["supplies"] -= self.job_cost
+                if forager.loyalty == -1 or forager.foraging_competency == 1:
+                    self.camp["food"] += random.randint(5, 16)
+                elif forager.foraging_competency == 2:
+                    self.camp["food"] += math.floor(random.randint(5, 16) * 1.5)
+                elif forager.foraging_competency == 3:
+                    self.camp["food"] += math.floor(random.randint(5, 16) * 2.5)
+                elif forager.foraging_competency == 4:
+                    self.camp["food"] += math.floor(random.randint(5, 16) * 4)
+                elif forager.foraging_competency == 5:
+                    self.camp["food"] += math.floor(random.randint(5, 16) * 6)
+                if forager.foraging_competency < 5:
+                    if forager.loyalty == 0:
+                        if(random.random() > .8):
+                            forager.foraging_competency += 1
+                    elif forager.loyalty == 1:
+                        if(random.random() > .6):
+                            forager.foraging_competency += 1
+
         
         # supply runner calculation second
         
         supplyrunner = self.supplyrunner_worker
         if supplyrunner:
-            fp = getattr(supplyrunner, 'fp', None)
-            stat = getattr(supplyrunner, 'supply_running_competency', 1)
-            days = self.supplyrunner_days_on_job.get(fp, 1)
-            # Calculate death chance: 20% - 5% per stat level (stat 1: 20%, stat 2: 15%, stat 3: 10%)
-            death_chance = max(0.05, 0.20 - 0.05 * (stat - 1))
-            import random
-            if random.random() < death_chance:
-                self.camp_kill(supplyrunner)
-                self.log_gameplay(f"[SUPPLY RUNNER]: {fp} died on the job!")
-                self.supplyrunner_worker = None
+            if self.camp["supplies"] - self.job_cost < 0:
+                self.log_gameplay("Not enough supplies, supply runner did not deploy")
             else:
-                # Supplies bonus: 5*stat + 3*stat*(days_on_job-1)
-                bonus = 5 * stat + 3 * stat * (days - 1)
-                self.camp["supplies"] += bonus
-                self.log_gameplay(f"[SUPPLY RUNNER]: {fp} returned with {bonus} bonus supplies (stat {stat}, {days} days on job)")
+                self.camp["supplies"] -= self.job_cost
+                if supplyrunner.loyalty == -1 or supplyrunner.supply_running_competency == 1:
+                    self.camp["supplies"] += random.randint(1, 11)
+                elif supplyrunner.supply_running_competency == 2:
+                    self.camp["supplies"] += math.floor(random.randint(1, 11) * 1.4)
+                elif supplyrunner.supply_running_competency == 3:
+                    self.camp["supplies"] += math.floor(random.randint(1, 11) * 2)
+                elif supplyrunner.supply_running_competency == 4:
+                    self.camp["supplies"] += math.floor(random.randint(1, 11) * 2.7)
+                elif supplyrunner.supply_running_competency == 5:
+                    self.camp["supplies"] += math.floor(random.randint(1, 11) * 3.5)
+                if supplyrunner.supply_running_competency < 5:
+                    if forager.loyalty == 0:
+                        if(random.random() > .8):
+                            forager.forager_competency += 1
+                    elif forager.loyalty == 1:
+                        if(random.random() > .6):
+                            forager.forager_competency += 1
+    
         # Auto-scram if not already done
         if not self.supplyrunner_scrammed:
             self.supplyrunner_scram()
@@ -431,21 +570,105 @@ class ScoreKeeper(object):
         if forager and forager.is_healthy() and forager.profession != Profession.CRIMINAL:
             morale_delta += self.morale_bonus_generic
 
-        # zombie penalty
-        zombies = self.ambulance["zombie"]
-        morale_delta -= zombies * self.morale_penalty_per_zombie
-        self.camp["morale"] = max(0.0, min(100.0, self.camp["morale"] + morale_delta))
+        if ambulance_worker:
+            if self.camp["supplies"] - self.job_cost < 0:
+                self.log_gameplay("Not enough supplies, ambulance did not deploy")
+            else:
+                self.camp["supplies"] -= self.job_cost
+                zombie_chance = 0
+                if ambulance_worker.loyalty == -1:
+                    zombie_chance = .2
+                elif ambulance_worker.ambulance_competency == 1:
+                    zombie_chance = .1
+                elif ambulance_worker.ambulance_competency == 2:
+                    zombie_chance = .05
+                elif ambulance_worker.ambulance_competency == 3:
+                    zombie_chance = .01
+                if (random.random() < zombie_chance):
+                    self.camp["morale"] -= self.zombie_scram_penalty
+                    self.log_gameplay("Oh no! Ambulance brought back zombies!")
+                elif ambulance_worker.loyalty == -1 or ambulance_worker.ambulance_competency == 1:
+                    for x in range(random.randint(0, 3)):
+                        human = self.data_parser.get_random(0)
+                        if human.is_zombie():
+                            x -= 1
+                        else:
+                            self.ambulance_save(human)
+                elif ambulance_worker.ambulance_competency == 2:
+                    for x in range(random.randint(1, 4)):
+                        human = self.data_parser.get_random(0)
+                        if human.is_zombie():
+                            x -= 1
+                        else:
+                            self.ambulance_save(human)
+                elif ambulance_worker.ambulance_competency == 3:
+                    for x in range(random.randint(2, 5)):
+                        human = self.data_parser.get_random(0)
+                        if human.is_zombie():
+                            x -= 1
+                        else:
+                            self.ambulance_save(human)
+                elif ambulance_worker.ambulance_competency == 4:
+                    for x in range(random.randint(3, 6)):
+                        human = self.data_parser.get_random(0)
+                        if human.is_zombie():
+                            x -= 1
+                        else:
+                            self.ambulance_save(human)
+                elif ambulance_worker.ambulance_competency == 5:
+                    for x in range(random.randint(4, 7)):
+                        human = self.data_parser.get_random(0)
+                        if human.is_zombie():
+                            x -= 1
+                        else:
+                            self.ambulance_save(human)
+                self.ambulance_scram()
+                for human in self.camp["population"]:
+                    if human.is_injured: 
+                        if self.camp["supplies"] - self.heal_cost < 0:
+                            self.log_gameplay("Not enough supplies, " + human.first_name + " " + human.last_name + " died to their injuries.")
+                            self.camp["population"].remove(human)
+                            self.camp["morale"] -= self.injured_death_penalty
+                        else:
+                            self.camp["supplies"] -= self.heal_cost
+                            human.state = State.HEALTHY
+        else:
+            for human in self.camp["population"]:
+                if human.is_injured:
+                    self.log_gameplay(human.first_name + " " + human.last_name + " died to their injuries.")
+                    self.camp["population"].remove(human)
+                    self.camp["morale"] -= self.injured_death_penalty
+
+
+
+
 
         # food
         total_people = len(self.camp["population"])
         consumption = int(total_people * self.food_consumption_per_person)
-        self.camp["food"] = max(0, self.camp["food"] - consumption)
+        if self.camp["food"] - consumption < 0:
+            dead = math.ceil((consumption - self.camp["food"]) / self.food_consumption_per_person)
+            for x in range(dead):
+                died = random.choice(self.camp["population"])
+                self.log_gameplay(died + " died to starvation.")
+                self.camp["population"].remove(died)
+                self.camp["morale"] -= self.starvation_penalty
 
-
-        self.ambulance_scram()
+                # Remove from assignments if they were assigned
+                for role, assigned in self.assignments.items():
+                    if assigned == died:
+                        self.assignments[role] = None
+                        
+            self.camp["food"] = 0
+        else:
+            self.camp["food"] -= consumption
 
         # Save daily stats to local file
         self._save_daily_stats_to_local_file()
+        # Save console history for the day
+        self._save_console_history()
+        # Save button history for the day
+        self._save_button_history()
         self.day += 1
         print(f"End of day {self.day-1}: morale={self.camp['morale']:.1f}, food={self.camp['food']}, supplies={self.camp['supplies']}")
         self.log_gameplay(f"[LOG]: ENDING DAY.")
@@ -473,7 +696,7 @@ class ScoreKeeper(object):
         """
         try:
             # Path for the local history JSON file
-            history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game_history.json')
+            history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'logs', 'game_history.json')
             
             # Use scorekeeper data directly since ambulance_scram has already been called
             final_scores = self.scorekeeper  # this returns a dict with 'saved' and 'killed'
@@ -481,40 +704,190 @@ class ScoreKeeper(object):
 
             timestamp_str = datetime.datetime.now().isoformat()
             
+            # Ensure all values are properly set with defaults
             daily_stats_data = {
                 "timestamp": timestamp_str,
-                "dayNumber": self.day - 1,  # Use day - 1 since we increment day at end of end_day
-                "saved": final_scores.get("saved", 0),
-                "killed": final_scores.get("killed", 0),
-                "medical_supplies": camp_snapshot.get("supplies", 0),
-                "food_supplies": camp_snapshot.get("food", 0),
-                "tool_supplies": 0, # Assuming 'tools' might be a separate key or part of 'supplies'
-                                    # If not explicit, keep at 0 or derive if possible
+                "dayNumber": self.day,  # Use day - 1 since we increment day at end of end_day
+                "saved": int(final_scores.get("saved", 0)),
+                "killed": int(final_scores.get("killed", 0)),
+                "supplies": int(camp_snapshot.get("supplies", 0)),
+                "food": int(camp_snapshot.get("food", 0)),
+                "morale": float(camp_snapshot.get("morale", 0.0)),
+                "population": int(len(camp_snapshot.get("population", []))),
                 "gameMode": "user",
             }
+
+            # Debug print to check values before saving
+            print(f"Debug: Saving daily stats: {daily_stats_data}")
 
             historical_data = []
             if os.path.exists(history_file_path):
                 with open(history_file_path, 'r') as f:
                     try:
-                        existing_data = json.load(f)
-                        if isinstance(existing_data, list):
-                            historical_data = existing_data
+                        content = f.read().strip()
+                        if content:
+                            existing_data = json.loads(content)
+                            if isinstance(existing_data, list):
+                                historical_data = existing_data
+                            else:
+                                print(f"Warning: History file '{history_file_path}' contains invalid format (not a list). Starting new history.")
                         else:
-                            print(f"Warning: History file '{history_file_path}' contains invalid format (not a list). Starting new history.")
-                    except json.JSONDecodeError:
-                        print(f"Warning: History file '{history_file_path}' is empty or malformed. Starting new history.")
+                            print(f"Warning: History file '{history_file_path}' is empty. Starting new history.")
+                    except json.JSONDecodeError as json_error:
+                        print(f"Warning: History file '{history_file_path}' is malformed: {json_error}. Starting new history.")
             
             historical_data.append(daily_stats_data)
 
-            with open(history_file_path, 'w') as f:
-                json.dump(historical_data, f, indent=4)
+            # Write to a temporary file first, then rename to avoid corruption
+            temp_file_path = history_file_path + '.tmp'
+            with open(temp_file_path, 'w') as f:
+                json.dump(historical_data, f, indent=4, ensure_ascii=False)
+                f.flush()  # Ensure data is written to disk
+                os.fsync(f.fileno())  # Force write to disk
+            
+            # Atomic rename operation
+            if os.path.exists(history_file_path):
+                backup_path = history_file_path + '.backup'
+                if os.path.exists(backup_path):
+                    os.remove(backup_path)
+                os.rename(history_file_path, backup_path)
+            
+            os.rename(temp_file_path, history_file_path)
             
             print(f"Local Storage: Daily stats for Day {self.day - 1} saved successfully to {history_file_path}")
 
         except Exception as e:
             print(f"Local Storage Error: Failed to save daily stats: {e}")
+            import traceback
+            traceback.print_exc()
 
+    def _save_console_history(self):
+        """
+        Saves the current day's console history to the console_history.json file.
+        It reads existing data, appends the new data, and then writes the complete list.
+        """
+        try:
+            # Path for the console history JSON file
+            console_history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'logs', 'console_history.json')
+            
+            # Create the data structure for this day's console history
+            daily_console_data = {
+                "timestamp": datetime.datetime.now().isoformat(),
+                "dayNumber": self.day,
+                "messages": self.daily_console_history
+            }
+
+            historical_console_data = []
+            if os.path.exists(console_history_file_path):
+                with open(console_history_file_path, 'r') as f:
+                    try:
+                        existing_data = json.load(f)
+                        if isinstance(existing_data, list):
+                            historical_console_data = existing_data
+                        else:
+                            print(f"Warning: Console history file '{console_history_file_path}' contains invalid format (not a list). Starting new history.")
+                    except json.JSONDecodeError:
+                        print(f"Warning: Console history file '{console_history_file_path}' is empty or malformed. Starting new history.")
+            
+            historical_console_data.append(daily_console_data)
+
+            with open(console_history_file_path, 'w') as f:
+                json.dump(historical_console_data, f, indent=4)
+            
+            print(f"Console History: Day {self.day} console messages saved successfully to {console_history_file_path}")
+
+        except Exception as e:
+            print(f"Console History Error: Failed to save console history: {e}")
+
+    def _save_button_history(self):
+        """
+        Saves the current day's button history to the data/buttonHistory.json file.
+        """
+        try:
+            # Path for the button history JSON file
+            button_history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'logs', 'buttonHistory.json')
+            
+            # Create the data structure for this day's button history
+            daily_button_data = {
+                "timestamp": datetime.datetime.now().isoformat(),
+                "dayNumber": self.day,
+                "button_presses": self.daily_button_history
+            }
+
+            historical_button_data = []
+            if os.path.exists(button_history_file_path):
+                with open(button_history_file_path, 'r') as f:
+                    try:
+                        existing_data = json.load(f)
+                        if isinstance(existing_data, list):
+                            historical_button_data = existing_data
+                        else:
+                            print(f"Warning: Button history file '{button_history_file_path}' contains invalid format (not a list). Starting new history.")
+                    except json.JSONDecodeError:
+                        print(f"Warning: Button history file '{button_history_file_path}' is empty or malformed. Starting new history.")
+            
+            historical_button_data.append(daily_button_data)
+
+            # Ensure directory exists
+            os.makedirs(os.path.dirname(button_history_file_path), exist_ok=True)
+            
+            with open(button_history_file_path, 'w') as f:
+                json.dump(historical_button_data, f, indent=4)
+            
+            print(f"Button History: Day {self.day} button presses saved successfully to {button_history_file_path}")
+
+        except Exception as e:
+            print(f"Button History Error: Failed to save button history: {e}")
+
+    def save_final_console_history(self):
+        """
+        Saves any remaining console history when the game ends.
+        This ensures we don't lose any console messages if the game ends mid-day.
+        """
+        if hasattr(self, 'daily_console_history') and self.daily_console_history:
+            self._save_console_history()
+
+    def _save_scram_log(self, scram_type, scram_data):
+        """
+        Saves scram action logs to data/scram.json
+        """
+        try:
+            # Path for the scram log JSON file
+            scram_log_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'logs', 'scram.json')
+            
+            # Create the data structure for this scram action
+            scram_entry = {
+                "timestamp": datetime.datetime.now().isoformat(),
+                "dayNumber": self.day,
+                "game_clock_time": self.remaining_time,
+                "scram_type": scram_type,
+                "scram_data": scram_data
+            }
+
+            scram_history = []
+            if os.path.exists(scram_log_file_path):
+                with open(scram_log_file_path, 'r') as f:
+                    try:
+                        existing_data = json.load(f)
+                        if isinstance(existing_data, list):
+                            scram_history = existing_data
+                        else:
+                            print(f"Warning: Scram log file '{scram_log_file_path}' contains invalid format (not a list). Starting new log.")
+                    except json.JSONDecodeError:
+                        print(f"Warning: Scram log file '{scram_log_file_path}' is empty or malformed. Starting new log.")
+            
+            scram_history.append(scram_entry)
+
+            # Ensure directory exists
+            os.makedirs(os.path.dirname(scram_log_file_path), exist_ok=True)
+            
+            with open(scram_log_file_path, 'w') as f:
+                json.dump(scram_history, f, indent=4)
+            
+            print(f"Scram Log: {scram_type} scram logged successfully to {scram_log_file_path}")
+
+        except Exception as e:
+            print(f"Scram Log Error: Failed to save scram log: {e}")
 
     def camp_kick(self, humanoid):
         """Remove a humanoid from camp["population"] (exile them)"""
@@ -522,7 +895,8 @@ class ScoreKeeper(object):
             self.camp["population"].remove(humanoid)
             print(f"[KICK] {humanoid.fp} removed from camp")
             self.log_gameplay(f"[CAMP]: Exiled {humanoid.fp.split('/')[-1]} from camp")
-            
+            self.camp["morale"] -= self.camp_kick_penalty
+
             # Remove from assignments if they were assigned
             for role, assigned in self.assignments.items():
                 if assigned == humanoid:
