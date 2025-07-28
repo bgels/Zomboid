@@ -3,8 +3,9 @@ import tkinter as tk
 # WORK IN PROGRESS
 class ConsoleLog:
     """Scroll‑able text box beneath PeoplePanel."""
-    def __init__(self, parent, x=25, y=0, w=450, h=200):
+    def __init__(self, parent, x=25, y=0, w=450, h=200, scorekeeper=None):
         self.widgets = []
+        self.scorekeeper = scorekeeper  # Reference to scorekeeper for history tracking
         frame = tk.Frame(parent)
         
         # If parent is a frame (not root window), pack instead of place
@@ -29,7 +30,15 @@ class ConsoleLog:
         self._text.insert("end", line + "\n")
         self._text.see("end")
         self._text.configure(state="disabled")
+        
+        # Track console message in scorekeeper if available
+        if self.scorekeeper:
+            self.scorekeeper.log_console_message(line)
 
     def move(self, x, y): self.widgets[0].place_configure(x=x, y=y)
     def resize(self, w, h): self.widgets[0].place_configure(width=w, height=h)
-    def destroy(self):      [w.destroy() for w in self.widgets]
+    def destroy(self):      
+        # Save any remaining console history before destroying
+        if self.scorekeeper:
+            self.scorekeeper.save_final_console_history()
+        [w.destroy() for w in self.widgets]
