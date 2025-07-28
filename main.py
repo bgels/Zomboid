@@ -50,7 +50,7 @@ class Main(object):
         capacity = 10 # This capacity might be used for ScoreKeeper's __init__ but is overridden by specific capacities later
         try:
             # ScoreKeeper's __init__ now uses fixed capacities for ambulance/forager/supplyrunner
-            self.scorekeeper = ScoreKeeper(shift_length, capacity, self.data_parserg)
+            self.scorekeeper = ScoreKeeper(shift_length, capacity, self.data_parser)
             print("Main: ScoreKeeper initialized successfully.")
         except Exception as e:
             print(f"Error: Failed to initialize ScoreKeeper: {e}")

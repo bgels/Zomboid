@@ -522,7 +522,7 @@ class ScoreKeeper(object):
                 elif ambulance_worker.ambulance_competency == 3:
                     zombie_chance = .01
                 if (random.random() < zombie_chance):
-                    self.camp["moral"] -= self.zombie_scram_penalty
+                    self.camp["morale"] -= self.zombie_scram_penalty
                     self.log_gameplay("Oh no! Ambulance brought back zombies!")
                 elif ambulance_worker.loyalty == -1 or ambulance_worker.ambulance_competency == 1:
                     for x in range(random.randint(0, 3)):
@@ -565,7 +565,7 @@ class ScoreKeeper(object):
                         if self.camp["supplies"] - self.heal_cost < 0:
                             self.log_gameplay("Not enough supplies, " + human.first_name + " " + human.last_name + " died to their injuries.")
                             self.camp["population"].remove(human)
-                            self.camp["moral"] -= self.injured_death_penalty
+                            self.camp["morale"] -= self.injured_death_penalty
                         else:
                             self.camp["supplies"] -= self.heal_cost
                             human.state = State.HEALTHY
@@ -581,7 +581,7 @@ class ScoreKeeper(object):
                 died = random.choice(self.camp["population"])
                 self.log_gameplay(died + " died to starvation.")
                 self.camp["population"].remove(died)
-                self.camp["moral"] -= self.starvation_penalty
+                self.camp["morale"] -= self.starvation_penalty
             self.camp["food"] = 0
         else:
             self.camp["food"] -= consumption

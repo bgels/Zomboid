@@ -314,5 +314,685 @@
                 "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
             }
         ]
+    },
+    {
+        "timestamp": "2025-07-28T04:30:38.720852",
+        "dayNumber": 1,
+        "messages": [
+            {
+                "timestamp": "2025-07-28T04:30:11.572105",
+                "message": "=== Camp Management System Online ==="
+            },
+            {
+                "timestamp": "2025-07-28T04:30:15.999444",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:15.999091",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:16.804109",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:16.803667",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:17.505383",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:17.504717",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:18.193356",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:18.192669",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:18.969502",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:18.968709",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:19.828298",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:19.827685",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:20.655718",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:20.654807",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:21.667648",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:21.666998",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:22.443566",
+                "message": "[LOG]: Ambulance returned to Base Camp with 4 survivors"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:22.443018",
+                "message": "[LOG]: Ambulance returned to Base Camp with 4 survivors"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:22.444246",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:22.443658",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:27.939997",
+                "message": "[FORAGER]: Gathered 22 plants (9 healthy, 13 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:27.939355",
+                "message": "[FORAGER]: Gathered 22 plants (9 healthy, 13 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:28.960491",
+                "message": "[FORAGER]: Gathered 19 plants (10 healthy, 9 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:28.959997",
+                "message": "[FORAGER]: Gathered 19 plants (10 healthy, 9 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:29.852775",
+                "message": "[FORAGER]: Gathered 11 plants (6 healthy, 5 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:29.852225",
+                "message": "[FORAGER]: Gathered 11 plants (6 healthy, 5 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:30.526500",
+                "message": "[FORAGER]: Gathered 14 plants (7 healthy, 7 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:30.525891",
+                "message": "[FORAGER]: Gathered 14 plants (7 healthy, 7 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:31.494229",
+                "message": "[FORAGER]: Gathered 25 plants (12 healthy, 13 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:31.493724",
+                "message": "[FORAGER]: Gathered 25 plants (12 healthy, 13 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:33.754533",
+                "message": "[FORAGER]: Overloaded! Discarding 16 plants"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:33.753942",
+                "message": "[FORAGER]: Overloaded! Discarding 16 plants"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:33.755047",
+                "message": "[FORAGER]: Returned to camp with 75 plants. Net food: -3"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:33.754553",
+                "message": "[FORAGER]: Returned to camp with 75 plants. Net food: -3"
+            }
+        ]
+    },
+    {
+        "timestamp": "2025-07-28T04:30:44.137068",
+        "dayNumber": 2,
+        "messages": [
+            {
+                "timestamp": "2025-07-28T04:30:11.572105",
+                "message": "=== Camp Management System Online ==="
+            },
+            {
+                "timestamp": "2025-07-28T04:30:15.999444",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:15.999091",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:16.804109",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:16.803667",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:17.505383",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:17.504717",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:18.193356",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:18.192669",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:18.969502",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:18.968709",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:19.828298",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:19.827685",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:20.655718",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:20.654807",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:21.667648",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:21.666998",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:22.443566",
+                "message": "[LOG]: Ambulance returned to Base Camp with 4 survivors"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:22.443018",
+                "message": "[LOG]: Ambulance returned to Base Camp with 4 survivors"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:22.444246",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:22.443658",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:27.939997",
+                "message": "[FORAGER]: Gathered 22 plants (9 healthy, 13 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:27.939355",
+                "message": "[FORAGER]: Gathered 22 plants (9 healthy, 13 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:28.960491",
+                "message": "[FORAGER]: Gathered 19 plants (10 healthy, 9 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:28.959997",
+                "message": "[FORAGER]: Gathered 19 plants (10 healthy, 9 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:29.852775",
+                "message": "[FORAGER]: Gathered 11 plants (6 healthy, 5 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:29.852225",
+                "message": "[FORAGER]: Gathered 11 plants (6 healthy, 5 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:30.526500",
+                "message": "[FORAGER]: Gathered 14 plants (7 healthy, 7 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:30.525891",
+                "message": "[FORAGER]: Gathered 14 plants (7 healthy, 7 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:31.494229",
+                "message": "[FORAGER]: Gathered 25 plants (12 healthy, 13 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:31.493724",
+                "message": "[FORAGER]: Gathered 25 plants (12 healthy, 13 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:33.754533",
+                "message": "[FORAGER]: Overloaded! Discarding 16 plants"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:33.753942",
+                "message": "[FORAGER]: Overloaded! Discarding 16 plants"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:33.755047",
+                "message": "[FORAGER]: Returned to camp with 75 plants. Net food: -3"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:33.754553",
+                "message": "[FORAGER]: Returned to camp with 75 plants. Net food: -3"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:38.723161",
+                "message": "[LOG]: ENDING DAY."
+            },
+            {
+                "timestamp": "2025-07-28T04:30:38.722651",
+                "message": "[LOG]: ENDING DAY."
+            },
+            {
+                "timestamp": "2025-07-28T04:30:38.723589",
+                "message": "[LOG]: Morale: 50.0, Food: 14, Supplies: 25"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:38.723169",
+                "message": "[LOG]: Morale: 50.0, Food: 14, Supplies: 25"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:38.724202",
+                "message": "[LOG]: === Day 1 Complete ==="
+            },
+            {
+                "timestamp": "2025-07-28T04:30:38.723595",
+                "message": "[LOG]: === Day 1 Complete ==="
+            },
+            {
+                "timestamp": "2025-07-28T04:30:38.731665",
+                "message": "[LOG]: Ambulance returned to Base Camp empty"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:38.731223",
+                "message": "[LOG]: Ambulance returned to Base Camp empty"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:38.732377",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            },
+            {
+                "timestamp": "2025-07-28T04:30:38.731747",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            }
+        ]
+    },
+    {
+        "timestamp": "2025-07-28T04:32:59.199209",
+        "dayNumber": 1,
+        "messages": [
+            {
+                "timestamp": "2025-07-28T04:32:32.089261",
+                "message": "=== Camp Management System Online ==="
+            },
+            {
+                "timestamp": "2025-07-28T04:32:35.965923",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:35.965528",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:37.013852",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:37.013447",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:37.917030",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:37.916453",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:38.776238",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:38.775604",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:39.631136",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:39.630450",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:40.380851",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:40.380285",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:41.148132",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:41.147468",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:42.007023",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:42.006447",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:43.275434",
+                "message": "[LOG]: Ambulance returned to Base Camp with 4 survivors"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:43.274929",
+                "message": "[LOG]: Ambulance returned to Base Camp with 4 survivors"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:43.275935",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:43.275522",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:45.798126",
+                "message": "[FORAGER]: Skipped plant patch"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:45.797372",
+                "message": "[FORAGER]: Skipped plant patch"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:46.735201",
+                "message": "[FORAGER]: Gathered 10 plants (3 healthy, 7 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:46.734570",
+                "message": "[FORAGER]: Gathered 10 plants (3 healthy, 7 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:47.585080",
+                "message": "[FORAGER]: Gathered 16 plants (6 healthy, 10 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:47.584571",
+                "message": "[FORAGER]: Gathered 16 plants (6 healthy, 10 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:48.493123",
+                "message": "[FORAGER]: Gathered 13 plants (5 healthy, 8 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:48.492517",
+                "message": "[FORAGER]: Gathered 13 plants (5 healthy, 8 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:49.712342",
+                "message": "[FORAGER]: Skipped plant patch"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:49.711690",
+                "message": "[FORAGER]: Skipped plant patch"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:50.791535",
+                "message": "[FORAGER]: Skipped plant patch"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:50.791045",
+                "message": "[FORAGER]: Skipped plant patch"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:53.332194",
+                "message": "[FORAGER]: Gathered 10 plants (6 healthy, 4 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:53.331666",
+                "message": "[FORAGER]: Gathered 10 plants (6 healthy, 4 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:54.296178",
+                "message": "[FORAGER]: Returned to camp with 49 plants. Net food: -9"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:54.295578",
+                "message": "[FORAGER]: Returned to camp with 49 plants. Net food: -9"
+            }
+        ]
+    },
+    {
+        "timestamp": "2025-07-28T04:33:04.779072",
+        "dayNumber": 2,
+        "messages": [
+            {
+                "timestamp": "2025-07-28T04:32:32.089261",
+                "message": "=== Camp Management System Online ==="
+            },
+            {
+                "timestamp": "2025-07-28T04:32:35.965923",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:35.965528",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:37.013852",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:37.013447",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:37.917030",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:37.916453",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:38.776238",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:38.775604",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:39.631136",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:39.630450",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:40.380851",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:40.380285",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:41.148132",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:41.147468",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:42.007023",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:42.006447",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:43.275434",
+                "message": "[LOG]: Ambulance returned to Base Camp with 4 survivors"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:43.274929",
+                "message": "[LOG]: Ambulance returned to Base Camp with 4 survivors"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:43.275935",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:43.275522",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:45.798126",
+                "message": "[FORAGER]: Skipped plant patch"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:45.797372",
+                "message": "[FORAGER]: Skipped plant patch"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:46.735201",
+                "message": "[FORAGER]: Gathered 10 plants (3 healthy, 7 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:46.734570",
+                "message": "[FORAGER]: Gathered 10 plants (3 healthy, 7 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:47.585080",
+                "message": "[FORAGER]: Gathered 16 plants (6 healthy, 10 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:47.584571",
+                "message": "[FORAGER]: Gathered 16 plants (6 healthy, 10 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:48.493123",
+                "message": "[FORAGER]: Gathered 13 plants (5 healthy, 8 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:48.492517",
+                "message": "[FORAGER]: Gathered 13 plants (5 healthy, 8 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:49.712342",
+                "message": "[FORAGER]: Skipped plant patch"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:49.711690",
+                "message": "[FORAGER]: Skipped plant patch"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:50.791535",
+                "message": "[FORAGER]: Skipped plant patch"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:50.791045",
+                "message": "[FORAGER]: Skipped plant patch"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:53.332194",
+                "message": "[FORAGER]: Gathered 10 plants (6 healthy, 4 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:53.331666",
+                "message": "[FORAGER]: Gathered 10 plants (6 healthy, 4 unhealthy)"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:54.296178",
+                "message": "[FORAGER]: Returned to camp with 49 plants. Net food: -9"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:54.295578",
+                "message": "[FORAGER]: Returned to camp with 49 plants. Net food: -9"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:59.202349",
+                "message": "[LOG]: ENDING DAY."
+            },
+            {
+                "timestamp": "2025-07-28T04:32:59.201719",
+                "message": "[LOG]: ENDING DAY."
+            },
+            {
+                "timestamp": "2025-07-28T04:32:59.202779",
+                "message": "[LOG]: Morale: 50.0, Food: 8, Supplies: 25"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:59.202359",
+                "message": "[LOG]: Morale: 50.0, Food: 8, Supplies: 25"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:59.203182",
+                "message": "[LOG]: === Day 1 Complete ==="
+            },
+            {
+                "timestamp": "2025-07-28T04:32:59.202784",
+                "message": "[LOG]: === Day 1 Complete ==="
+            },
+            {
+                "timestamp": "2025-07-28T04:32:59.210810",
+                "message": "[LOG]: Ambulance returned to Base Camp empty"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:59.210372",
+                "message": "[LOG]: Ambulance returned to Base Camp empty"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:59.211424",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            },
+            {
+                "timestamp": "2025-07-28T04:32:59.210901",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            }
+        ]
     }
 ]
