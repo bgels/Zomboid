@@ -545,10 +545,10 @@ class ScoreKeeper(object):
                 if supplyrunner.supply_running_competency < 5:
                     if forager.loyalty == 0:
                         if(random.random() > .8):
-                            forager.forager_competency += 1
+                            forager.foraging_competency += 1
                     elif forager.loyalty == 1:
                         if(random.random() > .6):
-                            forager.forager_competency += 1
+                            forager.foraging_competency += 1
     
         # Auto-scram if not already done
         if not self.supplyrunner_scrammed:

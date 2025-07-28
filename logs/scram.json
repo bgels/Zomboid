@@ -1,42 +1,7 @@
 [
     {
-        "timestamp": "2025-07-28T10:01:48.523422",
-        "dayNumber": 7,
-        "game_clock_time": 0,
-        "scram_type": "supplyrunner",
-        "scram_data": {
-            "supplyrunner_state": {
-                "supplies": 0,
-                "weight": 0.0,
-                "item_count": 0
-            },
-            "camp_supplies_before": 2,
-            "supplyrunner_capacity": 100,
-            "remaining_time": 0,
-            "worker": "consolidated_dataset/test_00191.png"
-        }
-    },
-    {
-        "timestamp": "2025-07-28T10:01:48.544994",
-        "dayNumber": 8,
-        "game_clock_time": 0,
-        "scram_type": "supplyrunner",
-        "scram_data": {
-            "supplyrunner_state": {
-                "supplies": 0,
-                "weight": 0.0,
-                "item_count": 0,
-                "locations": []
-            },
-            "camp_supplies_before": 2,
-            "supplyrunner_capacity": 100,
-            "remaining_time": 0,
-            "worker": "consolidated_dataset/test_00191.png"
-        }
-    },
-    {
-        "timestamp": "2025-07-28T10:01:48.547146",
-        "dayNumber": 8,
+        "timestamp": "2025-07-28T08:21:56.037255",
+        "dayNumber": 4,
         "game_clock_time": 0,
         "scram_type": "ambulance",
         "scram_data": {
@@ -44,7 +9,7 @@
                 "zombie": 0,
                 "injured": 0,
                 "healthy": 0,
-                "corpse": 0,
+                "corpse": 1,
                 "humans": []
             },
             "camp_population_before": 5,

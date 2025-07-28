@@ -86,5 +86,82 @@
         "morale": 25.0,
         "population": 5,
         "gameMode": "user"
+    },
+    {
+        "timestamp": "2025-07-28T08:14:55.877591",
+        "dayNumber": 1,
+        "saved": 0,
+        "killed": 0,
+        "supplies": 25,
+        "food": 34,
+        "morale": 50.0,
+        "population": 0,
+        "gameMode": "user"
+    },
+    {
+        "timestamp": "2025-07-28T08:15:27.056407",
+        "dayNumber": 2,
+        "saved": 6,
+        "killed": 0,
+        "supplies": 22,
+        "food": 49,
+        "morale": 32.0,
+        "population": 5,
+        "gameMode": "user"
+    },
+    {
+        "timestamp": "2025-07-28T08:15:57.244373",
+        "dayNumber": 3,
+        "saved": 0,
+        "killed": 0,
+        "supplies": 1,
+        "food": 37,
+        "morale": 32.0,
+        "population": 6,
+        "gameMode": "user"
+    },
+    {
+        "timestamp": "2025-07-28T08:16:33.984913",
+        "dayNumber": 4,
+        "saved": 0,
+        "killed": 0,
+        "supplies": 1,
+        "food": 25,
+        "morale": 32.0,
+        "population": 6,
+        "gameMode": "user"
+    },
+    {
+        "timestamp": "2025-07-28T08:21:26.315624",
+        "dayNumber": 1,
+        "saved": 0,
+        "killed": 0,
+        "supplies": 30,
+        "food": 21,
+        "morale": 45.0,
+        "population": 2,
+        "gameMode": "user"
+    },
+    {
+        "timestamp": "2025-07-28T08:21:26.718601",
+        "dayNumber": 2,
+        "saved": 2,
+        "killed": 0,
+        "supplies": 15,
+        "food": 13,
+        "morale": 45.0,
+        "population": 4,
+        "gameMode": "user"
+    },
+    {
+        "timestamp": "2025-07-28T08:21:56.026227",
+        "dayNumber": 3,
+        "saved": 1,
+        "killed": 0,
+        "supplies": 0,
+        "food": 5,
+        "morale": 42.0,
+        "population": 5,
+        "gameMode": "user"
     }
 ]
