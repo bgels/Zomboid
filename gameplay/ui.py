@@ -18,6 +18,9 @@ from enum import Enum
 from gameplay.scorekeeper import ScoreKeeper
 from endpoints.data_parser import DataParser
 
+from gameplay.title_scene import TitleScene
+from gameplay.tutorial_scene import TutorialScene
+
 
 # to do
 # clock should be on top nav bar
@@ -105,11 +108,14 @@ class UI(object):
 
         # HomeBaseScene now expects self.clock as an argument
         # ??? WHY
-        self.active_scene      = HomeBaseScene(self.content_frame, self.scorekeeper, nav_callback=self.show_scene, console=self.console, day_counter=self.day_counter)
-        self.active_scene_name = Scene.HOME_BASE
-        self.clock.update_scene(self.active_scene) # CHANGE LATER
+        self.active_scene      = TitleScene(self.content_frame, self.show_scene)
+        self.active_scene_name = Scene.TITLE
+        # Pause the clock immediately on the title screen
+        if hasattr(self.clock, 'pause'):
+            self.clock.pause()
+        self.clock.update_scene(self.active_scene)
         print(f"UI: Initial scene set to {self.active_scene_name.value}.")
-        self.show_scene(self.active_scene_name) # This will also start game loop if it's HomeBaseScene
+        self.show_scene(self.active_scene_name)
         print("UI: show_scene called for initial scene.")
 
         
@@ -153,7 +159,19 @@ class UI(object):
         if scene != Scene.SUMMARY:
             self.top_bar.lift()
 
-        if scene is Scene.AMBULANCE:
+        # Pause clock ticking on TITLE and TUTORIAL scenes
+        if scene in [Scene.TITLE, Scene.TUTORIAL]:
+            if hasattr(self.clock, 'pause'):
+                self.clock.pause()
+        else:
+            if hasattr(self.clock, 'resume'):
+                self.clock.resume()
+
+        if scene is Scene.TITLE:
+            self.active_scene = TitleScene(self.content_frame, self.show_scene)
+        elif scene is Scene.TUTORIAL:
+            self.active_scene = TutorialScene(self.content_frame, self.show_scene)
+        elif scene is Scene.AMBULANCE:
             # AmbulanceScene needs data_parser, scorekeeper, log, suggest
             self.active_scene = AmbulanceScene(self.content_frame, self.data_fp, self.data_parser, self.scorekeeper, self.log, self.suggest)
         elif scene is Scene.FORAGER:
