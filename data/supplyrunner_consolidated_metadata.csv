@@ -1,201 +1,501 @@
-Class,Injured,Gender,Item,Filename
-"Default","False","Female","Bow","consolidated_dataset/test_00000.png"
-"Default","False","Female","Hammer","consolidated_dataset/test_00001.png"
-"Default","False","Female","Bow","consolidated_dataset/test_00002.png"
-"Default","False","Male","None","consolidated_dataset/test_00003.png"
-"Zombie","True","Female","None","consolidated_dataset/test_00004.png"
-"Zombie","True","Female","Bow","consolidated_dataset/test_00005.png"
-"Default","True","Female","None","consolidated_dataset/test_00006.png"
-"Zombie","False","Male","None","consolidated_dataset/test_00007.png"
-"Default","False","Female","None","consolidated_dataset/test_00008.png"
-"Zombie","True","Male","None","consolidated_dataset/test_00009.png"
-"Default","False","Female","None","consolidated_dataset/test_00010.png"
-"Default","False","Female","Staff","consolidated_dataset/test_00011.png"
-"Default","False","Female","Hammer","consolidated_dataset/test_00012.png"
-"Zombie","True","Female","Staff","consolidated_dataset/test_00013.png"
-"Zombie","False","Male","Bow","consolidated_dataset/test_00014.png"
-"Default","False","Female","Bow","consolidated_dataset/test_00015.png"
-"Zombie","True","Male","None","consolidated_dataset/test_00016.png"
-"Default","True","Female","Bow","consolidated_dataset/test_00017.png"
-"Zombie","True","Female","Hammer","consolidated_dataset/test_00018.png"
-"Default","True","Female","Hammer","consolidated_dataset/test_00019.png"
-"Default","False","Female","None","consolidated_dataset/test_00020.png"
-"Default","False","Female","Staff","consolidated_dataset/test_00021.png"
-"Zombie","False","Male","Hammer","consolidated_dataset/test_00022.png"
-"Default","False","Male","None","consolidated_dataset/test_00023.png"
-"Zombie","True","Female","None","consolidated_dataset/test_00024.png"
-"Default","True","Male","None","consolidated_dataset/test_00025.png"
-"Default","False","Male","None","consolidated_dataset/test_00026.png"
-"Zombie","True","Male","None","consolidated_dataset/test_00027.png"
-"Default","False","Female","Bow","consolidated_dataset/test_00028.png"
-"Zombie","True","Female","Bow","consolidated_dataset/test_00029.png"
-"Zombie","True","Male","Bow","consolidated_dataset/test_00030.png"
-"Zombie","True","Female","None","consolidated_dataset/test_00031.png"
-"Zombie","False","Male","None","consolidated_dataset/test_00032.png"
-"Zombie","True","Male","Staff","consolidated_dataset/test_00033.png"
-"Zombie","True","Female","None","consolidated_dataset/test_00034.png"
-"Default","True","Female","Bow","consolidated_dataset/test_00035.png"
-"Default","False","Male","Staff","consolidated_dataset/test_00036.png"
-"Zombie","True","Male","Bow","consolidated_dataset/test_00037.png"
-"Default","False","Female","Staff","consolidated_dataset/test_00038.png"
-"Default","False","Female","Hammer","consolidated_dataset/test_00039.png"
-"Default","False","Male","None","consolidated_dataset/test_00040.png"
-"Default","False","Female","Bow","consolidated_dataset/test_00041.png"
-"Zombie","False","Male","Bow","consolidated_dataset/test_00042.png"
-"Zombie","True","Female","Staff","consolidated_dataset/test_00043.png"
-"Zombie","False","Female","Bow","consolidated_dataset/test_00044.png"
-"Zombie","True","Female","Staff","consolidated_dataset/test_00045.png"
-"Zombie","True","Male","None","consolidated_dataset/test_00046.png"
-"Zombie","False","Female","None","consolidated_dataset/test_00047.png"
-"Zombie","False","Female","Bow","consolidated_dataset/test_00048.png"
-"Zombie","True","Male","None","consolidated_dataset/test_00049.png"
-"Default","True","Male","Bow","consolidated_dataset/test_00050.png"
-"Zombie","False","Male","Hammer","consolidated_dataset/test_00051.png"
-"Default","False","Male","None","consolidated_dataset/test_00052.png"
-"Default","False","Female","Hammer","consolidated_dataset/test_00053.png"
-"Default","False","Male","Staff","consolidated_dataset/test_00054.png"
-"Default","False","Female","Staff","consolidated_dataset/test_00055.png"
-"Default","False","Female","None","consolidated_dataset/test_00056.png"
-"Default","False","Male","None","consolidated_dataset/test_00057.png"
-"Zombie","False","Male","Staff","consolidated_dataset/test_00058.png"
-"Default","False","Female","Hammer","consolidated_dataset/test_00059.png"
-"Zombie","True","Male","None","consolidated_dataset/test_00060.png"
-"Zombie","False","Female","None","consolidated_dataset/test_00061.png"
-"Default","True","Male","None","consolidated_dataset/test_00062.png"
-"Default","True","Male","None","consolidated_dataset/test_00063.png"
-"Default","True","Female","Bow","consolidated_dataset/test_00064.png"
-"Default","False","Male","None","consolidated_dataset/test_00065.png"
-"Default","False","Male","None","consolidated_dataset/test_00066.png"
-"Default","False","Female","Hammer","consolidated_dataset/test_00067.png"
-"Default","False","Male","Staff","consolidated_dataset/test_00068.png"
-"Default","False","Male","None","consolidated_dataset/test_00069.png"
-"Zombie","True","Female","Hammer","consolidated_dataset/test_00070.png"
-"Zombie","True","Female","Bow","consolidated_dataset/test_00071.png"
-"Zombie","False","Female","None","consolidated_dataset/test_00072.png"
-"Default","False","Male","Staff","consolidated_dataset/test_00073.png"
-"Zombie","False","Female","None","consolidated_dataset/test_00074.png"
-"Default","False","Female","None","consolidated_dataset/test_00075.png"
-"Zombie","True","Male","None","consolidated_dataset/test_00076.png"
-"Zombie","False","Male","None","consolidated_dataset/test_00077.png"
-"Default","False","Female","Staff","consolidated_dataset/test_00078.png"
-"Zombie","False","Male","Hammer","consolidated_dataset/test_00079.png"
-"Zombie","True","Female","Hammer","consolidated_dataset/test_00080.png"
-"Default","False","Female","Staff","consolidated_dataset/test_00081.png"
-"Zombie","False","Female","Staff","consolidated_dataset/test_00082.png"
-"Default","False","Male","Bow","consolidated_dataset/test_00083.png"
-"Default","False","Male","Bow","consolidated_dataset/test_00084.png"
-"Default","False","Female","None","consolidated_dataset/test_00085.png"
-"Zombie","False","Male","Staff","consolidated_dataset/test_00086.png"
-"Zombie","False","Female","None","consolidated_dataset/test_00087.png"
-"Zombie","False","Male","None","consolidated_dataset/test_00088.png"
-"Zombie","False","Male","Staff","consolidated_dataset/test_00089.png"
-"Default","True","Male","Bow","consolidated_dataset/test_00090.png"
-"Zombie","False","Male","None","consolidated_dataset/test_00091.png"
-"Zombie","True","Male","None","consolidated_dataset/test_00092.png"
-"Zombie","False","Male","Hammer","consolidated_dataset/test_00093.png"
-"Default","False","Female","None","consolidated_dataset/test_00094.png"
-"Zombie","True","Female","Hammer","consolidated_dataset/test_00095.png"
-"Default","False","Female","Staff","consolidated_dataset/test_00096.png"
-"Zombie","True","Female","Bow","consolidated_dataset/test_00097.png"
-"Default","False","Female","None","consolidated_dataset/test_00098.png"
-"Zombie","True","Female","None","consolidated_dataset/test_00099.png"
-"Default","False","Female","Staff","consolidated_dataset/test_00100.png"
-"Zombie","True","Male","Hammer","consolidated_dataset/test_00101.png"
-"Default","False","Female","Hammer","consolidated_dataset/test_00102.png"
-"Zombie","False","Male","Bow","consolidated_dataset/test_00103.png"
-"Default","False","Female","None","consolidated_dataset/test_00104.png"
-"Zombie","False","Female","None","consolidated_dataset/test_00105.png"
-"Zombie","True","Female","None","consolidated_dataset/test_00106.png"
-"Default","True","Male","None","consolidated_dataset/test_00107.png"
-"Zombie","False","Female","None","consolidated_dataset/test_00108.png"
-"Default","False","Female","Bow","consolidated_dataset/test_00109.png"
-"Zombie","True","Female","None","consolidated_dataset/test_00110.png"
-"Default","False","Male","Bow","consolidated_dataset/test_00111.png"
-"Zombie","False","Female","Hammer","consolidated_dataset/test_00112.png"
-"Zombie","False","Male","Hammer","consolidated_dataset/test_00113.png"
-"Default","False","Male","None","consolidated_dataset/test_00114.png"
-"Default","False","Female","None","consolidated_dataset/test_00115.png"
-"Zombie","False","Male","Staff","consolidated_dataset/test_00116.png"
-"Default","True","Male","Bow","consolidated_dataset/test_00117.png"
-"Default","True","Female","Bow","consolidated_dataset/test_00118.png"
-"Default","False","Male","None","consolidated_dataset/test_00119.png"
-"Default","False","Male","None","consolidated_dataset/test_00120.png"
-"Zombie","False","Male","None","consolidated_dataset/test_00121.png"
-"Zombie","True","Female","Hammer","consolidated_dataset/test_00122.png"
-"Default","False","Female","None","consolidated_dataset/test_00123.png"
-"Default","True","Female","Bow","consolidated_dataset/test_00124.png"
-"Default","False","Male","Bow","consolidated_dataset/test_00125.png"
-"Default","False","Male","Bow","consolidated_dataset/test_00126.png"
-"Default","True","Female","None","consolidated_dataset/test_00127.png"
-"Default","True","Male","None","consolidated_dataset/test_00128.png"
-"Default","False","Female","Staff","consolidated_dataset/test_00129.png"
-"Default","False","Male","Staff","consolidated_dataset/test_00130.png"
-"Default","True","Male","None","consolidated_dataset/test_00131.png"
-"Default","False","Female","Staff","consolidated_dataset/test_00132.png"
-"Zombie","True","Male","None","consolidated_dataset/test_00133.png"
-"Default","True","Female","Staff","consolidated_dataset/test_00134.png"
-"Default","True","Female","None","consolidated_dataset/test_00135.png"
-"Default","False","Male","Hammer","consolidated_dataset/test_00136.png"
-"Zombie","False","Male","None","consolidated_dataset/test_00137.png"
-"Zombie","False","Female","Staff","consolidated_dataset/test_00138.png"
-"Default","True","Female","Bow","consolidated_dataset/test_00139.png"
-"Zombie","True","Female","None","consolidated_dataset/test_00140.png"
-"Default","False","Male","Hammer","consolidated_dataset/test_00141.png"
-"Zombie","True","Male","None","consolidated_dataset/test_00142.png"
-"Default","False","Male","Staff","consolidated_dataset/test_00143.png"
-"Zombie","False","Male","None","consolidated_dataset/test_00144.png"
-"Zombie","True","Male","None","consolidated_dataset/test_00145.png"
-"Zombie","True","Male","Bow","consolidated_dataset/test_00146.png"
-"Default","True","Male","Bow","consolidated_dataset/test_00147.png"
-"Default","False","Female","Hammer","consolidated_dataset/test_00148.png"
-"Zombie","False","Male","Hammer","consolidated_dataset/test_00149.png"
-"Default","False","Male","None","consolidated_dataset/test_00150.png"
-"Default","False","Male","None","consolidated_dataset/test_00151.png"
-"Zombie","True","Female","Hammer","consolidated_dataset/test_00152.png"
-"Default","False","Male","Hammer","consolidated_dataset/test_00153.png"
-"Default","False","Male","None","consolidated_dataset/test_00154.png"
-"Default","False","Male","None","consolidated_dataset/test_00155.png"
-"Zombie","False","Male","None","consolidated_dataset/test_00156.png"
-"Zombie","False","Male","None","consolidated_dataset/test_00157.png"
-"Default","False","Male","None","consolidated_dataset/test_00158.png"
-"Zombie","True","Male","None","consolidated_dataset/test_00159.png"
-"Default","False","Male","None","consolidated_dataset/test_00160.png"
-"Zombie","False","Male","None","consolidated_dataset/test_00161.png"
-"Default","True","Male","Staff","consolidated_dataset/test_00162.png"
-"Default","False","Female","None","consolidated_dataset/test_00163.png"
-"Zombie","False","Male","None","consolidated_dataset/test_00164.png"
-"Default","False","Male","Staff","consolidated_dataset/test_00165.png"
-"Zombie","True","Female","None","consolidated_dataset/test_00166.png"
-"Zombie","False","Male","Hammer","consolidated_dataset/test_00167.png"
-"Zombie","True","Male","Hammer","consolidated_dataset/test_00168.png"
-"Default","True","Male","Bow","consolidated_dataset/test_00169.png"
-"Zombie","False","Male","None","consolidated_dataset/test_00170.png"
-"Default","False","Male","Hammer","consolidated_dataset/test_00171.png"
-"Default","False","Female","Bow","consolidated_dataset/test_00172.png"
-"Zombie","True","Male","None","consolidated_dataset/test_00173.png"
-"Default","True","Female","None","consolidated_dataset/test_00174.png"
-"Zombie","True","Female","None","consolidated_dataset/test_00175.png"
-"Default","True","Female","Staff","consolidated_dataset/test_00176.png"
-"Zombie","False","Male","None","consolidated_dataset/test_00177.png"
-"Default","False","Male","None","consolidated_dataset/test_00178.png"
-"Zombie","False","Female","Bow","consolidated_dataset/test_00179.png"
-"Zombie","True","Male","Hammer","consolidated_dataset/test_00180.png"
-"Zombie","False","Female","None","consolidated_dataset/test_00181.png"
-"Default","False","Male","None","consolidated_dataset/test_00182.png"
-"Default","True","Male","None","consolidated_dataset/test_00183.png"
-"Default","True","Female","None","consolidated_dataset/test_00184.png"
-"Default","False","Male","Hammer","consolidated_dataset/test_00185.png"
-"Default","False","Female","Hammer","consolidated_dataset/test_00186.png"
-"Default","False","Female","None","consolidated_dataset/test_00187.png"
-"Default","True","Male","None","consolidated_dataset/test_00188.png"
-"Default","False","Female","None","consolidated_dataset/test_00189.png"
-"Default","True","Male","Staff","consolidated_dataset/test_00190.png"
-"Default","False","Male","Hammer","consolidated_dataset/test_00191.png"
-"Zombie","False","Female","None","consolidated_dataset/test_00192.png"
-"Default","False","Male","Hammer","consolidated_dataset/test_00193.png"
-"Default","False","Female","None","consolidated_dataset/test_00194.png"
-"Zombie","False","Male","Staff","consolidated_dataset/test_00195.png"
-"Default","False","Male","Hammer","consolidated_dataset/test_00196.png"
-"Zombie","False","Female","None","consolidated_dataset/test_00197.png"
-"Zombie","True","Male","None","consolidated_dataset/test_00198.png"
-"Zombie","False","Female","None","consolidated_dataset/test_00199.png"
+has_zombie	loot_count	total_weight	filename
+FALSE	2	10.5	supplyrunner_consolidated_dataset/shop_00000.png
+FALSE	4	24	supplyrunner_consolidated_dataset/shop_00001.png
+FALSE	4	11	supplyrunner_consolidated_dataset/shop_00002.png
+FALSE	3	22.5	supplyrunner_consolidated_dataset/shop_00003.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00004.png
+FALSE	3	30	supplyrunner_consolidated_dataset/shop_00005.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00006.png
+FALSE	4	47	supplyrunner_consolidated_dataset/shop_00007.png
+TRUE	4	11.5	supplyrunner_consolidated_dataset/shop_00008.png
+TRUE	4	11.5	supplyrunner_consolidated_dataset/shop_00009.png
+FALSE	3	25.5	supplyrunner_consolidated_dataset/shop_00010.png
+FALSE	2	2.5	supplyrunner_consolidated_dataset/shop_00011.png
+FALSE	4	35.5	supplyrunner_consolidated_dataset/shop_00012.png
+TRUE	2	4	supplyrunner_consolidated_dataset/shop_00013.png
+TRUE	3	12	supplyrunner_consolidated_dataset/shop_00014.png
+FALSE	4	24	supplyrunner_consolidated_dataset/shop_00015.png
+FALSE	2	12	supplyrunner_consolidated_dataset/shop_00016.png
+TRUE	2	25	supplyrunner_consolidated_dataset/shop_00017.png
+FALSE	2	20.5	supplyrunner_consolidated_dataset/shop_00018.png
+TRUE	2	5.5	supplyrunner_consolidated_dataset/shop_00019.png
+FALSE	2	2.5	supplyrunner_consolidated_dataset/shop_00020.png
+FALSE	4	47	supplyrunner_consolidated_dataset/shop_00021.png
+FALSE	3	7.5	supplyrunner_consolidated_dataset/shop_00022.png
+FALSE	3	7.5	supplyrunner_consolidated_dataset/shop_00023.png
+FALSE	3	42	supplyrunner_consolidated_dataset/shop_00024.png
+FALSE	2	2.5	supplyrunner_consolidated_dataset/shop_00025.png
+FALSE	2	20.5	supplyrunner_consolidated_dataset/shop_00026.png
+TRUE	4	14.5	supplyrunner_consolidated_dataset/shop_00027.png
+FALSE	4	32	supplyrunner_consolidated_dataset/shop_00028.png
+TRUE	4	17.5	supplyrunner_consolidated_dataset/shop_00029.png
+FALSE	2	22	supplyrunner_consolidated_dataset/shop_00030.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00031.png
+TRUE	2	40	supplyrunner_consolidated_dataset/shop_00032.png
+FALSE	3	17	supplyrunner_consolidated_dataset/shop_00033.png
+FALSE	2	7	supplyrunner_consolidated_dataset/shop_00034.png
+TRUE	1	5	supplyrunner_consolidated_dataset/shop_00035.png
+FALSE	3	6	supplyrunner_consolidated_dataset/shop_00036.png
+FALSE	2	12	supplyrunner_consolidated_dataset/shop_00037.png
+TRUE	3	15.5	supplyrunner_consolidated_dataset/shop_00038.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00039.png
+FALSE	4	26	supplyrunner_consolidated_dataset/shop_00040.png
+FALSE	4	32.5	supplyrunner_consolidated_dataset/shop_00041.png
+FALSE	3	20.5	supplyrunner_consolidated_dataset/shop_00042.png
+FALSE	4	24.5	supplyrunner_consolidated_dataset/shop_00043.png
+FALSE	2	40	supplyrunner_consolidated_dataset/shop_00044.png
+TRUE	3	30.5	supplyrunner_consolidated_dataset/shop_00045.png
+FALSE	2	15	supplyrunner_consolidated_dataset/shop_00046.png
+FALSE	3	30.5	supplyrunner_consolidated_dataset/shop_00047.png
+FALSE	3	9	supplyrunner_consolidated_dataset/shop_00048.png
+TRUE	2	25	supplyrunner_consolidated_dataset/shop_00049.png
+FALSE	3	17	supplyrunner_consolidated_dataset/shop_00050.png
+FALSE	3	24	supplyrunner_consolidated_dataset/shop_00051.png
+TRUE	4	16	supplyrunner_consolidated_dataset/shop_00052.png
+FALSE	2	25	supplyrunner_consolidated_dataset/shop_00053.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00054.png
+FALSE	4	60	supplyrunner_consolidated_dataset/shop_00055.png
+FALSE	4	11.5	supplyrunner_consolidated_dataset/shop_00056.png
+FALSE	3	42	supplyrunner_consolidated_dataset/shop_00057.png
+FALSE	4	37	supplyrunner_consolidated_dataset/shop_00058.png
+TRUE	3	30	supplyrunner_consolidated_dataset/shop_00059.png
+TRUE	3	11	supplyrunner_consolidated_dataset/shop_00060.png
+FALSE	4	26	supplyrunner_consolidated_dataset/shop_00061.png
+FALSE	3	1.5	supplyrunner_consolidated_dataset/shop_00062.png
+FALSE	3	6	supplyrunner_consolidated_dataset/shop_00063.png
+TRUE	3	12	supplyrunner_consolidated_dataset/shop_00064.png
+FALSE	3	10.5	supplyrunner_consolidated_dataset/shop_00065.png
+FALSE	4	26	supplyrunner_consolidated_dataset/shop_00066.png
+FALSE	2	40	supplyrunner_consolidated_dataset/shop_00067.png
+FALSE	3	27	supplyrunner_consolidated_dataset/shop_00068.png
+FALSE	3	12.5	supplyrunner_consolidated_dataset/shop_00069.png
+FALSE	3	15.5	supplyrunner_consolidated_dataset/shop_00070.png
+FALSE	3	17	supplyrunner_consolidated_dataset/shop_00071.png
+FALSE	2	2.5	supplyrunner_consolidated_dataset/shop_00072.png
+FALSE	3	14	supplyrunner_consolidated_dataset/shop_00073.png
+FALSE	2	4	supplyrunner_consolidated_dataset/shop_00074.png
+TRUE	2	7	supplyrunner_consolidated_dataset/shop_00075.png
+FALSE	4	37	supplyrunner_consolidated_dataset/shop_00076.png
+FALSE	2	10.5	supplyrunner_consolidated_dataset/shop_00077.png
+TRUE	3	11	supplyrunner_consolidated_dataset/shop_00078.png
+FALSE	2	7	supplyrunner_consolidated_dataset/shop_00079.png
+TRUE	3	12.5	supplyrunner_consolidated_dataset/shop_00080.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00081.png
+TRUE	3	42	supplyrunner_consolidated_dataset/shop_00082.png
+FALSE	3	14	supplyrunner_consolidated_dataset/shop_00083.png
+TRUE	3	22.5	supplyrunner_consolidated_dataset/shop_00084.png
+FALSE	4	40.5	supplyrunner_consolidated_dataset/shop_00085.png
+TRUE	3	6	supplyrunner_consolidated_dataset/shop_00086.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00087.png
+FALSE	3	12.5	supplyrunner_consolidated_dataset/shop_00088.png
+TRUE	2	40	supplyrunner_consolidated_dataset/shop_00089.png
+FALSE	2	12	supplyrunner_consolidated_dataset/shop_00090.png
+FALSE	2	12	supplyrunner_consolidated_dataset/shop_00091.png
+FALSE	3	1.5	supplyrunner_consolidated_dataset/shop_00092.png
+FALSE	3	10.5	supplyrunner_consolidated_dataset/shop_00093.png
+TRUE	2	12	supplyrunner_consolidated_dataset/shop_00094.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00095.png
+FALSE	3	21	supplyrunner_consolidated_dataset/shop_00096.png
+FALSE	2	10.5	supplyrunner_consolidated_dataset/shop_00097.png
+FALSE	4	27	supplyrunner_consolidated_dataset/shop_00098.png
+FALSE	4	50	supplyrunner_consolidated_dataset/shop_00099.png
+TRUE	2	25	supplyrunner_consolidated_dataset/shop_00100.png
+TRUE	2	40	supplyrunner_consolidated_dataset/shop_00101.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00102.png
+TRUE	2	4	supplyrunner_consolidated_dataset/shop_00103.png
+TRUE	3	27	supplyrunner_consolidated_dataset/shop_00104.png
+FALSE	4	30.5	supplyrunner_consolidated_dataset/shop_00105.png
+FALSE	4	14.5	supplyrunner_consolidated_dataset/shop_00106.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00107.png
+FALSE	4	27.5	supplyrunner_consolidated_dataset/shop_00108.png
+FALSE	3	17	supplyrunner_consolidated_dataset/shop_00109.png
+FALSE	3	32	supplyrunner_consolidated_dataset/shop_00110.png
+FALSE	4	40	supplyrunner_consolidated_dataset/shop_00111.png
+FALSE	4	11.5	supplyrunner_consolidated_dataset/shop_00112.png
+FALSE	3	4.5	supplyrunner_consolidated_dataset/shop_00113.png
+TRUE	4	40	supplyrunner_consolidated_dataset/shop_00114.png
+FALSE	2	20	supplyrunner_consolidated_dataset/shop_00115.png
+FALSE	4	27	supplyrunner_consolidated_dataset/shop_00116.png
+FALSE	2	10.5	supplyrunner_consolidated_dataset/shop_00117.png
+TRUE	2	12	supplyrunner_consolidated_dataset/shop_00118.png
+TRUE	3	35	supplyrunner_consolidated_dataset/shop_00119.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00120.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00121.png
+FALSE	2	10	supplyrunner_consolidated_dataset/shop_00122.png
+FALSE	3	30	supplyrunner_consolidated_dataset/shop_00123.png
+FALSE	3	30.5	supplyrunner_consolidated_dataset/shop_00124.png
+FALSE	3	12	supplyrunner_consolidated_dataset/shop_00125.png
+FALSE	2	7	supplyrunner_consolidated_dataset/shop_00126.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00127.png
+FALSE	3	7.5	supplyrunner_consolidated_dataset/shop_00128.png
+FALSE	3	10.5	supplyrunner_consolidated_dataset/shop_00129.png
+FALSE	3	22.5	supplyrunner_consolidated_dataset/shop_00130.png
+FALSE	4	15.5	supplyrunner_consolidated_dataset/shop_00131.png
+FALSE	3	20.5	supplyrunner_consolidated_dataset/shop_00132.png
+FALSE	3	17	supplyrunner_consolidated_dataset/shop_00133.png
+FALSE	3	27	supplyrunner_consolidated_dataset/shop_00134.png
+FALSE	2	10	supplyrunner_consolidated_dataset/shop_00135.png
+TRUE	3	22.5	supplyrunner_consolidated_dataset/shop_00136.png
+FALSE	4	40.5	supplyrunner_consolidated_dataset/shop_00137.png
+TRUE	2	12	supplyrunner_consolidated_dataset/shop_00138.png
+FALSE	3	32	supplyrunner_consolidated_dataset/shop_00139.png
+TRUE	4	37	supplyrunner_consolidated_dataset/shop_00140.png
+FALSE	3	24	supplyrunner_consolidated_dataset/shop_00141.png
+FALSE	3	17	supplyrunner_consolidated_dataset/shop_00142.png
+FALSE	2	40	supplyrunner_consolidated_dataset/shop_00143.png
+FALSE	3	20	supplyrunner_consolidated_dataset/shop_00144.png
+FALSE	4	26	supplyrunner_consolidated_dataset/shop_00145.png
+FALSE	3	15.5	supplyrunner_consolidated_dataset/shop_00146.png
+TRUE	2	10.5	supplyrunner_consolidated_dataset/shop_00147.png
+TRUE	3	17	supplyrunner_consolidated_dataset/shop_00148.png
+FALSE	4	30.5	supplyrunner_consolidated_dataset/shop_00149.png
+FALSE	4	27	supplyrunner_consolidated_dataset/shop_00150.png
+FALSE	3	7.5	supplyrunner_consolidated_dataset/shop_00151.png
+TRUE	3	10.5	supplyrunner_consolidated_dataset/shop_00152.png
+FALSE	2	10	supplyrunner_consolidated_dataset/shop_00153.png
+FALSE	4	8	supplyrunner_consolidated_dataset/shop_00154.png
+FALSE	3	4.5	supplyrunner_consolidated_dataset/shop_00155.png
+FALSE	2	20	supplyrunner_consolidated_dataset/shop_00156.png
+FALSE	4	27.5	supplyrunner_consolidated_dataset/shop_00157.png
+TRUE	4	24	supplyrunner_consolidated_dataset/shop_00158.png
+FALSE	3	50	supplyrunner_consolidated_dataset/shop_00159.png
+TRUE	4	30.5	supplyrunner_consolidated_dataset/shop_00160.png
+FALSE	3	17	supplyrunner_consolidated_dataset/shop_00161.png
+FALSE	4	17.5	supplyrunner_consolidated_dataset/shop_00162.png
+FALSE	3	27	supplyrunner_consolidated_dataset/shop_00163.png
+TRUE	4	21	supplyrunner_consolidated_dataset/shop_00164.png
+FALSE	2	20.5	supplyrunner_consolidated_dataset/shop_00165.png
+FALSE	2	2.5	supplyrunner_consolidated_dataset/shop_00166.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00167.png
+FALSE	4	25	supplyrunner_consolidated_dataset/shop_00168.png
+FALSE	3	22	supplyrunner_consolidated_dataset/shop_00169.png
+FALSE	4	5	supplyrunner_consolidated_dataset/shop_00170.png
+FALSE	3	27	supplyrunner_consolidated_dataset/shop_00171.png
+FALSE	3	11	supplyrunner_consolidated_dataset/shop_00172.png
+TRUE	4	16	supplyrunner_consolidated_dataset/shop_00173.png
+FALSE	2	22	supplyrunner_consolidated_dataset/shop_00174.png
+FALSE	4	52	supplyrunner_consolidated_dataset/shop_00175.png
+FALSE	2	15	supplyrunner_consolidated_dataset/shop_00176.png
+FALSE	3	24	supplyrunner_consolidated_dataset/shop_00177.png
+TRUE	4	21	supplyrunner_consolidated_dataset/shop_00178.png
+FALSE	3	7.5	supplyrunner_consolidated_dataset/shop_00179.png
+FALSE	4	32	supplyrunner_consolidated_dataset/shop_00180.png
+TRUE	3	11	supplyrunner_consolidated_dataset/shop_00181.png
+FALSE	4	24.5	supplyrunner_consolidated_dataset/shop_00182.png
+FALSE	4	60	supplyrunner_consolidated_dataset/shop_00183.png
+FALSE	3	32	supplyrunner_consolidated_dataset/shop_00184.png
+TRUE	1	10	supplyrunner_consolidated_dataset/shop_00185.png
+FALSE	2	2.5	supplyrunner_consolidated_dataset/shop_00186.png
+TRUE	2	7	supplyrunner_consolidated_dataset/shop_00187.png
+TRUE	2	2.5	supplyrunner_consolidated_dataset/shop_00188.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00189.png
+TRUE	3	9	supplyrunner_consolidated_dataset/shop_00190.png
+FALSE	4	14.5	supplyrunner_consolidated_dataset/shop_00191.png
+TRUE	4	13	supplyrunner_consolidated_dataset/shop_00192.png
+FALSE	3	3	supplyrunner_consolidated_dataset/shop_00193.png
+TRUE	2	12	supplyrunner_consolidated_dataset/shop_00194.png
+FALSE	3	25.5	supplyrunner_consolidated_dataset/shop_00195.png
+FALSE	2	20	supplyrunner_consolidated_dataset/shop_00196.png
+FALSE	2	7	supplyrunner_consolidated_dataset/shop_00197.png
+FALSE	2	20	supplyrunner_consolidated_dataset/shop_00198.png
+FALSE	3	12.5	supplyrunner_consolidated_dataset/shop_00199.png
+TRUE	3	14	supplyrunner_consolidated_dataset/shop_00200.png
+FALSE	4	2	supplyrunner_consolidated_dataset/shop_00201.png
+FALSE	3	21	supplyrunner_consolidated_dataset/shop_00202.png
+FALSE	3	12.5	supplyrunner_consolidated_dataset/shop_00203.png
+TRUE	3	6	supplyrunner_consolidated_dataset/shop_00204.png
+FALSE	3	15.5	supplyrunner_consolidated_dataset/shop_00205.png
+TRUE	2	12	supplyrunner_consolidated_dataset/shop_00206.png
+FALSE	3	15.5	supplyrunner_consolidated_dataset/shop_00207.png
+FALSE	3	7.5	supplyrunner_consolidated_dataset/shop_00208.png
+FALSE	4	50	supplyrunner_consolidated_dataset/shop_00209.png
+FALSE	4	23	supplyrunner_consolidated_dataset/shop_00210.png
+FALSE	3	14	supplyrunner_consolidated_dataset/shop_00211.png
+FALSE	2	10	supplyrunner_consolidated_dataset/shop_00212.png
+TRUE	2	30	supplyrunner_consolidated_dataset/shop_00213.png
+FALSE	4	9.5	supplyrunner_consolidated_dataset/shop_00214.png
+FALSE	3	7.5	supplyrunner_consolidated_dataset/shop_00215.png
+FALSE	3	12.5	supplyrunner_consolidated_dataset/shop_00216.png
+FALSE	3	30	supplyrunner_consolidated_dataset/shop_00217.png
+TRUE	3	20	supplyrunner_consolidated_dataset/shop_00218.png
+TRUE	4	17.5	supplyrunner_consolidated_dataset/shop_00219.png
+FALSE	3	45	supplyrunner_consolidated_dataset/shop_00220.png
+FALSE	2	25	supplyrunner_consolidated_dataset/shop_00221.png
+FALSE	3	15.5	supplyrunner_consolidated_dataset/shop_00222.png
+TRUE	3	30	supplyrunner_consolidated_dataset/shop_00223.png
+FALSE	4	12.5	supplyrunner_consolidated_dataset/shop_00224.png
+TRUE	2	20.5	supplyrunner_consolidated_dataset/shop_00225.png
+FALSE	3	15.5	supplyrunner_consolidated_dataset/shop_00226.png
+FALSE	4	42	supplyrunner_consolidated_dataset/shop_00227.png
+FALSE	3	27	supplyrunner_consolidated_dataset/shop_00228.png
+FALSE	2	15	supplyrunner_consolidated_dataset/shop_00229.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00230.png
+FALSE	4	17.5	supplyrunner_consolidated_dataset/shop_00231.png
+FALSE	3	30	supplyrunner_consolidated_dataset/shop_00232.png
+FALSE	2	40	supplyrunner_consolidated_dataset/shop_00233.png
+FALSE	2	2.5	supplyrunner_consolidated_dataset/shop_00234.png
+FALSE	3	30.5	supplyrunner_consolidated_dataset/shop_00235.png
+FALSE	3	21	supplyrunner_consolidated_dataset/shop_00236.png
+FALSE	2	15	supplyrunner_consolidated_dataset/shop_00237.png
+TRUE	3	20	supplyrunner_consolidated_dataset/shop_00238.png
+FALSE	3	25.5	supplyrunner_consolidated_dataset/shop_00239.png
+FALSE	3	42	supplyrunner_consolidated_dataset/shop_00240.png
+FALSE	4	9.5	supplyrunner_consolidated_dataset/shop_00241.png
+FALSE	3	25.5	supplyrunner_consolidated_dataset/shop_00242.png
+FALSE	2	22	supplyrunner_consolidated_dataset/shop_00243.png
+TRUE	1	20	supplyrunner_consolidated_dataset/shop_00244.png
+TRUE	2	25	supplyrunner_consolidated_dataset/shop_00245.png
+TRUE	3	12.5	supplyrunner_consolidated_dataset/shop_00246.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00247.png
+TRUE	3	12.5	supplyrunner_consolidated_dataset/shop_00248.png
+FALSE	3	30	supplyrunner_consolidated_dataset/shop_00249.png
+FALSE	2	12	supplyrunner_consolidated_dataset/shop_00250.png
+TRUE	4	37	supplyrunner_consolidated_dataset/shop_00251.png
+FALSE	4	11.5	supplyrunner_consolidated_dataset/shop_00252.png
+FALSE	3	30.5	supplyrunner_consolidated_dataset/shop_00253.png
+FALSE	3	30.5	supplyrunner_consolidated_dataset/shop_00254.png
+FALSE	4	37	supplyrunner_consolidated_dataset/shop_00255.png
+TRUE	3	4.5	supplyrunner_consolidated_dataset/shop_00256.png
+TRUE	4	35	supplyrunner_consolidated_dataset/shop_00257.png
+FALSE	3	42	supplyrunner_consolidated_dataset/shop_00258.png
+FALSE	2	22	supplyrunner_consolidated_dataset/shop_00259.png
+FALSE	4	40.5	supplyrunner_consolidated_dataset/shop_00260.png
+FALSE	2	12	supplyrunner_consolidated_dataset/shop_00261.png
+FALSE	4	55	supplyrunner_consolidated_dataset/shop_00262.png
+TRUE	2	22	supplyrunner_consolidated_dataset/shop_00263.png
+FALSE	3	20	supplyrunner_consolidated_dataset/shop_00264.png
+FALSE	2	20	supplyrunner_consolidated_dataset/shop_00265.png
+FALSE	3	7.5	supplyrunner_consolidated_dataset/shop_00266.png
+TRUE	2	22	supplyrunner_consolidated_dataset/shop_00267.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00268.png
+FALSE	2	22	supplyrunner_consolidated_dataset/shop_00269.png
+TRUE	4	32.5	supplyrunner_consolidated_dataset/shop_00270.png
+TRUE	2	30	supplyrunner_consolidated_dataset/shop_00271.png
+FALSE	4	11	supplyrunner_consolidated_dataset/shop_00272.png
+FALSE	2	2.5	supplyrunner_consolidated_dataset/shop_00273.png
+TRUE	2	40	supplyrunner_consolidated_dataset/shop_00274.png
+FALSE	3	14	supplyrunner_consolidated_dataset/shop_00275.png
+FALSE	3	11	supplyrunner_consolidated_dataset/shop_00276.png
+FALSE	2	20	supplyrunner_consolidated_dataset/shop_00277.png
+TRUE	2	2.5	supplyrunner_consolidated_dataset/shop_00278.png
+TRUE	3	22.5	supplyrunner_consolidated_dataset/shop_00279.png
+FALSE	2	4	supplyrunner_consolidated_dataset/shop_00280.png
+FALSE	3	20.5	supplyrunner_consolidated_dataset/shop_00281.png
+FALSE	2	10.5	supplyrunner_consolidated_dataset/shop_00282.png
+FALSE	1	2	supplyrunner_consolidated_dataset/shop_00283.png
+TRUE	4	62	supplyrunner_consolidated_dataset/shop_00284.png
+FALSE	4	32	supplyrunner_consolidated_dataset/shop_00285.png
+FALSE	4	27	supplyrunner_consolidated_dataset/shop_00286.png
+FALSE	3	21	supplyrunner_consolidated_dataset/shop_00287.png
+FALSE	2	2.5	supplyrunner_consolidated_dataset/shop_00288.png
+FALSE	3	45	supplyrunner_consolidated_dataset/shop_00289.png
+FALSE	3	20	supplyrunner_consolidated_dataset/shop_00290.png
+FALSE	2	2.5	supplyrunner_consolidated_dataset/shop_00291.png
+TRUE	4	26	supplyrunner_consolidated_dataset/shop_00292.png
+TRUE	3	30.5	supplyrunner_consolidated_dataset/shop_00293.png
+FALSE	3	17	supplyrunner_consolidated_dataset/shop_00294.png
+TRUE	4	20.5	supplyrunner_consolidated_dataset/shop_00295.png
+FALSE	2	20	supplyrunner_consolidated_dataset/shop_00296.png
+FALSE	3	32	supplyrunner_consolidated_dataset/shop_00297.png
+FALSE	3	4.5	supplyrunner_consolidated_dataset/shop_00298.png
+TRUE	3	3	supplyrunner_consolidated_dataset/shop_00299.png
+TRUE	2	40	supplyrunner_consolidated_dataset/shop_00300.png
+FALSE	4	25.5	supplyrunner_consolidated_dataset/shop_00301.png
+FALSE	2	12	supplyrunner_consolidated_dataset/shop_00302.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00303.png
+TRUE	4	23	supplyrunner_consolidated_dataset/shop_00304.png
+FALSE	3	6	supplyrunner_consolidated_dataset/shop_00305.png
+TRUE	3	12.5	supplyrunner_consolidated_dataset/shop_00306.png
+FALSE	3	6	supplyrunner_consolidated_dataset/shop_00307.png
+TRUE	3	20	supplyrunner_consolidated_dataset/shop_00308.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00309.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00310.png
+FALSE	3	35	supplyrunner_consolidated_dataset/shop_00311.png
+FALSE	2	10	supplyrunner_consolidated_dataset/shop_00312.png
+FALSE	2	15	supplyrunner_consolidated_dataset/shop_00313.png
+FALSE	3	32	supplyrunner_consolidated_dataset/shop_00314.png
+TRUE	2	2.5	supplyrunner_consolidated_dataset/shop_00315.png
+FALSE	4	27	supplyrunner_consolidated_dataset/shop_00316.png
+FALSE	4	42	supplyrunner_consolidated_dataset/shop_00317.png
+FALSE	2	40	supplyrunner_consolidated_dataset/shop_00318.png
+TRUE	2	30	supplyrunner_consolidated_dataset/shop_00319.png
+TRUE	3	21	supplyrunner_consolidated_dataset/shop_00320.png
+FALSE	4	27.5	supplyrunner_consolidated_dataset/shop_00321.png
+FALSE	3	17	supplyrunner_consolidated_dataset/shop_00322.png
+FALSE	2	40	supplyrunner_consolidated_dataset/shop_00323.png
+TRUE	4	60.5	supplyrunner_consolidated_dataset/shop_00324.png
+TRUE	3	17	supplyrunner_consolidated_dataset/shop_00325.png
+FALSE	4	13	supplyrunner_consolidated_dataset/shop_00326.png
+TRUE	3	25	supplyrunner_consolidated_dataset/shop_00327.png
+TRUE	3	30	supplyrunner_consolidated_dataset/shop_00328.png
+FALSE	2	7	supplyrunner_consolidated_dataset/shop_00329.png
+TRUE	4	30.5	supplyrunner_consolidated_dataset/shop_00330.png
+FALSE	2	2.5	supplyrunner_consolidated_dataset/shop_00331.png
+FALSE	4	11.5	supplyrunner_consolidated_dataset/shop_00332.png
+TRUE	3	12.5	supplyrunner_consolidated_dataset/shop_00333.png
+FALSE	3	6	supplyrunner_consolidated_dataset/shop_00334.png
+FALSE	2	7	supplyrunner_consolidated_dataset/shop_00335.png
+FALSE	4	17.5	supplyrunner_consolidated_dataset/shop_00336.png
+TRUE	2	7	supplyrunner_consolidated_dataset/shop_00337.png
+FALSE	3	21	supplyrunner_consolidated_dataset/shop_00338.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00339.png
+TRUE	2	5.5	supplyrunner_consolidated_dataset/shop_00340.png
+FALSE	3	17	supplyrunner_consolidated_dataset/shop_00341.png
+TRUE	4	20	supplyrunner_consolidated_dataset/shop_00342.png
+FALSE	3	12	supplyrunner_consolidated_dataset/shop_00343.png
+FALSE	3	30	supplyrunner_consolidated_dataset/shop_00344.png
+FALSE	4	50.5	supplyrunner_consolidated_dataset/shop_00345.png
+FALSE	3	40	supplyrunner_consolidated_dataset/shop_00346.png
+TRUE	2	7	supplyrunner_consolidated_dataset/shop_00347.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00348.png
+TRUE	2	1	supplyrunner_consolidated_dataset/shop_00349.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00350.png
+TRUE	3	3	supplyrunner_consolidated_dataset/shop_00351.png
+FALSE	2	1	supplyrunner_consolidated_dataset/shop_00352.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00353.png
+FALSE	4	22	supplyrunner_consolidated_dataset/shop_00354.png
+FALSE	4	27	supplyrunner_consolidated_dataset/shop_00355.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00356.png
+TRUE	4	40.5	supplyrunner_consolidated_dataset/shop_00357.png
+FALSE	4	35.5	supplyrunner_consolidated_dataset/shop_00358.png
+FALSE	3	22.5	supplyrunner_consolidated_dataset/shop_00359.png
+FALSE	2	12	supplyrunner_consolidated_dataset/shop_00360.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00361.png
+FALSE	2	7	supplyrunner_consolidated_dataset/shop_00362.png
+TRUE	4	62	supplyrunner_consolidated_dataset/shop_00363.png
+FALSE	3	32	supplyrunner_consolidated_dataset/shop_00364.png
+TRUE	2	7	supplyrunner_consolidated_dataset/shop_00365.png
+FALSE	2	15	supplyrunner_consolidated_dataset/shop_00366.png
+FALSE	3	7.5	supplyrunner_consolidated_dataset/shop_00367.png
+FALSE	3	7.5	supplyrunner_consolidated_dataset/shop_00368.png
+FALSE	2	15	supplyrunner_consolidated_dataset/shop_00369.png
+TRUE	3	6	supplyrunner_consolidated_dataset/shop_00370.png
+FALSE	3	1.5	supplyrunner_consolidated_dataset/shop_00371.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00372.png
+FALSE	4	27.5	supplyrunner_consolidated_dataset/shop_00373.png
+FALSE	3	45	supplyrunner_consolidated_dataset/shop_00374.png
+FALSE	2	1	supplyrunner_consolidated_dataset/shop_00375.png
+TRUE	3	12.5	supplyrunner_consolidated_dataset/shop_00376.png
+TRUE	4	50	supplyrunner_consolidated_dataset/shop_00377.png
+TRUE	2	25	supplyrunner_consolidated_dataset/shop_00378.png
+FALSE	3	10.5	supplyrunner_consolidated_dataset/shop_00379.png
+FALSE	3	30.5	supplyrunner_consolidated_dataset/shop_00380.png
+FALSE	4	47	supplyrunner_consolidated_dataset/shop_00381.png
+TRUE	2	20	supplyrunner_consolidated_dataset/shop_00382.png
+FALSE	1	20	supplyrunner_consolidated_dataset/shop_00383.png
+FALSE	3	20.5	supplyrunner_consolidated_dataset/shop_00384.png
+TRUE	4	32.5	supplyrunner_consolidated_dataset/shop_00385.png
+TRUE	2	30	supplyrunner_consolidated_dataset/shop_00386.png
+TRUE	4	55	supplyrunner_consolidated_dataset/shop_00387.png
+FALSE	2	7	supplyrunner_consolidated_dataset/shop_00388.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00389.png
+TRUE	4	13	supplyrunner_consolidated_dataset/shop_00390.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00391.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00392.png
+FALSE	2	7	supplyrunner_consolidated_dataset/shop_00393.png
+FALSE	3	6	supplyrunner_consolidated_dataset/shop_00394.png
+TRUE	3	22.5	supplyrunner_consolidated_dataset/shop_00395.png
+FALSE	3	32	supplyrunner_consolidated_dataset/shop_00396.png
+FALSE	2	10.5	supplyrunner_consolidated_dataset/shop_00397.png
+FALSE	3	27	supplyrunner_consolidated_dataset/shop_00398.png
+FALSE	3	15.5	supplyrunner_consolidated_dataset/shop_00399.png
+FALSE	3	17	supplyrunner_consolidated_dataset/shop_00400.png
+FALSE	3	27	supplyrunner_consolidated_dataset/shop_00401.png
+FALSE	3	11	supplyrunner_consolidated_dataset/shop_00402.png
+FALSE	3	21	supplyrunner_consolidated_dataset/shop_00403.png
+FALSE	2	20	supplyrunner_consolidated_dataset/shop_00404.png
+FALSE	3	32	supplyrunner_consolidated_dataset/shop_00405.png
+FALSE	3	22.5	supplyrunner_consolidated_dataset/shop_00406.png
+FALSE	3	27	supplyrunner_consolidated_dataset/shop_00407.png
+TRUE	4	37	supplyrunner_consolidated_dataset/shop_00408.png
+FALSE	4	34	supplyrunner_consolidated_dataset/shop_00409.png
+TRUE	2	7	supplyrunner_consolidated_dataset/shop_00410.png
+FALSE	3	35	supplyrunner_consolidated_dataset/shop_00411.png
+TRUE	4	24	supplyrunner_consolidated_dataset/shop_00412.png
+TRUE	3	22.5	supplyrunner_consolidated_dataset/shop_00413.png
+FALSE	3	25.5	supplyrunner_consolidated_dataset/shop_00414.png
+FALSE	3	30.5	supplyrunner_consolidated_dataset/shop_00415.png
+FALSE	2	4	supplyrunner_consolidated_dataset/shop_00416.png
+TRUE	4	35	supplyrunner_consolidated_dataset/shop_00417.png
+FALSE	4	5	supplyrunner_consolidated_dataset/shop_00418.png
+FALSE	2	1	supplyrunner_consolidated_dataset/shop_00419.png
+FALSE	3	25	supplyrunner_consolidated_dataset/shop_00420.png
+FALSE	1	20	supplyrunner_consolidated_dataset/shop_00421.png
+FALSE	3	32	supplyrunner_consolidated_dataset/shop_00422.png
+TRUE	3	7.5	supplyrunner_consolidated_dataset/shop_00423.png
+FALSE	2	5.5	supplyrunner_consolidated_dataset/shop_00424.png
+FALSE	4	32.5	supplyrunner_consolidated_dataset/shop_00425.png
+FALSE	4	45	supplyrunner_consolidated_dataset/shop_00426.png
+FALSE	3	30.5	supplyrunner_consolidated_dataset/shop_00427.png
+FALSE	3	22.5	supplyrunner_consolidated_dataset/shop_00428.png
+FALSE	3	14	supplyrunner_consolidated_dataset/shop_00429.png
+FALSE	3	10.5	supplyrunner_consolidated_dataset/shop_00430.png
+FALSE	4	34	supplyrunner_consolidated_dataset/shop_00431.png
+FALSE	2	2.5	supplyrunner_consolidated_dataset/shop_00432.png
+TRUE	2	22	supplyrunner_consolidated_dataset/shop_00433.png
+TRUE	3	12.5	supplyrunner_consolidated_dataset/shop_00434.png
+FALSE	2	25	supplyrunner_consolidated_dataset/shop_00435.png
+FALSE	4	27.5	supplyrunner_consolidated_dataset/shop_00436.png
+FALSE	3	4.5	supplyrunner_consolidated_dataset/shop_00437.png
+FALSE	3	17	supplyrunner_consolidated_dataset/shop_00438.png
+FALSE	3	15.5	supplyrunner_consolidated_dataset/shop_00439.png
+FALSE	2	20	supplyrunner_consolidated_dataset/shop_00440.png
+FALSE	2	20.5	supplyrunner_consolidated_dataset/shop_00441.png
+FALSE	4	14.5	supplyrunner_consolidated_dataset/shop_00442.png
+FALSE	3	15	supplyrunner_consolidated_dataset/shop_00443.png
+FALSE	3	42	supplyrunner_consolidated_dataset/shop_00444.png
+FALSE	3	12.5	supplyrunner_consolidated_dataset/shop_00445.png
+FALSE	3	27	supplyrunner_consolidated_dataset/shop_00446.png
+FALSE	3	30	supplyrunner_consolidated_dataset/shop_00447.png
+TRUE	4	11	supplyrunner_consolidated_dataset/shop_00448.png
+FALSE	4	62	supplyrunner_consolidated_dataset/shop_00449.png
+TRUE	3	30.5	supplyrunner_consolidated_dataset/shop_00450.png
+TRUE	4	50.5	supplyrunner_consolidated_dataset/shop_00451.png
+TRUE	4	14.5	supplyrunner_consolidated_dataset/shop_00452.png
+FALSE	3	17	supplyrunner_consolidated_dataset/shop_00453.png
+TRUE	3	30.5	supplyrunner_consolidated_dataset/shop_00454.png
+FALSE	4	32.5	supplyrunner_consolidated_dataset/shop_00455.png
+TRUE	2	5.5	supplyrunner_consolidated_dataset/shop_00456.png
+FALSE	4	35.5	supplyrunner_consolidated_dataset/shop_00457.png
+FALSE	3	9	supplyrunner_consolidated_dataset/shop_00458.png
+FALSE	4	11.5	supplyrunner_consolidated_dataset/shop_00459.png
+FALSE	3	15.5	supplyrunner_consolidated_dataset/shop_00460.png
+TRUE	3	9	supplyrunner_consolidated_dataset/shop_00461.png
+FALSE	3	15	supplyrunner_consolidated_dataset/shop_00462.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00463.png
+FALSE	3	9	supplyrunner_consolidated_dataset/shop_00464.png
+FALSE	4	50.5	supplyrunner_consolidated_dataset/shop_00465.png
+FALSE	2	30	supplyrunner_consolidated_dataset/shop_00466.png
+FALSE	3	3	supplyrunner_consolidated_dataset/shop_00467.png
+FALSE	2	10	supplyrunner_consolidated_dataset/shop_00468.png
+FALSE	3	4.5	supplyrunner_consolidated_dataset/shop_00469.png
+FALSE	3	22	supplyrunner_consolidated_dataset/shop_00470.png
+FALSE	4	11	supplyrunner_consolidated_dataset/shop_00471.png
+FALSE	2	20	supplyrunner_consolidated_dataset/shop_00472.png
+FALSE	2	10	supplyrunner_consolidated_dataset/shop_00473.png
+FALSE	3	11	supplyrunner_consolidated_dataset/shop_00474.png
+TRUE	3	20	supplyrunner_consolidated_dataset/shop_00475.png
+TRUE	3	9	supplyrunner_consolidated_dataset/shop_00476.png
+TRUE	3	22.5	supplyrunner_consolidated_dataset/shop_00477.png
+FALSE	2	20.5	supplyrunner_consolidated_dataset/shop_00478.png
+TRUE	3	20	supplyrunner_consolidated_dataset/shop_00479.png
+FALSE	3	25.5	supplyrunner_consolidated_dataset/shop_00480.png
+TRUE	2	22	supplyrunner_consolidated_dataset/shop_00481.png
+FALSE	3	21	supplyrunner_consolidated_dataset/shop_00482.png
+TRUE	4	32.5	supplyrunner_consolidated_dataset/shop_00483.png
+FALSE	4	62	supplyrunner_consolidated_dataset/shop_00484.png
+FALSE	4	22	supplyrunner_consolidated_dataset/shop_00485.png
+FALSE	2	20	supplyrunner_consolidated_dataset/shop_00486.png
+TRUE	3	30.5	supplyrunner_consolidated_dataset/shop_00487.png
+FALSE	2	10	supplyrunner_consolidated_dataset/shop_00488.png
+FALSE	2	7	supplyrunner_consolidated_dataset/shop_00489.png
+TRUE	3	30.5	supplyrunner_consolidated_dataset/shop_00490.png
+FALSE	4	17.5	supplyrunner_consolidated_dataset/shop_00491.png
+FALSE	3	30.5	supplyrunner_consolidated_dataset/shop_00492.png
+FALSE	3	30.5	supplyrunner_consolidated_dataset/shop_00493.png
+FALSE	3	45	supplyrunner_consolidated_dataset/shop_00494.png
+FALSE	4	23	supplyrunner_consolidated_dataset/shop_00495.png
+FALSE	4	42	supplyrunner_consolidated_dataset/shop_00496.png
+TRUE	4	55	supplyrunner_consolidated_dataset/shop_00497.png
+TRUE	2	30	supplyrunner_consolidated_dataset/shop_00498.png
+FALSE	3	22.5	supplyrunner_consolidated_dataset/shop_00499.png
