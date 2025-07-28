@@ -17,9 +17,9 @@ class ForagerScene:
         self.clock = clock
         self.button_menu = ForagerButtonMenu(
                                     root,
-                                    [("Skip", lambda: [print("Skip"), self.scorekeeper.forager_skip(), self.update_ui(), self.get_next()]), 
-                                    ("Forage", lambda: [print("Forage"), self.scorekeeper.forager_forage(self.plants), self.update_ui(), self.get_next()]), 
-                                    ("Scram", lambda: [print("Scram"), self.scorekeeper.forager_scram(), self.update_ui(), self.capacity_meter.update_fill(0)])]
+                                    [("Skip", lambda: [self.scorekeeper.log_button_press("Skip", "forager"), print("Skip"), self.scorekeeper.forager_skip(), self.update_ui(), self.get_next()]), 
+                                    ("Forage", lambda: [self.scorekeeper.log_button_press("Forage", "forager"), print("Forage"), self.scorekeeper.forager_forage(self.plants), self.update_ui(), self.get_next()]), 
+                                    ("Scram", lambda: [self.scorekeeper.log_button_press("Scram", "forager"), print("Scram"), self.scorekeeper.forager_scram(), self.update_ui(), self.capacity_meter.update_fill(0)])]
                                             )
         print("buttons done")
         self.capacity_meter = ForagerCapacityMeter(root, 1280, 800, self.scorekeeper.forager_capacity)

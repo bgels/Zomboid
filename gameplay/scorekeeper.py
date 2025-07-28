@@ -47,6 +47,9 @@ class ScoreKeeper(object):
         self.console_history = [] # Tracks all console messages for current session
         self.daily_console_history = [] # Tracks console messages for current day
         
+        self.button_history = [] # Tracks button presses for current session
+        self.daily_button_history = [] # Tracks button presses for current day
+        
         self.day = 1
         self.assignments = {"ambulance": None, "foraging": None, "supply_runner": None}
         
@@ -88,6 +91,11 @@ class ScoreKeeper(object):
         if hasattr(self, 'daily_console_history') and self.daily_console_history:
             self._save_console_history()
         self.daily_console_history = [] # Start fresh console history for new day
+        
+        # Save previous day's button history before resetting
+        if hasattr(self, 'daily_button_history') and self.daily_button_history:
+            self._save_button_history()
+        self.daily_button_history = [] # Start fresh button history for new day
         
         self.ambulance = {
             "zombie": 0,
@@ -178,6 +186,33 @@ class ScoreKeeper(object):
             
         self.daily_console_history.append(console_entry)
         self.console_history.append(console_entry)
+
+    def log_button_press(self, button_name, scene_name=None):
+        """
+        Logs a button press with current timestamp and game clock time.
+        """
+        import datetime
+        timestamp = datetime.datetime.now().isoformat()
+        
+        # Get current game clock time
+        clock_time = self.remaining_time
+        
+        button_entry = {
+            "timestamp": timestamp,
+            "button_name": button_name,
+            "scene_name": scene_name or "unknown",
+            "game_clock_time": clock_time,
+            "day": self.day
+        }
+        
+        # Add to both daily and overall button history
+        if not hasattr(self, 'daily_button_history'):
+            self.daily_button_history = []
+        if not hasattr(self, 'button_history'):
+            self.button_history = []
+            
+        self.daily_button_history.append(button_entry)
+        self.button_history.append(button_entry)
 
     
     # clock controls end of day + remaining time rn, please see clock.py for details
@@ -284,6 +319,14 @@ class ScoreKeeper(object):
             self.log(humanoid, 'scram')
         self.remaining_time -= ActionCost.SCRAM.value 
         
+        # Log scram data before modifying anything
+        scram_data = {
+            "ambulance_state": dict(self.ambulance),  # Copy current ambulance state
+            "camp_population_before": len(self.camp["population"]),
+            "remaining_time_before_scram": self.remaining_time + ActionCost.SCRAM.value
+        }
+        self._save_scram_log("ambulance", scram_data)
+        
         print(f"[SCRAM DEBUG] Before scram: ambulance has {self.ambulance['zombie']} zombies, {self.ambulance['injured']} injured, {self.ambulance['healthy']} healthy")
         print(f"[SCRAM DEBUG] Humans in ambulance: {len(self.ambulance['humans'])} humans")
         print(f"[SCRAM DEBUG] Camp population before: {len(self.camp['population'])} people")
@@ -341,6 +384,15 @@ class ScoreKeeper(object):
 
 
     def forager_scram(self):
+        # Log scram data before modifying anything
+        scram_data = {
+            "forager_state": dict(self.forager),  # Copy current forager state
+            "camp_food_before": self.camp["food"],
+            "forager_capacity": self.forager_capacity,
+            "remaining_time": self.remaining_time
+        }
+        self._save_scram_log("forager", scram_data)
+        
         # Handle overflow by discarding excess plants
         total_plants = self.forager["healthy"] + self.forager["unhealthy"]
         if total_plants > self.forager_capacity:
@@ -409,6 +461,16 @@ class ScoreKeeper(object):
 
     def supplyrunner_scram(self):
         """Add collected supplies to camp, reset inventory, and mark scrammed."""
+        # Log scram data before modifying anything
+        scram_data = {
+            "supplyrunner_state": dict(self.supplyrunner),  # Copy current supplyrunner state
+            "camp_supplies_before": self.camp["supplies"],
+            "supplyrunner_capacity": self.supplyrunner_capacity,
+            "remaining_time": self.remaining_time,
+            "worker": getattr(self.supplyrunner_worker, 'fp', 'None') if self.supplyrunner_worker else 'None'
+        }
+        self._save_scram_log("supplyrunner", scram_data)
+        
         self.camp["supplies"] += self.supplyrunner["supplies"]
         self.supplyrunner["supplies"] = 0
         self.supplyrunner["weight"] = 0.0
@@ -496,6 +558,8 @@ class ScoreKeeper(object):
         self._save_daily_stats_to_local_file()
         # Save console history for the day
         self._save_console_history()
+        # Save button history for the day
+        self._save_button_history()
         self.day += 1
         print(f"End of day {self.day-1}: morale={self.camp['morale']:.1f}, food={self.camp['food']}, supplies={self.camp['supplies']}")
         self.log_gameplay(f"[LOG]: ENDING DAY.")
@@ -523,7 +587,7 @@ class ScoreKeeper(object):
         """
         try:
             # Path for the local history JSON file
-            history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game_history.json')
+            history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'logs', 'game_history.json')
             
             # Use scorekeeper data directly since ambulance_scram has already been called
             final_scores = self.scorekeeper  # this returns a dict with 'saved' and 'killed'
@@ -536,10 +600,10 @@ class ScoreKeeper(object):
                 "dayNumber": self.day - 1,  # Use day - 1 since we increment day at end of end_day
                 "saved": final_scores.get("saved", 0),
                 "killed": final_scores.get("killed", 0),
-                "medical_supplies": camp_snapshot.get("supplies", 0),
-                "food_supplies": camp_snapshot.get("food", 0),
-                "tool_supplies": 0, # Assuming 'tools' might be a separate key or part of 'supplies'
-                                    # If not explicit, keep at 0 or derive if possible
+                "supplies": camp_snapshot.get("supplies", 0),
+                "food": camp_snapshot.get("food", 0),
+                "morale": camp_snapshot.get("morale", 0),
+                "population": len(camp_snapshot.get("population", [])),
                 "gameMode": "user",
             }
 
@@ -572,7 +636,7 @@ class ScoreKeeper(object):
         """
         try:
             # Path for the console history JSON file
-            console_history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'console_history.json')
+            console_history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'logs', 'console_history.json')
             
             # Create the data structure for this day's console history
             daily_console_data = {
@@ -603,6 +667,46 @@ class ScoreKeeper(object):
         except Exception as e:
             print(f"Console History Error: Failed to save console history: {e}")
 
+    def _save_button_history(self):
+        """
+        Saves the current day's button history to the data/buttonHistory.json file.
+        """
+        try:
+            # Path for the button history JSON file
+            button_history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'logs', 'buttonHistory.json')
+            
+            # Create the data structure for this day's button history
+            daily_button_data = {
+                "timestamp": datetime.datetime.now().isoformat(),
+                "dayNumber": self.day,
+                "button_presses": self.daily_button_history
+            }
+
+            historical_button_data = []
+            if os.path.exists(button_history_file_path):
+                with open(button_history_file_path, 'r') as f:
+                    try:
+                        existing_data = json.load(f)
+                        if isinstance(existing_data, list):
+                            historical_button_data = existing_data
+                        else:
+                            print(f"Warning: Button history file '{button_history_file_path}' contains invalid format (not a list). Starting new history.")
+                    except json.JSONDecodeError:
+                        print(f"Warning: Button history file '{button_history_file_path}' is empty or malformed. Starting new history.")
+            
+            historical_button_data.append(daily_button_data)
+
+            # Ensure directory exists
+            os.makedirs(os.path.dirname(button_history_file_path), exist_ok=True)
+            
+            with open(button_history_file_path, 'w') as f:
+                json.dump(historical_button_data, f, indent=4)
+            
+            print(f"Button History: Day {self.day} button presses saved successfully to {button_history_file_path}")
+
+        except Exception as e:
+            print(f"Button History Error: Failed to save button history: {e}")
+
     def save_final_console_history(self):
         """
         Saves any remaining console history when the game ends.
@@ -610,6 +714,48 @@ class ScoreKeeper(object):
         """
         if hasattr(self, 'daily_console_history') and self.daily_console_history:
             self._save_console_history()
+
+    def _save_scram_log(self, scram_type, scram_data):
+        """
+        Saves scram action logs to data/scram.json
+        """
+        try:
+            # Path for the scram log JSON file
+            scram_log_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'logs', 'scram.json')
+            
+            # Create the data structure for this scram action
+            scram_entry = {
+                "timestamp": datetime.datetime.now().isoformat(),
+                "dayNumber": self.day,
+                "game_clock_time": self.remaining_time,
+                "scram_type": scram_type,
+                "scram_data": scram_data
+            }
+
+            scram_history = []
+            if os.path.exists(scram_log_file_path):
+                with open(scram_log_file_path, 'r') as f:
+                    try:
+                        existing_data = json.load(f)
+                        if isinstance(existing_data, list):
+                            scram_history = existing_data
+                        else:
+                            print(f"Warning: Scram log file '{scram_log_file_path}' contains invalid format (not a list). Starting new log.")
+                    except json.JSONDecodeError:
+                        print(f"Warning: Scram log file '{scram_log_file_path}' is empty or malformed. Starting new log.")
+            
+            scram_history.append(scram_entry)
+
+            # Ensure directory exists
+            os.makedirs(os.path.dirname(scram_log_file_path), exist_ok=True)
+            
+            with open(scram_log_file_path, 'w') as f:
+                json.dump(scram_history, f, indent=4)
+            
+            print(f"Scram Log: {scram_type} scram logged successfully to {scram_log_file_path}")
+
+        except Exception as e:
+            print(f"Scram Log Error: Failed to save scram log: {e}")
 
     def camp_kick(self, humanoid):
         """Remove a humanoid from camp["population"] (exile them)"""
