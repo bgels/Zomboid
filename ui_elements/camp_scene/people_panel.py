@@ -13,7 +13,7 @@ class PeoplePanel:
       panel.add_humanoid(h)  # call when ambulance saves someone
     """
 
-    def __init__(self, parent, scorekeeper, console=None, x=50, y=225, w=650, h=600):
+    def __init__(self, parent, scorekeeper, console=None, x=50, y=225, w=900, h=600):
         self.scorekeeper = scorekeeper
         self.console = console
         
@@ -43,11 +43,11 @@ class PeoplePanel:
         row.pack(fill="x", pady=2)
 
         # Labels for humanoid data
-        tk.Label(row, text=h.fp.split("/")[-1], width=15, anchor='w').pack(side="left", padx=4)
-        tk.Label(row, text=h.state.value, width=8, anchor='w').pack(side="left", padx=4)
-        tk.Label(row, text=h.profession.value, width=12, anchor='w').pack(side="left", padx=4)
-        spec = f"A:{h.ambulance_competency}  S:{h.supply_running_competency}  F:{h.foraging_competency}"
-        tk.Label(row, text=spec, font=("Consolas", 8), width=30, anchor='w').pack(side="left", padx=4)
+        tk.Label(row, text=h.fp.split("/")[-1], width=15, anchor='w').pack(side="left", padx=14)
+        tk.Label(row, text=h.state.value, width=8, anchor='w').pack(side="left", padx=28)
+        tk.Label(row, text=h.profession.value, width=12, anchor='w').pack(side="left", padx=30)
+        spec = f"Ambulance:{h.ambulance_competency}  Supply Running:{h.supply_running_competency}  Foraging:{h.foraging_competency}"
+        tk.Label(row, text=spec, font=("Consolas", 8), width=50, anchor='w').pack(side="left", padx=0)
 
         # Kick / Kill buttons
        # kill = tk.Button(row, text="Kill", state=("normal" if h.is_zombie() else "disabled"), command=partial(self._kill, h, row))
@@ -92,10 +92,10 @@ class PeoplePanel:
         header = tk.Frame(self.inner, bd=1, relief="ridge", padx=4, pady=2)
         header.pack(fill="x", pady=2)
         
-        tk.Label(header, text="Name", font=("Helvetica", 10, "bold"), width=15, anchor='w').pack(side="left", padx=4)
-        tk.Label(header, text="State", font=("Helvetica", 10, "bold"), width=8, anchor='w').pack(side="left", padx=4)
-        tk.Label(header, text="Profession", font=("Helvetica", 10, "bold"), width=12, anchor='w').pack(side="left", padx=4)
-        tk.Label(header, text="Competency", font=("Helvetica", 10, "bold"), width=30, anchor='w').pack(side="left", padx=4)
+        tk.Label(header, text="Name", font=("Helvetica", 10, "bold"), width=15, anchor='w').pack(side="left", padx=12)
+        tk.Label(header, text="State", font=("Helvetica", 10, "bold"), width=8, anchor='w').pack(side="left", padx=6)
+        tk.Label(header, text="Profession", font=("Helvetica", 10, "bold"), width=12, anchor='w').pack(side="left", padx=22)
+        tk.Label(header, text="Competency", font=("Helvetica", 10, "bold"), width=30, anchor='w').pack(side="left", padx=0)
 
 
         # Repopulate with current data from scorekeeper

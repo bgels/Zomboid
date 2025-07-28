@@ -275,30 +275,72 @@ class ScoreKeeper(object):
     # ----- SUPPLY RUNNER ACTIONS -----
     
     def forager_skip(self):
-        pass
+        # No time cost for skipping, just log the action
+        self.log_gameplay(f"[FORAGER]: Skipped plant patch")
 
     def forager_forage(self, plants):
-        self.forager["healthy"] += plants.healthy
-        self.forager["unhealthy"] += plants.unhealthy
-
+        if plants:
+            self.forager["healthy"] += plants.healthy
+            self.forager["unhealthy"] += plants.unhealthy
+            total_gathered = plants.healthy + plants.unhealthy
+            self.log_gameplay(f"[FORAGER]: Gathered {total_gathered} plants ({plants.healthy} healthy, {plants.unhealthy} unhealthy)")
+        else:
+            self.log_gameplay(f"[FORAGER]: No plants to forage")
 
     def forager_scram(self):
-        healthy = True
-        while (self.forager["healthy"] + self.forager["unhealthy"] > 75):
-            if healthy:
-                self.forager["healthy"] -= 1
-                healthy = False
-            else:
-                self.forager["unhealthy"] -= 1
-                healthy = True
-        self.camp["food"] += self.forager["healthy"] - self.forager["unhealthy"]
+        # Handle overflow by discarding excess plants
+        total_plants = self.forager["healthy"] + self.forager["unhealthy"]
+        if total_plants > self.forager_capacity:
+            excess = total_plants - self.forager_capacity
+            self.log_gameplay(f"[FORAGER]: Overloaded! Discarding {excess} plants")
+            
+            # Proportionally reduce healthy and unhealthy plants
+            healthy_ratio = self.forager["healthy"] / total_plants if total_plants > 0 else 0
+            healthy_to_keep = int(self.forager_capacity * healthy_ratio)
+            unhealthy_to_keep = self.forager_capacity - healthy_to_keep
+            
+            self.forager["healthy"] = healthy_to_keep
+            self.forager["unhealthy"] = unhealthy_to_keep
+        
+        net_food = self.forager["healthy"] - self.forager["unhealthy"]
+        self.camp["food"] += net_food
+        
+        # Ensure food doesn't go negative
         if self.camp["food"] < 0:
             self.camp["food"] = 0
-
-        print(self.camp["food"])
+            
+        total_brought_back = self.forager["healthy"] + self.forager["unhealthy"]
+        self.log_gameplay(f"[FORAGER]: Returned to camp with {total_brought_back} plants. Net food: {net_food}")
+        
+        print(f"[FORAGER DEBUG] Camp food after foraging: {self.camp['food']}")
 
         self.forager["healthy"] = 0
         self.forager["unhealthy"] = 0
+    
+    def camp_kick(self, humanoid):
+        """Remove a humanoid from camp["population"] (exile them)"""
+        if humanoid in self.camp["population"]:
+            self.camp["population"].remove(humanoid)
+            print(f"[KICK] {humanoid.fp} removed from camp")
+            self.log_gameplay(f"[CAMP]: Exiled {humanoid.fp.split('/')[-1]} from camp")
+            
+            # Remove from assignments if they were assigned
+            for role, assigned in self.assignments.items():
+                if assigned == humanoid:
+                    self.assignments[role] = None
+
+    def camp_kill(self, humanoid):
+        """Kill a humanoid (remove from camp and update killed count)"""
+        if humanoid in self.camp["population"]:
+            self.camp["population"].remove(humanoid)
+            self.scorekeeper["killed"] += 1
+            print(f"[KILL] {humanoid.fp} killed")
+            self.log_gameplay(f"[CAMP]: Executed {humanoid.fp.split('/')[-1]}")
+            
+            # Remove from assignments if they were assigned
+            for role, assigned in self.assignments.items():
+                if assigned == humanoid:
+                    self.assignments[role] = None
         
 
 
@@ -311,71 +353,6 @@ class ScoreKeeper(object):
         # self.remaining_time -= ActionCost.SUPPLYRUN.value # Assuming a SUPPLYRUN action cost
         # self.camp['supplies'] += items.get('medical', 0) + items.get('tools', 0)
     
-    
-    # =====================  END‑OF‑DAY  ======================================
-    def end_day(self):
-        """
-        Flush ambulance, apply resource production / morale / food use,
-        reset time & increment day.
-        """
-        
-        ambulance_worker = self.assignments["ambulance"]
-        forager = self.assignments["foraging"]
-        
-        # forager job calculation first
-        if forager:
-            if forager.is_injured():
-                food_gain = self.food_per_forager_injured
-                supplies_gain = 0
-            else:
-                food_gain = self.food_per_forager_healthy
-                supplies_gain = (self.supplies_per_forager_healthy_criminal
-                                 if forager.profession == Profession.CRIMINAL
-                                 else self.supplies_per_forager_healthy_other)
-            self.camp["food"]     += food_gain
-            self.camp["supplies"] += supplies_gain
-        
-        # supply runner calculation second
-        
-
-
-        # morale
-        morale_delta = 0.0
-        
-        # role bonus morale
-        if ambulance_worker and ambulance_worker.profession == Profession.DOCTOR and ambulance_worker.is_healthy():
-            morale_delta += self.morale_bonus_doctor
-        if forager and forager.profession == Profession.SCAVENGER and forager.is_healthy():
-            morale_delta += self.morale_bonus_scavenger
-        # generic morale
-        if ambulance_worker and ambulance_worker.is_healthy() and ambulance_worker.profession != Profession.DOCTOR:
-            morale_delta += self.morale_bonus_generic
-        if forager and forager.is_healthy() and forager.profession != Profession.CRIMINAL:
-            morale_delta += self.morale_bonus_generic
-
-        # zombie penalty
-        zombies = self.ambulance["zombie"]
-        morale_delta -= zombies * self.morale_penalty_per_zombie
-        self.camp["morale"] = max(0.0, min(100.0, self.camp["morale"] + morale_delta))
-
-        # food
-        total_people = len(self.camp["population"])
-        consumption = int(total_people * self.food_consumption_per_person)
-        self.camp["food"] = max(0, self.camp["food"] - consumption)
-
-
-        self.ambulance_scram()
-
-        # Save daily stats to local file
-        self._save_daily_stats_to_local_file()
-        self.day += 1
-        print(f"End of day {self.day-1}: morale={self.camp['morale']:.1f}, food={self.camp['food']}, supplies={self.camp['supplies']}")
-        self.log_gameplay(f"[LOG]: ENDING DAY.")
-        self.log_gameplay(f"[LOG]: Morale: {self.camp['morale']:.1f}, Food: {self.camp['food']}, Supplies: {self.camp['supplies']}")
-        self.log_gameplay(f"[LOG]: === Day {self.day-1} Complete ===")
-
-
-    # ------------------------------------------------------------------------
     
     # Other methods for ScoreKeeper
     # Might seem redundant, but calling scorekeeper.scorekeeper is weird, so this is the main method to get the # of killed/saved
@@ -502,30 +479,6 @@ class ScoreKeeper(object):
         print(f"--- Day {self.day-1} concluded. Starting Day {self.day}. ---")
         self.log_gameplay(f"[LOG]: Starting Day {self.day}")
 
-    def camp_kick(self, humanoid):
-        """Remove a humanoid from camp["population"] (exile them)"""
-        if humanoid in self.camp["population"]:
-            self.camp["population"].remove(humanoid)
-            print(f"[KICK] {humanoid.fp} removed from camp")
-            self.log_gameplay(f"[CAMP]: Exiled {humanoid.fp.split('/')[-1]} from camp")
-            
-            # Remove from assignments if they were assigned
-            for role, assigned in self.assignments.items():
-                if assigned == humanoid:
-                    self.assignments[role] = None
-
-    def camp_kill(self, humanoid):
-        """Kill a humanoid (remove from camp and update killed count)"""
-        if humanoid in self.camp["population"]:
-            self.camp["population"].remove(humanoid)
-            self.scorekeeper["killed"] += 1
-            print(f"[KILL] {humanoid.fp} killed")
-            self.log_gameplay(f"[CAMP]: Executed {humanoid.fp.split('/')[-1]}")
-            
-            # Remove from assignments if they were assigned
-            for role, assigned in self.assignments.items():
-                if assigned == humanoid:
-                    self.assignments[role] = None
     
     # functions below most likely for AI training purposes, not used in gameplay
     

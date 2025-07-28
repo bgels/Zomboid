@@ -30,12 +30,9 @@ class NavButtons:
         self._make_assignment(parent, "foraging", 500)
         self._make_assignment(parent, "supply_runner", 600)
         
-        # End day button for debugging (moved down to accommodate third assignment)
-        self._add_end_day_button(parent, 657)
-        
     def _make_assignment(self, parent, role, top):
         frame = tk.Frame(parent, bg="#929292", width=304, height=62)
-        frame.place(x=933, y=top)
+        frame.place(x=1000, y=top)
         self.widgets.append(frame)
 
         label = tk.Label(frame, text=f"{role.title()}:", bg="#929292")
@@ -90,21 +87,6 @@ class NavButtons:
         print(f"[ASSIGN] None -> {role}")
         if self.console:
             self.console.log(f"[CAMP]: Player has Unassigned {role} role")
-
-    def _add_end_day_button(self, parent, top):
-        btn = tk.Button(parent, text="End Day", command=self._end_day)
-        btn.place(x=800, y=top, width=75, height=40)
-        self.widgets.append(btn)
-
-    def _end_day(self): 
-        """Simple end day - just forces time to run out"""
-        if self.scorekeeper:
-            # Set remaining time to a low number to trigger end of day
-            self.scorekeeper.remaining_time = 5
-            if self.console:
-                self.console.log("[DEBUG]: Forcing end of day by setting time low")
-                self.console.log("[DEBUG]: END DAY Debug button pending removal, please do so soon!")
-
 
     def destroy(self):
         for w in self.widgets: w.destroy()

@@ -113,13 +113,19 @@ class UI(object):
         print("UI: show_scene called for initial scene.")
 
         
-
-        
         
         # DEBUGGING
         # Coordinate logging 
         self.root.bind("<Button-1>", on_click)
         
+        # Keyboard shortcuts for scene switching
+        self.root.bind("<Key-1>", lambda e: self.handle_key_shortcut(Scene.HOME_BASE))
+        self.root.bind("<Key-2>", lambda e: self.handle_key_shortcut(Scene.AMBULANCE))
+        self.root.bind("<Key-3>", lambda e: self.handle_key_shortcut(Scene.FORAGER))
+        self.root.bind("<Key-4>", lambda e: self.handle_key_shortcut(Scene.SUPPLY_RUNNER))
+        
+        # Make sure the window can receive key events
+        self.root.focus_set()
         
         ####
         self.root.mainloop()
@@ -226,3 +232,17 @@ class UI(object):
         """
         print("UI: Day ended, transitioning to summary scene...")
         self.show_scene(Scene.SUMMARY)
+    
+    def handle_key_shortcut(self, target_scene: Scene):
+        """
+        Handles keyboard shortcuts for scene switching.
+        Only allows switching if not in summary or historical stats scenes.
+        """
+        # Don't allow scene switching during summary or historical stats
+        if self.active_scene_name in [Scene.SUMMARY, Scene.HISTORICAL_STATS]:
+            print(f"UI: Key shortcut ignored - currently in {self.active_scene_name.value} scene")
+            return
+        
+        # Switch to the target scene
+        print(f"UI: Key shortcut pressed - switching to {target_scene.value}")
+        self.show_scene(target_scene)
