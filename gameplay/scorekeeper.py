@@ -392,28 +392,9 @@ class ScoreKeeper(object):
             self.camp["food"]     += food_gain
             self.camp["supplies"] += supplies_gain
         
-        # supply runner calculation
-        supplyrunner = self.supplyrunner_worker
-        if supplyrunner:
-            fp = getattr(supplyrunner, 'fp', None)
-            stat = getattr(supplyrunner, 'supply_running_competency', 1)
-            days = self.supplyrunner_days_on_job.get(fp, 1)
-            # Calculate death chance: 20% - 5% per stat level (stat 1: 20%, stat 2: 15%, stat 3: 10%)
-            death_chance = max(0.05, 0.20 - 0.05 * (stat - 1))
-            import random
-            if random.random() < death_chance:
-                self.camp_kill(supplyrunner)
-                self.log_gameplay(f"[SUPPLY RUNNER]: {fp} died on the job!")
-                self.supplyrunner_worker = None
-            else:
-                # Supplies bonus: 5*stat + 3*stat*(days_on_job-1)
-                bonus = 5 * stat + 3 * stat * (days - 1)
-                self.camp["supplies"] += bonus
-                self.log_gameplay(f"[SUPPLY RUNNER]: {fp} returned with {bonus} bonus supplies (stat {stat}, {days} days on job)")
-        # Auto-scram if not already done
-        if not self.supplyrunner_scrammed:
-            self.supplyrunner_scram()
-        self.supplyrunner_scrammed = False
+        # supply runner calculation second
+        
+
 
         # morale
         morale_delta = 0.0
@@ -656,16 +637,17 @@ class ScoreKeeper(object):
 
 
     def get_current_capacity(self, class_type: int):
+        # class_type is unused here since this method is specific to ambulance.
+        # If you later have get_current_capacity for other types, you'd add similar methods.
         if class_type == 0:
             return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"]
         if class_type == 1:
             if self.forager["healthy"] + self.forager["unhealthy"] > self.forager_capacity:
                 return self.forager_capacity
             return self.forager["healthy"] + self.forager["unhealthy"]
-        if class_type == 2:
-            return self.supplyrunner["weight"]
 
     def at_capacity(self, class_type: int):
+        # class_type is unused here since this method is specific to ambulance.
         if class_type == 0:
             return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"] >= self.ambulance_capacity
         if class_type == 1:
