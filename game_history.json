@@ -1,101 +1,51 @@
 [
     {
-        "timestamp": "2025-07-28T01:03:55.591564",
+        "timestamp": "2025-07-28T02:50:52.750107",
         "dayNumber": 0,
-        "saved": 0,
-        "killed": 0,
-        "medical_supplies": 32,
-        "food_supplies": 25,
-        "tool_supplies": 0,
-        "gameMode": "user"
-    },
-    {
-        "timestamp": "2025-07-28T01:04:26.276430",
-        "dayNumber": 1,
-        "saved": 4,
-        "killed": 0,
-        "medical_supplies": 32,
-        "food_supplies": 19,
-        "tool_supplies": 0,
-        "gameMode": "user"
-    },
-    {
-        "timestamp": "2025-07-28T01:05:14.365857",
-        "dayNumber": 2,
-        "saved": 3,
-        "killed": 0,
-        "medical_supplies": 34,
-        "food_supplies": 17,
-        "tool_supplies": 0,
-        "gameMode": "user"
-    },
-    {
-        "timestamp": "2025-07-28T01:05:43.998658",
-        "dayNumber": 3,
-        "saved": 0,
-        "killed": 0,
-        "medical_supplies": 36,
-        "food_supplies": 26,
-        "tool_supplies": 0,
-        "gameMode": "user"
-    },
-    {
-        "timestamp": "2025-07-28T01:51:28.569288",
-        "dayNumber": 0,
-        "saved": 0,
+        "saved": 8,
         "killed": 0,
         "medical_supplies": 25,
-        "food_supplies": 25,
+        "food_supplies": 13,
         "tool_supplies": 0,
         "gameMode": "user"
     },
     {
-        "timestamp": "2025-07-28T01:55:37.644497",
-        "dayNumber": 0,
-        "saved": 0,
-        "killed": 0,
-        "medical_supplies": 25,
-        "food_supplies": 25,
-        "tool_supplies": 0,
-        "gameMode": "user"
-    },
-    {
-        "timestamp": "2025-07-28T02:09:48.114281",
-        "dayNumber": 0,
-        "saved": 0,
-        "killed": 0,
-        "medical_supplies": 37,
-        "food_supplies": 25,
-        "tool_supplies": 0,
-        "gameMode": "user"
-    },
-    {
-        "timestamp": "2025-07-28T02:10:18.104364",
+        "timestamp": "2025-07-28T02:51:22.468057",
         "dayNumber": 1,
         "saved": 0,
         "killed": 0,
-        "medical_supplies": 50,
-        "food_supplies": 25,
+        "medical_supplies": 27,
+        "food_supplies": 11,
         "tool_supplies": 0,
         "gameMode": "user"
     },
     {
-        "timestamp": "2025-07-28T02:10:48.381623",
+        "timestamp": "2025-07-28T02:51:52.264091",
         "dayNumber": 2,
         "saved": 0,
         "killed": 0,
-        "medical_supplies": 62,
-        "food_supplies": 25,
+        "medical_supplies": 29,
+        "food_supplies": 9,
         "tool_supplies": 0,
         "gameMode": "user"
     },
     {
-        "timestamp": "2025-07-28T02:29:30.067105",
+        "timestamp": "2025-07-28T02:54:22.892957",
         "dayNumber": 0,
-        "saved": 1,
-        "killed": 4,
+        "saved": 0,
+        "killed": 0,
         "medical_supplies": 25,
-        "food_supplies": 24,
+        "food_supplies": 44,
+        "tool_supplies": 0,
+        "gameMode": "user"
+    },
+    {
+        "timestamp": "2025-07-28T02:54:59.280578",
+        "dayNumber": 1,
+        "saved": 0,
+        "killed": 0,
+        "medical_supplies": 29,
+        "food_supplies": 44,
         "tool_supplies": 0,
         "gameMode": "user"
     }

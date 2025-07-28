@@ -117,7 +117,7 @@ class SupplyRunnerScene:
         self.inventory_canvas.create_rectangle(20, 5, 20+fill_length, 5+bar_height, fill=color, outline="")
         self.inventory_canvas.create_text(150, 20, text=f"{weight:.1f} / {max_weight} lbs", fill="#fff", font=("Arial", 12, "bold"))
         item_count = self.scorekeeper.supplyrunner["item_count"]
-        self.inventory_canvas.create_text(260, 20, text=f"Items: {item_count}", fill="#fff", font=("Arial", 10))
+        self.inventory_canvas.create_text(150, 38, text=f"Items: {item_count}", fill="#fff", font=("Arial", 10))
 
     def clear_zombies(self):
         if self.cooldown or not self.current_location:

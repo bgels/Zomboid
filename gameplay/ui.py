@@ -62,22 +62,22 @@ class UI(object):
         # Navigation buttons placed directly on background
         self.btn_home = tk.Button(self.bg_label, text="Home Base", command=lambda: self.show_scene(Scene.HOME_BASE),
                            relief="flat", bd=0, highlightthickness=0, takefocus=False, 
-                           activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
+                           activebackground="white", activeforeground="black", bg="white", fg="black")
         self.btn_home.place(x=149, y=27, width=74, height=40)
         
         self.btn_ambulance = tk.Button(self.bg_label, text="Ambulance", command=lambda: self.show_scene(Scene.AMBULANCE),
                                 relief="flat", bd=0, highlightthickness=0, takefocus=False,
-                                activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
+                                activebackground="white", activeforeground="black", bg="white", fg="black")
         self.btn_ambulance.place(x=241, y=24, width=75, height=40)
         
         self.btn_forager = tk.Button(self.bg_label, text="Forager", command=lambda: self.show_scene(Scene.FORAGER),
                               relief="flat", bd=0, highlightthickness=0, takefocus=False,
-                              activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
+                              activebackground="white", activeforeground="black", bg="white", fg="black")
         self.btn_forager.place(x=330, y=25, width=55, height=40)
         
         self.btn_supply_runner = tk.Button(self.bg_label, text="Supply Runner", command=lambda: self.show_scene(Scene.SUPPLY_RUNNER),
                                     relief="flat", bd=0, highlightthickness=0, takefocus=False,
-                                    activebackground="#2C2C2C", activeforeground="white", bg="#2C2C2C", fg="white")
+                                    activebackground="white", activeforeground="black", bg="white", fg="black")
         self.btn_supply_runner.place(x=400, y=27, width=85, height=40)
         
         # Console log placed directly on background

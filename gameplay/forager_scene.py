@@ -43,18 +43,18 @@ class ForagerScene:
         self.capacity_meter.update_fill(self.scorekeeper.get_current_capacity(1))
 
     def get_next(self):
-        remaining = len(self.data_parser.unvisited[1]) # <---
+        remaining = len(self.data_parser.unvisited[1])
         if remaining == 0 or self.scorekeeper.remaining_time <= 0:
             pass
         else:
-            plants = self.data_parser.get_random(1) # <---
+            plants = self.data_parser.get_random(1)
             self.plants = plants
             fp = join(self.data_fp, self.plants.fp)
             self.game_viewer.create_photo(fp)
         self.disable_buttons()
 
     def disable_buttons(self):
-        remaining = len(self.data_parser.unvisited[1]) #<----__
+        remaining = len(self.data_parser.unvisited[1])
         self.button_menu.disable_buttons(self.scorekeeper.remaining_time, remaining, self.scorekeeper.at_capacity(1)) #<----
 
     def end_day(self):
