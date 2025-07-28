@@ -80,6 +80,7 @@ class ScoreKeeper(object):
         self.injured_death_penalty = 3
         self.firing_penalty = 3
         self.starvation_penalty = 5
+        self.camp_kick_penalty = 3
 
         self.reset() # Initial reset when the ScoreKeeper is created
         
@@ -582,6 +583,12 @@ class ScoreKeeper(object):
                 self.log_gameplay(died + " died to starvation.")
                 self.camp["population"].remove(died)
                 self.camp["morale"] -= self.starvation_penalty
+
+                # Remove from assignments if they were assigned
+                for role, assigned in self.assignments.items():
+                    if assigned == died:
+                        self.assignments[role] = None
+                        
             self.camp["food"] = 0
         else:
             self.camp["food"] -= consumption
@@ -711,7 +718,8 @@ class ScoreKeeper(object):
             self.camp["population"].remove(humanoid)
             print(f"[KICK] {humanoid.fp} removed from camp")
             self.log_gameplay(f"[CAMP]: Exiled {humanoid.fp.split('/')[-1]} from camp")
-            
+            self.camp["morale"] -= self.camp_kick_penalty
+
             # Remove from assignments if they were assigned
             for role, assigned in self.assignments.items():
                 if assigned == humanoid:
