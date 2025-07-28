@@ -77,7 +77,7 @@ class ScoreKeeper(object):
         self.morale_bonus_generic  = 0.2
         self.morale_penalty_per_zombie = 1.0
 
-        self.job_cost = 5
+        self.job_cost = 3
         self.zombie_scram_penalty = 5
         self.heal_cost = 3
         self.injured_death_penalty = 3
