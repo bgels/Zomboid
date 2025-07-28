@@ -1,4 +1,6 @@
 import random
+import json
+import os
 from gameplay.enums import State, Profession
 
 #MAP_CLASS_STR_TO_INT = {s.value:i for i,s in enumerate(State)}
@@ -9,15 +11,68 @@ class Humanoid(object):
     """
     Are they a human or a zombie???
     """
+    
+    # Class variables to store name lists (loaded once)
+    _first_names = None
+    _last_names = None
+    
+    #FULLY GPT GENERATED
+    @classmethod
+    def _load_names(cls):
+        """Load first and last names from JSON files"""
+        if cls._first_names is None or cls._last_names is None:
+            try:
+                current_dir = os.path.dirname(os.path.abspath(__file__))
+                
+                # first names
+                first_names_path = os.path.join(current_dir, '..', 'data', 'first_names.json')
+                with open(first_names_path, 'r') as f:
+                    cls._first_names = json.load(f)
+                
+                # last names  
+                last_names_path = os.path.join(current_dir, '..', 'data', 'last_names.json')
+                with open(last_names_path, 'r') as f:
+                    cls._last_names = json.load(f)
+                    
+                print(f"Loaded {len(cls._first_names)} first names and {len(cls._last_names)} last names")
+                
+            except FileNotFoundError as e:
+                print(f"Warning: Name files not found ({e}). Using default names.")
+                cls._first_names = ["Alex", "Jordan", "Taylor", "Casey", "Morgan", "Riley", "Sage", "Quinn"]
+                cls._last_names = ["Smith", "Johnson", "Brown", "Davis", "Miller", "Wilson", "Moore", "Anderson"]
+            except json.JSONDecodeError as e:
+                print(f"Warning: Error reading name files ({e}). Using default names.")
+                cls._first_names = ["Alex", "Jordan", "Taylor", "Casey", "Morgan", "Riley", "Sage", "Quinn"]
+                cls._last_names = ["Smith", "Johnson", "Brown", "Davis", "Miller", "Wilson", "Moore", "Anderson"]
+    
+    @classmethod
+    def _generate_random_name(cls):
+        """Generate a random first and last name"""
+        cls._load_names()
+        first_name = random.choice(cls._first_names)
+        last_name = random.choice(cls._last_names)
+        return first_name, last_name
 
     def __init__(self, fp, state: State | str, value = 0): # State can take in string or State Enum (Enum is preferred)
         self.fp = fp
         self.state: State = state if isinstance(state, State) else State(state)
+        
+        # Generate random name
+        self.first_name, self.last_name = self._generate_random_name()
+        
         self.profession = self.roll_profession()
         self.loyalty = self.roll_loyalty()
         self.set_competency()
         self.camp_job = False
         # self.value = value
+    
+    def get_full_name(self):
+        """Return the full name (first + last)"""
+        return f"{self.first_name} {self.last_name}"
+    
+    def get_display_name(self):
+        """Return the name for display purposes"""
+        return self.get_full_name()
 
     def roll_profession(self):
         rand_Job = random.random()

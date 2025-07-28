@@ -392,7 +392,8 @@ class ScoreKeeper(object):
             self.camp["food"]     += food_gain
             self.camp["supplies"] += supplies_gain
         
-        # supply runner calculation
+        # supply runner calculation second
+        
         supplyrunner = self.supplyrunner_worker
         if supplyrunner:
             fp = getattr(supplyrunner, 'fp', None)
@@ -414,6 +415,7 @@ class ScoreKeeper(object):
         if not self.supplyrunner_scrammed:
             self.supplyrunner_scram()
         self.supplyrunner_scrammed = False
+
 
         # morale
         morale_delta = 0.0
@@ -513,70 +515,6 @@ class ScoreKeeper(object):
         except Exception as e:
             print(f"Local Storage Error: Failed to save daily stats: {e}")
 
-    # ------------------ END OF DAY SYSTEM ------------------
-    def end_day(self):
-        """
-        Process end of day: flush ambulance, produce resources, update population/morale,
-        consume food, reset time and assignments.
-        """
-        print(f"--- End of Day {self.day} ---")
-        self.log_gameplay(f"[LOG]: === Day {self.day} Complete ===")
-        
-        # 1. Process assignments for resource and morale changes
-        ambulance_worker = self.assignments.get("ambulance")
-        forager = self.assignments.get("foraging")
-        
-        # Forager job calculation
-        if forager:
-            if forager.is_injured():
-                food_gain = self.food_per_forager_injured
-                supplies_gain = 0
-            else:
-                food_gain = self.food_per_forager_healthy
-                supplies_gain = (self.supplies_per_forager_healthy_criminal
-                                 if forager.profession == Profession.CRIMINAL
-                                 else self.supplies_per_forager_healthy_other)
-            self.camp["food"] += food_gain
-            self.camp["supplies"] += supplies_gain
-            print(f"[END DAY] Forager {forager.fp.split('/')[-1]} brought back {food_gain} food and {supplies_gain} supplies.")
-            self.log_gameplay(f"[LOG]: Forager returned with {food_gain} food and {supplies_gain} supplies")
-
-        # Morale calculation
-        morale_delta = 0.0
-        if ambulance_worker and ambulance_worker.profession == Profession.DOCTOR and ambulance_worker.is_healthy():
-            morale_delta += self.morale_bonus_doctor
-        if forager and forager.profession == Profession.SCAVENGER and forager.is_healthy():
-            morale_delta += self.morale_bonus_scavenger
-        if ambulance_worker and ambulance_worker.is_healthy() and ambulance_worker.profession != Profession.DOCTOR:
-            morale_delta += self.morale_bonus_generic
-        if forager and forager.is_healthy() and forager.profession != Profession.CRIMINAL:
-            morale_delta += self.morale_bonus_generic
-
-        # Zombie penalty for morale
-        zombies_in_camp = sum(1 for h in self.camp["population"] if h.is_zombie())
-        morale_delta -= zombies_in_camp * self.morale_penalty_per_zombie
-        self.camp["morale"] = max(0.0, min(100.0, self.camp["morale"] + morale_delta))
-        print(f"[END DAY] Morale changed by {morale_delta:.2f}. New morale: {self.camp['morale']:.2f}")
-        if morale_delta != 0:
-            self.log_gameplay(f"[LOG]: Camp morale {'+' if morale_delta > 0 else ''}{morale_delta:.1f} -> {self.camp['morale']:.1f}")
-
-        # 2. Food Consumption
-        total_people = len(self.camp["population"])
-        consumption = int(total_people * self.food_consumption_per_person)
-        self.camp["food"] = max(0, self.camp["food"] - consumption)
-        print(f"[END DAY] Camp consumed {consumption} food. Food remaining: {self.camp['food']}")
-        if consumption > 0:
-            self.log_gameplay(f"[LOG]: Camp consumed {consumption} food (feeding {total_people} people)")
-
-        # 3. Flush ambulance for any remaining people
-        self.ambulance_scram()
-
-        # 4. Save stats and prepare for next day
-        self._save_daily_stats_to_local_file()
-        self.day += 1
-        
-        print(f"--- Day {self.day-1} concluded. Starting Day {self.day}. ---")
-        self.log_gameplay(f"[LOG]: Starting Day {self.day}")
 
     def camp_kick(self, humanoid):
         """Remove a humanoid from camp["population"] (exile them)"""
@@ -656,6 +594,8 @@ class ScoreKeeper(object):
 
 
     def get_current_capacity(self, class_type: int):
+        # class_type is unused here since this method is specific to ambulance.
+        # If you later have get_current_capacity for other types, you'd add similar methods.
         if class_type == 0:
             return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"]
         if class_type == 1:
@@ -666,6 +606,7 @@ class ScoreKeeper(object):
             return self.supplyrunner["weight"]
 
     def at_capacity(self, class_type: int):
+        # class_type is unused here since this method is specific to ambulance.
         if class_type == 0:
             return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"] >= self.ambulance_capacity
         if class_type == 1:
