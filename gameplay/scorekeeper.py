@@ -1,10 +1,10 @@
-from gameplay.enums import ActionCost, ActionState, Profession
+from gameplay.enums import ActionCost, ActionState, Profession, State
 import pandas as pd
 import datetime
 import json
 import os
-
-
+import random
+import math
 
 MAP_ACTION_STR_TO_INT = {s.value:i for i,s in enumerate(ActionState)}
 MAP_ACTION_INT_TO_STR = [s.value for s in ActionState]
@@ -24,10 +24,11 @@ MAP_ACTION_INT_TO_STR = [s.value for s in ActionState]
 #  The competency stats of the humanoids are not used in the current implementation, but they can be used to affect the foraging/supply running/ambulance actions in the future
 
 class ScoreKeeper(object):
-    def __init__(self, shift_len, capacity):
+    def __init__(self, shift_len, capacity, data_parser):
         self.shift_len = int(shift_len)  # minutes
         self.ui = None  # Will be set by UI after initialization
         self.console = None  # Will be set to UI console for gameplay messages
+        self.data_parser = data_parser
 
         self.ambulance_capacity = 10 
         self.forager_capacity = 75
@@ -68,14 +69,22 @@ class ScoreKeeper(object):
         self.supplies_per_forager_healthy_criminal = 4
         self.supplies_per_forager_healthy_other    = 2
         
-        self.food_consumption_per_person       = 1.5
+        self.food_consumption_per_person       = 2
 
         self.morale_bonus_doctor   = 0.9
         self.morale_bonus_scavenger = 0.6
         self.morale_bonus_civilian = 0.4
         self.morale_bonus_generic  = 0.2
         self.morale_penalty_per_zombie = 1.0
-        
+
+        self.job_cost = 3
+        self.zombie_scram_penalty = 5
+        self.heal_cost = 3
+        self.injured_death_penalty = 3
+        self.firing_penalty = 3
+        self.starvation_penalty = 5
+        self.camp_kick_penalty = 3
+
         self.reset() # Initial reset when the ScoreKeeper is created
         
     def reset(self):
@@ -341,6 +350,7 @@ class ScoreKeeper(object):
             print("[SCRAM DEBUG] Zombies detected - all humans killed")
             self.log_gameplay(f"[AMB]: Zombies detected in Ambulance - All humans killed")
             self.scorekeeper["killed"] += self.ambulance["injured"] + self.ambulance["healthy"]
+            self.camp["moral"] -= self.zombie_scram_penalty
         else:
             print("[SCRAM DEBUG] No zombies - saving all humans to camp")
             self.log_gameplay(f"[AMB]: No zombies detected in Ambulance - Saving all humans to camp")
@@ -491,36 +501,55 @@ class ScoreKeeper(object):
         
         # forager job calculation first
         if forager:
-            if forager.is_injured():
-                food_gain = self.food_per_forager_injured
-                supplies_gain = 0
+            if self.camp["supplies"] - self.job_cost < 0:
+                self.log_gameplay("Not enough supplies, forager did not deploy")
             else:
-                food_gain = self.food_per_forager_healthy
-                supplies_gain = (self.supplies_per_forager_healthy_criminal
-                                 if forager.profession == Profession.CRIMINAL
-                                 else self.supplies_per_forager_healthy_other)
-            self.camp["food"]     += food_gain
-            self.camp["supplies"] += supplies_gain
+                self.camp["supplies"] -= self.job_cost
+                if forager.loyalty == -1 or forager.foraging_competency == 1:
+                    self.camp["food"] += random.randint(5, 16)
+                elif forager.foraging_competency == 2:
+                    self.camp["food"] += math.floor(random.randint(5, 16) * 1.5)
+                elif forager.foraging_competency == 3:
+                    self.camp["food"] += math.floor(random.randint(5, 16) * 2.5)
+                elif forager.foraging_competency == 4:
+                    self.camp["food"] += math.floor(random.randint(5, 16) * 4)
+                elif forager.foraging_competency == 5:
+                    self.camp["food"] += math.floor(random.randint(5, 16) * 6)
+                if forager.foraging_competency < 5:
+                    if forager.loyalty == 0:
+                        if(random.random() > .8):
+                            forager.foraging_competency += 1
+                    elif forager.loyalty == 1:
+                        if(random.random() > .6):
+                            forager.foraging_competency += 1
+
         
         # supply runner calculation second
         
         supplyrunner = self.supplyrunner_worker
         if supplyrunner:
-            fp = getattr(supplyrunner, 'fp', None)
-            stat = getattr(supplyrunner, 'supply_running_competency', 1)
-            days = self.supplyrunner_days_on_job.get(fp, 1)
-            # Calculate death chance: 20% - 5% per stat level (stat 1: 20%, stat 2: 15%, stat 3: 10%)
-            death_chance = max(0.05, 0.20 - 0.05 * (stat - 1))
-            import random
-            if random.random() < death_chance:
-                self.camp_kill(supplyrunner)
-                self.log_gameplay(f"[SUPPLY RUNNER]: {fp} died on the job!")
-                self.supplyrunner_worker = None
+            if self.camp["supplies"] - self.job_cost < 0:
+                self.log_gameplay("Not enough supplies, supply runner did not deploy")
             else:
-                # Supplies bonus: 5*stat + 3*stat*(days_on_job-1)
-                bonus = 5 * stat + 3 * stat * (days - 1)
-                self.camp["supplies"] += bonus
-                self.log_gameplay(f"[SUPPLY RUNNER]: {fp} returned with {bonus} bonus supplies (stat {stat}, {days} days on job)")
+                self.camp["supplies"] -= self.job_cost
+                if supplyrunner.loyalty == -1 or supplyrunner.supply_running_competency == 1:
+                    self.camp["supplies"] += random.randint(1, 11)
+                elif supplyrunner.supply_running_competency == 2:
+                    self.camp["supplies"] += math.floor(random.randint(1, 11) * 1.4)
+                elif supplyrunner.supply_running_competency == 3:
+                    self.camp["supplies"] += math.floor(random.randint(1, 11) * 2)
+                elif supplyrunner.supply_running_competency == 4:
+                    self.camp["supplies"] += math.floor(random.randint(1, 11) * 2.7)
+                elif supplyrunner.supply_running_competency == 5:
+                    self.camp["supplies"] += math.floor(random.randint(1, 11) * 3.5)
+                if supplyrunner.supply_running_competency < 5:
+                    if forager.loyalty == 0:
+                        if(random.random() > .8):
+                            forager.forager_competency += 1
+                    elif forager.loyalty == 1:
+                        if(random.random() > .6):
+                            forager.forager_competency += 1
+    
         # Auto-scram if not already done
         if not self.supplyrunner_scrammed:
             self.supplyrunner_scram()
@@ -541,18 +570,98 @@ class ScoreKeeper(object):
         if forager and forager.is_healthy() and forager.profession != Profession.CRIMINAL:
             morale_delta += self.morale_bonus_generic
 
-        # zombie penalty
-        zombies = self.ambulance["zombie"]
-        morale_delta -= zombies * self.morale_penalty_per_zombie
-        self.camp["morale"] = max(0.0, min(100.0, self.camp["morale"] + morale_delta))
+        if ambulance_worker:
+            if self.camp["supplies"] - self.job_cost < 0:
+                self.log_gameplay("Not enough supplies, ambulance did not deploy")
+            else:
+                self.camp["supplies"] -= self.job_cost
+                zombie_chance = 0
+                if ambulance_worker.loyalty == -1:
+                    zombie_chance = .2
+                elif ambulance_worker.ambulance_competency == 1:
+                    zombie_chance = .1
+                elif ambulance_worker.ambulance_competency == 2:
+                    zombie_chance = .05
+                elif ambulance_worker.ambulance_competency == 3:
+                    zombie_chance = .01
+                if (random.random() < zombie_chance):
+                    self.camp["morale"] -= self.zombie_scram_penalty
+                    self.log_gameplay("Oh no! Ambulance brought back zombies!")
+                elif ambulance_worker.loyalty == -1 or ambulance_worker.ambulance_competency == 1:
+                    for x in range(random.randint(0, 3)):
+                        human = self.data_parser.get_random(0)
+                        if human.is_zombie():
+                            x -= 1
+                        else:
+                            self.ambulance_save(human)
+                elif ambulance_worker.ambulance_competency == 2:
+                    for x in range(random.randint(1, 4)):
+                        human = self.data_parser.get_random(0)
+                        if human.is_zombie():
+                            x -= 1
+                        else:
+                            self.ambulance_save(human)
+                elif ambulance_worker.ambulance_competency == 3:
+                    for x in range(random.randint(2, 5)):
+                        human = self.data_parser.get_random(0)
+                        if human.is_zombie():
+                            x -= 1
+                        else:
+                            self.ambulance_save(human)
+                elif ambulance_worker.ambulance_competency == 4:
+                    for x in range(random.randint(3, 6)):
+                        human = self.data_parser.get_random(0)
+                        if human.is_zombie():
+                            x -= 1
+                        else:
+                            self.ambulance_save(human)
+                elif ambulance_worker.ambulance_competency == 5:
+                    for x in range(random.randint(4, 7)):
+                        human = self.data_parser.get_random(0)
+                        if human.is_zombie():
+                            x -= 1
+                        else:
+                            self.ambulance_save(human)
+                self.ambulance_scram()
+                for human in self.camp["population"]:
+                    if human.is_injured: 
+                        if self.camp["supplies"] - self.heal_cost < 0:
+                            self.log_gameplay("Not enough supplies, " + human.first_name + " " + human.last_name + " died to their injuries.")
+                            self.camp["population"].remove(human)
+                            self.camp["morale"] -= self.injured_death_penalty
+                        else:
+                            self.camp["supplies"] -= self.heal_cost
+                            human.state = State.HEALTHY
+        else:
+            for human in self.camp["population"]:
+                if human.is_injured:
+                    self.log_gameplay(human.first_name + " " + human.last_name + " died to their injuries.")
+                    self.camp["population"].remove(human)
+                    self.camp["morale"] -= self.injured_death_penalty
+
+
+
+
 
         # food
         total_people = len(self.camp["population"])
         consumption = int(total_people * self.food_consumption_per_person)
-        self.camp["food"] = max(0, self.camp["food"] - consumption)
+        if self.camp["food"] - consumption < 0:
+            dead = math.ceil((consumption - self.camp["food"]) / self.food_consumption_per_person)
+            for x in range(dead):
+                died = random.choice(self.camp["population"])
+                self.log_gameplay(died + " died to starvation.")
+                self.camp["population"].remove(died)
+                self.camp["morale"] -= self.starvation_penalty
 
-
-        self.ambulance_scram()
+                # Remove from assignments if they were assigned
+                for role, assigned in self.assignments.items():
+                    if assigned == died:
+                        self.assignments[role] = None
+                        
+            self.camp["food"] = 0
+        else:
+            self.camp["food"] -= consumption
 
         # Save daily stats to local file
         self._save_daily_stats_to_local_file()
@@ -786,7 +895,8 @@ class ScoreKeeper(object):
             self.camp["population"].remove(humanoid)
             print(f"[KICK] {humanoid.fp} removed from camp")
             self.log_gameplay(f"[CAMP]: Exiled {humanoid.fp.split('/')[-1]} from camp")
-            
+            self.camp["morale"] -= self.camp_kick_penalty
+
             # Remove from assignments if they were assigned
             for role, assigned in self.assignments.items():
                 if assigned == humanoid:
