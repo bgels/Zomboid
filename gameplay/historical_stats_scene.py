@@ -24,13 +24,7 @@ class HistoricalStatsScene:
         self.main_frame.pack(fill="both", expand=True)
         self.widgets.append(self.main_frame)
 
-        # Check if game is complete (20 days reached)
-        game_complete = self.ui and hasattr(self.ui, 'scorekeeper') and self.ui.scorekeeper.day > 20
-        
-        if game_complete:
-            self.title_label = tk.Label(self.main_frame, text="Game Complete! - Final Statistics", font=("Arial", 36, "bold"), bg="#ECECEC", fg="#333")
-        else:
-            self.title_label = tk.Label(self.main_frame, text="Game History", font=("Arial", 36, "bold"), bg="#ECECEC", fg="#333")
+        self.title_label = tk.Label(self.main_frame, text="Game History", font=("Arial", 36, "bold"), bg="#ECECEC", fg="#333")
         self.title_label.pack(pady=20)
         self.widgets.append(self.title_label)
 
@@ -39,18 +33,11 @@ class HistoricalStatsScene:
         self.widgets.append(button_frame)
 
         # --- MODIFIED: "Start New Day" Button ---
-        if not game_complete:
-            self.start_new_day_button = tk.Button(button_frame, text="Start New Day", font=("Arial", 16),
-                                                   command=self._start_new_day, # Call the new method
-                                                   bg="#4CAF50", fg="white", relief="raised", padx=10, pady=5)
-            self.start_new_day_button.pack(side=tk.LEFT, padx=10)
-            self.widgets.append(self.start_new_day_button)
-        else:
-            # Show a "Game Complete" message instead
-            complete_label = tk.Label(button_frame, text="Congratulations! You survived 20 days!", 
-                                    font=("Arial", 16, "bold"), bg="#ECECEC", fg="#2E7D32")
-            complete_label.pack(side=tk.LEFT, padx=10)
-            self.widgets.append(complete_label)
+        self.start_new_day_button = tk.Button(button_frame, text="Start New Day", font=("Arial", 16),
+                                               command=self._start_new_day, # Call the new method
+                                               bg="#4CAF50", fg="white", relief="raised", padx=10, pady=5)
+        self.start_new_day_button.pack(side=tk.LEFT, padx=10)
+        self.widgets.append(self.start_new_day_button)
 
         self.quit_button = tk.Button(button_frame, text="Quit Game", font=("Arial", 16),
                                      command=root.quit,
@@ -140,10 +127,6 @@ class HistoricalStatsScene:
         """
         print("HistoricalStatsScene: Start New Day button clicked.")
         if self.ui:
-            # Check if game is already complete
-            if hasattr(self.ui, 'scorekeeper') and self.ui.scorekeeper.day > 20:
-                print("HistoricalStatsScene: Game already complete (20 days), cannot start new day.")
-                return
             self.ui.start_new_day()
         else:
             print("HistoricalStatsScene: UI reference not available.")

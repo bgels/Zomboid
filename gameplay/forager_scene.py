@@ -19,10 +19,10 @@ class ForagerScene:
                                     root,
                                     [("Skip", lambda: [print("Skip"), self.scorekeeper.forager_skip(), self.update_ui(), self.get_next()]), 
                                     ("Forage", lambda: [print("Forage"), self.scorekeeper.forager_forage(self.plants), self.update_ui(), self.get_next()]), 
-                                    ("Scram", lambda: [print("Scram"), self.scorekeeper.forager_scram(), self.update_ui(), self.capacity_meter.update_fill(0)])]
+                                    ("Scram", lambda: [print("Scram"), self.scorekeeper.forager_scram(), self.update_ui(), self.get_next()])]
                                             )
         print("buttons done")
-        self.capacity_meter = ForagerCapacityMeter(root, 1280, 800, self.scorekeeper.forager_capacity)
+        self.capacity_meter = ForagerCapacityMeter(root, 1280, 800, 75)
         print("capacity meter done")
         self.game_viewer = ForagerGameViewer(root, 1280, 800, self.data_fp, self.plants)
         print("game viewer done")
@@ -34,10 +34,6 @@ class ForagerScene:
             self.game_viewer.canvas,
             self.machine_menu.canvas
         ])
-        
-        # Initialize UI with current state
-        self.update_ui()
-        self.disable_buttons()
         
     def update_ui(self):
         self.capacity_meter.update_fill(self.scorekeeper.get_current_capacity(1))
@@ -58,8 +54,6 @@ class ForagerScene:
         self.button_menu.disable_buttons(self.scorekeeper.remaining_time, remaining, self.scorekeeper.at_capacity(1)) #<----
 
     def end_day(self):
-        if self.log:
-            self.scorekeeper.save_log()
         self.capacity_meter.update_fill(0)
         self.game_viewer.delete_photo(None)
         self.scorekeeper.forager_scram()

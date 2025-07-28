@@ -21,7 +21,6 @@ class SummaryScene:
         # Create a main frame that will hold all summary screen elements and cover the entire window.
         self.main_frame = tk.Frame(root, bg="lightgray")
         self.main_frame.place(x=0, y=0, relwidth=1, relheight=1)  # Cover entire window
-        self.main_frame.lift()  # Ensure this frame is on top of everything
         self.widgets.append(self.main_frame)
 
         # Title Label
