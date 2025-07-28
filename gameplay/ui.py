@@ -186,7 +186,7 @@ class UI(object):
             self.active_scene.refresh_people_panel()
         elif scene is Scene.SUPPLY_RUNNER: # From 'main'
             # SupplyRunnerScene
-            self.active_scene = SupplyRunnerScene(self.content_frame, self.data_fp, self.data_parser, self.scorekeeper, self.log)
+            self.active_scene = SupplyRunnerScene(self.content_frame, self.data_fp, self.data_parser, self.scorekeeper, self.log, self)
         elif scene is Scene.SUMMARY:
             # Hide the top bar for full-screen summary
             self.top_bar.pack_forget()

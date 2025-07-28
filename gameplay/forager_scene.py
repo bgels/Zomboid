@@ -3,6 +3,8 @@ from ui_elements.forager_scene.capacity_meter import ForagerCapacityMeter
 from ui_elements.forager_scene.game_viewer import ForagerGameViewer
 from ui_elements.forager_scene.machine_menu import ForagerMachineMenu
 from os.path import join
+import threading
+import time
 
 class ForagerScene:
     def __init__(self, root, data_fp, data_parser, scorekeeper, clock, log=None):
@@ -15,12 +17,15 @@ class ForagerScene:
         self.widgets = []
         self.plants = self.data_parser.get_random(1) # <---
         self.clock = clock
+        self.cooldown = False
         self.button_menu = ForagerButtonMenu(
-                                    root,
-                                    [("Skip", lambda: [print("Skip"), self.scorekeeper.forager_skip(), self.update_ui(), self.get_next()]), 
-                                    ("Forage", lambda: [print("Forage"), self.scorekeeper.forager_forage(self.plants), self.update_ui(), self.get_next()]), 
-                                    ("Scram", lambda: [print("Scram"), self.scorekeeper.forager_scram(), self.update_ui(), self.capacity_meter.update_fill(0)])]
-                                            )
+            root,
+            [
+                ("Skip", self.skip_with_cooldown),
+                ("Forage", self.forage_with_cooldown),
+                ("Scram", self.scram_no_cooldown)
+            ]
+        )
         print("buttons done")
         self.capacity_meter = ForagerCapacityMeter(root, 1280, 800, self.scorekeeper.forager_capacity)
         print("capacity meter done")
@@ -53,9 +58,50 @@ class ForagerScene:
             self.game_viewer.create_photo(fp)
         self.disable_buttons()
 
+    def skip_with_cooldown(self):
+        if self.cooldown:
+            return
+        print("Skip")
+        self.scorekeeper.forager_skip()
+        self.update_ui()
+        self.get_next()
+        self.start_cooldown()
+
+    def forage_with_cooldown(self):
+        if self.cooldown:
+            return
+        print("Forage")
+        self.scorekeeper.forager_forage(self.plants)
+        self.update_ui()
+        self.get_next()
+        self.start_cooldown()
+
+    def scram_no_cooldown(self):
+        print("Scram")
+        self.scorekeeper.forager_scram()
+        self.update_ui()
+        self.capacity_meter.update_fill(0)
+
+    def start_cooldown(self):
+        self.cooldown = True
+        self.disable_buttons()
+        def cooldown_thread():
+            time.sleep(3)
+            self.cooldown = False
+            self.disable_buttons()
+        threading.Thread(target=cooldown_thread, daemon=True).start()
+
     def disable_buttons(self):
         remaining = len(self.data_parser.unvisited[1])
-        self.button_menu.disable_buttons(self.scorekeeper.remaining_time, remaining, self.scorekeeper.at_capacity(1)) #<----
+        # Only enable Scram during cooldown
+        if self.cooldown:
+            for i, button in enumerate(self.button_menu.buttons):
+                if i == 2:  # Scram
+                    button.config(state="normal")
+                else:
+                    button.config(state="disabled")
+        else:
+            self.button_menu.disable_buttons(self.scorekeeper.remaining_time, remaining, self.scorekeeper.at_capacity(1))
 
     def end_day(self):
         if self.log:

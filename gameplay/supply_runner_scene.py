@@ -8,12 +8,13 @@ import time
 from os.path import join
 
 class SupplyRunnerScene:
-    def __init__(self, root, data_fp, data_parser, scorekeeper, log=None):
+    def __init__(self, root, data_fp, data_parser, scorekeeper, log=None, ui=None):
         self.root = root
         self.data_fp = data_fp
         self.data_parser = data_parser
         self.scorekeeper = scorekeeper
         self.log = log
+        self.ui = ui
         self.widgets = []
         self.cooldown = False
         self.action_message = ""
@@ -71,6 +72,9 @@ class SupplyRunnerScene:
         # Update image
         fp = join(self.data_fp, self.current_location['filename'])
         self.game_viewer.create_photo(fp)
+        # Ensure cooldown is not set by Skip
+        self.cooldown = False
+        self.update_ui()
 
     def update_ui(self):
         # Update inventory bar
@@ -80,9 +84,10 @@ class SupplyRunnerScene:
         # Disable/enable buttons
         at_capacity = self.scorekeeper.at_capacity(2)
         for i, button in enumerate(self.button_menu.buttons):
-            if self.cooldown and i != 2:  # Only Scram is enabled during cooldown
+            # Only disable buttons 1 and 2 (Clear All Zombies, Collect All Items) during cooldown
+            if self.cooldown and i in [1,2]:
                 button.config(state="disabled")
-            elif at_capacity and i != 2:
+            elif at_capacity and i != 3:
                 button.config(state="disabled")
             else:
                 button.config(state="normal")
@@ -136,13 +141,17 @@ class SupplyRunnerScene:
             # End day immediately
             if self.log:
                 self.log.log("[SUPPLY RUNNER]: " + msg)
-            self.scorekeeper.end_day()
+            if self.ui:
+                self.ui.show_summary()
+            else:
+                self.scorekeeper.end_day()
             return
-        self.start_cooldown()
-        self.get_next_location()
+        self.start_cooldown(post_cooldown=self.get_next_location)
         self.update_ui()
 
     def scram(self):
+        # Scram should never trigger cooldown
+        self.cooldown = False
         self.scorekeeper.supplyrunner_scram()
         self.action_message = "Returned to base with supplies."
         self.update_ui()
@@ -150,13 +159,15 @@ class SupplyRunnerScene:
         # if self.root and hasattr(self.root, 'show_scene'):
         #     self.root.show_scene(Scene.HOME_BASE)
 
-    def start_cooldown(self):
+    def start_cooldown(self, post_cooldown=None):
         self.cooldown = True
         self.update_ui()
         def cooldown_thread():
             time.sleep(3)
             self.cooldown = False
             self.action_message = ""
+            if post_cooldown:
+                post_cooldown()
             self.update_ui()
         threading.Thread(target=cooldown_thread, daemon=True).start()
 
