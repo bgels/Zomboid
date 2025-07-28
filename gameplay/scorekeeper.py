@@ -595,39 +595,62 @@ class ScoreKeeper(object):
 
             timestamp_str = datetime.datetime.now().isoformat()
             
+            # Ensure all values are properly set with defaults
             daily_stats_data = {
                 "timestamp": timestamp_str,
-                "dayNumber": self.day - 1,  # Use day - 1 since we increment day at end of end_day
-                "saved": final_scores.get("saved", 0),
-                "killed": final_scores.get("killed", 0),
-                "supplies": camp_snapshot.get("supplies", 0),
-                "food": camp_snapshot.get("food", 0),
-                "morale": camp_snapshot.get("morale", 0),
-                "population": len(camp_snapshot.get("population", [])),
+                "dayNumber": self.day,  # Use day - 1 since we increment day at end of end_day
+                "saved": int(final_scores.get("saved", 0)),
+                "killed": int(final_scores.get("killed", 0)),
+                "supplies": int(camp_snapshot.get("supplies", 0)),
+                "food": int(camp_snapshot.get("food", 0)),
+                "morale": float(camp_snapshot.get("morale", 0.0)),
+                "population": int(len(camp_snapshot.get("population", []))),
                 "gameMode": "user",
             }
+
+            # Debug print to check values before saving
+            print(f"Debug: Saving daily stats: {daily_stats_data}")
 
             historical_data = []
             if os.path.exists(history_file_path):
                 with open(history_file_path, 'r') as f:
                     try:
-                        existing_data = json.load(f)
-                        if isinstance(existing_data, list):
-                            historical_data = existing_data
+                        content = f.read().strip()
+                        if content:
+                            existing_data = json.loads(content)
+                            if isinstance(existing_data, list):
+                                historical_data = existing_data
+                            else:
+                                print(f"Warning: History file '{history_file_path}' contains invalid format (not a list). Starting new history.")
                         else:
-                            print(f"Warning: History file '{history_file_path}' contains invalid format (not a list). Starting new history.")
-                    except json.JSONDecodeError:
-                        print(f"Warning: History file '{history_file_path}' is empty or malformed. Starting new history.")
+                            print(f"Warning: History file '{history_file_path}' is empty. Starting new history.")
+                    except json.JSONDecodeError as json_error:
+                        print(f"Warning: History file '{history_file_path}' is malformed: {json_error}. Starting new history.")
             
             historical_data.append(daily_stats_data)
 
-            with open(history_file_path, 'w') as f:
-                json.dump(historical_data, f, indent=4)
+            # Write to a temporary file first, then rename to avoid corruption
+            temp_file_path = history_file_path + '.tmp'
+            with open(temp_file_path, 'w') as f:
+                json.dump(historical_data, f, indent=4, ensure_ascii=False)
+                f.flush()  # Ensure data is written to disk
+                os.fsync(f.fileno())  # Force write to disk
+            
+            # Atomic rename operation
+            if os.path.exists(history_file_path):
+                backup_path = history_file_path + '.backup'
+                if os.path.exists(backup_path):
+                    os.remove(backup_path)
+                os.rename(history_file_path, backup_path)
+            
+            os.rename(temp_file_path, history_file_path)
             
             print(f"Local Storage: Daily stats for Day {self.day - 1} saved successfully to {history_file_path}")
 
         except Exception as e:
             print(f"Local Storage Error: Failed to save daily stats: {e}")
+            import traceback
+            traceback.print_exc()
 
     def _save_console_history(self):
         """
