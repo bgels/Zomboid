@@ -678,6 +678,7 @@ class ScoreKeeper(object):
             self.camp["food"] -= consumption
         print('DEBUG: Population after starvation removal:', [(h.first_name, h.last_name, getattr(h, 'state', None)) for h in self.camp["population"]])
         # --- End starvation removal ---
+        self.camp["morale"] += len(self.camp["population"]) * .2
 
         # Save daily stats to local file
         self._save_daily_stats_to_local_file()
