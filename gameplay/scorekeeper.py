@@ -281,27 +281,43 @@ class ScoreKeeper(object):
     
     def forager_skip(self):
         self.log_gameplay(f"[FORAGER]: Skipped plant patch")
-        pass
 
     def forager_forage(self, plants):
-        self.forager["healthy"] += plants.healthy
-        self.forager["unhealthy"] += plants.unhealthy
+        if plants:
+            self.forager["healthy"] += plants.healthy
+            self.forager["unhealthy"] += plants.unhealthy
+            total_gathered = plants.healthy + plants.unhealthy
+            self.log_gameplay(f"[FORAGER]: Gathered {total_gathered} plants ({plants.healthy} healthy, {plants.unhealthy} unhealthy)")
+        else:
+            self.log_gameplay(f"[FORAGER]: No plants to forage")
 
 
     def forager_scram(self):
-        healthy = True
-        while (self.forager["healthy"] + self.forager["unhealthy"] > 75):
-            if healthy:
-                self.forager["healthy"] -= 1
-                healthy = False
-            else:
-                self.forager["unhealthy"] -= 1
-                healthy = True
-        self.camp["food"] += self.forager["healthy"] - self.forager["unhealthy"]
+        # Handle overflow by discarding excess plants
+        total_plants = self.forager["healthy"] + self.forager["unhealthy"]
+        if total_plants > self.forager_capacity:
+            excess = total_plants - self.forager_capacity
+            self.log_gameplay(f"[FORAGER]: Overloaded! Discarding {excess} plants")
+
+            # Proportionally reduce healthy and unhealthy plants
+            healthy_ratio = self.forager["healthy"] / total_plants if total_plants > 0 else 0
+            healthy_to_keep = int(self.forager_capacity * healthy_ratio)
+            unhealthy_to_keep = self.forager_capacity - healthy_to_keep
+
+            self.forager["healthy"] = healthy_to_keep
+            self.forager["unhealthy"] = unhealthy_to_keep
+
+        net_food = self.forager["healthy"] - self.forager["unhealthy"]
+        self.camp["food"] += net_food
+
+        # Ensure food doesn't go negative
         if self.camp["food"] < 0:
             self.camp["food"] = 0
 
-        print(self.camp["food"])
+        total_brought_back = self.forager["healthy"] + self.forager["unhealthy"]
+        self.log_gameplay(f"[FORAGER]: Returned to camp with {total_brought_back} plants. Net food: {net_food}")
+
+        print(f"[FORAGER DEBUG] Camp food after foraging: {self.camp['food']}")
 
         self.forager["healthy"] = 0
         self.forager["unhealthy"] = 0
@@ -316,7 +332,42 @@ class ScoreKeeper(object):
         print(f"SupplyRunner: {action_type} for {items}")
         # self.remaining_time -= ActionCost.SUPPLYRUN.value # Assuming a SUPPLYRUN action cost
         # self.camp['supplies'] += items.get('medical', 0) + items.get('tools', 0)
-    
+    def assign_supplyrunner(self, worker):
+        """Assign a supply runner worker. Resets days-on-job if new, persists if re-assigned."""
+        self.supplyrunner_worker = worker
+        fp = getattr(worker, 'fp', None)
+        if fp is not None and fp not in self.supplyrunner_days_on_job:
+            self.supplyrunner_days_on_job[fp] = 1
+        elif fp is not None:
+            self.supplyrunner_days_on_job[fp] += 1
+
+    def supplyrunner_collect(self, location):
+        """Attempt to collect all items at the current location. Returns (success, message)."""
+        if location['has_zombie'] == True or str(location['has_zombie']).upper() == 'TRUE':
+            return False, "Zombies present! Cannot collect. Day ends immediately."
+        weight = float(location['total_weight'])
+        count = int(location['loot_count'])
+        if self.supplyrunner["weight"] + weight > 100.0:
+            return False, "Inventory full! Cannot collect more."
+        self.supplyrunner["weight"] += weight
+        self.supplyrunner["item_count"] += count
+        self.supplyrunner["supplies"] += count # Supplies = item count for now
+        return True, f"Collected {count} items ({weight} lbs)."
+
+    def supplyrunner_clear_zombies(self, location):
+        """Clear all zombies at the current location (always succeeds)."""
+        location['has_zombie'] = False
+        return True, "Zombies cleared!!!"
+
+    def supplyrunner_scram(self):
+        """Add collected supplies to camp, reset inventory, and mark scrammed."""
+        self.camp["supplies"] += self.supplyrunner["supplies"]
+        self.supplyrunner["supplies"] = 0
+        self.supplyrunner["weight"] = 0.0
+        self.supplyrunner["item_count"] = 0
+        self.supplyrunner["locations"] = []
+        self.supplyrunner_scrammed = True
+        return True, "Returned to base with supplies."
     
     # =====================  END‑OF‑DAY  ======================================
     def end_day(self):
@@ -594,6 +645,9 @@ class ScoreKeeper(object):
             if self.forager["healthy"] + self.forager["unhealthy"] > self.forager_capacity:
                 return self.forager_capacity
             return self.forager["healthy"] + self.forager["unhealthy"]
+        if class_type == 2:
+            return self.supplyrunner["weight"]
+
 
     def at_capacity(self, class_type: int):
         # class_type is unused here since this method is specific to ambulance.
@@ -601,7 +655,8 @@ class ScoreKeeper(object):
             return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"] >= self.ambulance_capacity
         if class_type == 1:
             return self.forager["healthy"] + self.forager["unhealthy"] >= self.forager_capacity
-        
+        if class_type == 2:
+            return self.supplyrunner["weight"] >= self.supplyrunner_capacity
     def get_score(self):
         """
         Returns the final score for the day after processing ambulance contents.
