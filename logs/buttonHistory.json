@@ -1,0 +1,588 @@
+[
+    {
+        "timestamp": "2025-07-28T09:54:53.601663",
+        "dayNumber": 1,
+        "button_presses": [
+            {
+                "timestamp": "2025-07-28T09:54:31.617717",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 660,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:32.874709",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 630,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:33.680696",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 600,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:34.347191",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 600,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:35.407855",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 570,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:36.129760",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 540,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:37.016848",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 510,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:38.107909",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 480,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:39.387009",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 450,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:40.079682",
+                "button_name": "Scram",
+                "scene_name": "ambulance",
+                "game_clock_time": 420,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:44.297983",
+                "button_name": "Forage",
+                "scene_name": "forager",
+                "game_clock_time": 300,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:45.049691",
+                "button_name": "Forage",
+                "scene_name": "forager",
+                "game_clock_time": 270,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:45.839714",
+                "button_name": "Forage",
+                "scene_name": "forager",
+                "game_clock_time": 240,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:47.342992",
+                "button_name": "Forage",
+                "scene_name": "forager",
+                "game_clock_time": 210,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:48.587868",
+                "button_name": "Forage",
+                "scene_name": "forager",
+                "game_clock_time": 150,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:49.338821",
+                "button_name": "Scram",
+                "scene_name": "forager",
+                "game_clock_time": 150,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:50.605740",
+                "button_name": "Forage",
+                "scene_name": "forager",
+                "game_clock_time": 90,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:51.511678",
+                "button_name": "Scram",
+                "scene_name": "forager",
+                "game_clock_time": 90,
+                "day": 1
+            }
+        ]
+    },
+    {
+        "timestamp": "2025-07-28T09:54:55.982488",
+        "dayNumber": 2,
+        "button_presses": [
+            {
+                "timestamp": "2025-07-28T09:54:31.617717",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 660,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:32.874709",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 630,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:33.680696",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 600,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:34.347191",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 600,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:35.407855",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 570,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:36.129760",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 540,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:37.016848",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 510,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:38.107909",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 480,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:39.387009",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 450,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:40.079682",
+                "button_name": "Scram",
+                "scene_name": "ambulance",
+                "game_clock_time": 420,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:44.297983",
+                "button_name": "Forage",
+                "scene_name": "forager",
+                "game_clock_time": 300,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:45.049691",
+                "button_name": "Forage",
+                "scene_name": "forager",
+                "game_clock_time": 270,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:45.839714",
+                "button_name": "Forage",
+                "scene_name": "forager",
+                "game_clock_time": 240,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:47.342992",
+                "button_name": "Forage",
+                "scene_name": "forager",
+                "game_clock_time": 210,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:48.587868",
+                "button_name": "Forage",
+                "scene_name": "forager",
+                "game_clock_time": 150,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:49.338821",
+                "button_name": "Scram",
+                "scene_name": "forager",
+                "game_clock_time": 150,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:50.605740",
+                "button_name": "Forage",
+                "scene_name": "forager",
+                "game_clock_time": 90,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:54:51.511678",
+                "button_name": "Scram",
+                "scene_name": "forager",
+                "game_clock_time": 90,
+                "day": 1
+            }
+        ]
+    },
+    {
+        "timestamp": "2025-07-28T09:58:46.284965",
+        "dayNumber": 1,
+        "button_presses": [
+            {
+                "timestamp": "2025-07-28T09:58:24.944329",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 660,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:25.813857",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 630,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:26.742950",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 600,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:27.606666",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 570,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:28.464000",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 540,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:29.446992",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 510,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:32.685078",
+                "button_name": "Skip",
+                "scene_name": "ambulance",
+                "game_clock_time": 420,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:34.384953",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 360,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:35.820929",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 330,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:36.632439",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 300,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:37.923049",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 270,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:40.060954",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 210,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:41.458136",
+                "button_name": "Scram",
+                "scene_name": "ambulance",
+                "game_clock_time": 150,
+                "day": 1
+            }
+        ]
+    },
+    {
+        "timestamp": "2025-07-28T09:58:49.102342",
+        "dayNumber": 2,
+        "button_presses": [
+            {
+                "timestamp": "2025-07-28T09:58:24.944329",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 660,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:25.813857",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 630,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:26.742950",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 600,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:27.606666",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 570,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:28.464000",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 540,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:29.446992",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 510,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:32.685078",
+                "button_name": "Skip",
+                "scene_name": "ambulance",
+                "game_clock_time": 420,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:34.384953",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 360,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:35.820929",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 330,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:36.632439",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 300,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:37.923049",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 270,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:40.060954",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 210,
+                "day": 1
+            },
+            {
+                "timestamp": "2025-07-28T09:58:41.458136",
+                "button_name": "Scram",
+                "scene_name": "ambulance",
+                "game_clock_time": 150,
+                "day": 1
+            }
+        ]
+    },
+    {
+        "timestamp": "2025-07-28T09:59:17.259581",
+        "dayNumber": 2,
+        "button_presses": []
+    },
+    {
+        "timestamp": "2025-07-28T09:59:48.306284",
+        "dayNumber": 3,
+        "button_presses": []
+    },
+    {
+        "timestamp": "2025-07-28T10:00:18.725118",
+        "dayNumber": 4,
+        "button_presses": [
+            {
+                "timestamp": "2025-07-28T10:00:17.277425",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 60,
+                "day": 4
+            }
+        ]
+    },
+    {
+        "timestamp": "2025-07-28T10:00:20.102947",
+        "dayNumber": 5,
+        "button_presses": [
+            {
+                "timestamp": "2025-07-28T10:00:17.277425",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 60,
+                "day": 4
+            }
+        ]
+    },
+    {
+        "timestamp": "2025-07-28T10:00:48.272073",
+        "dayNumber": 5,
+        "button_presses": []
+    },
+    {
+        "timestamp": "2025-07-28T10:01:17.780293",
+        "dayNumber": 6,
+        "button_presses": [
+            {
+                "timestamp": "2025-07-28T10:01:01.526438",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 510,
+                "day": 6
+            },
+            {
+                "timestamp": "2025-07-28T10:01:02.448024",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 480,
+                "day": 6
+            },
+            {
+                "timestamp": "2025-07-28T10:01:03.227268",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 450,
+                "day": 6
+            },
+            {
+                "timestamp": "2025-07-28T10:01:04.042240",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 420,
+                "day": 6
+            },
+            {
+                "timestamp": "2025-07-28T10:01:05.060148",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 390,
+                "day": 6
+            }
+        ]
+    },
+    {
+        "timestamp": "2025-07-28T10:01:20.358099",
+        "dayNumber": 7,
+        "button_presses": [
+            {
+                "timestamp": "2025-07-28T10:01:01.526438",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 510,
+                "day": 6
+            },
+            {
+                "timestamp": "2025-07-28T10:01:02.448024",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 480,
+                "day": 6
+            },
+            {
+                "timestamp": "2025-07-28T10:01:03.227268",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 450,
+                "day": 6
+            },
+            {
+                "timestamp": "2025-07-28T10:01:04.042240",
+                "button_name": "Squish",
+                "scene_name": "ambulance",
+                "game_clock_time": 420,
+                "day": 6
+            },
+            {
+                "timestamp": "2025-07-28T10:01:05.060148",
+                "button_name": "Save",
+                "scene_name": "ambulance",
+                "game_clock_time": 390,
+                "day": 6
+            }
+        ]
+    },
+    {
+        "timestamp": "2025-07-28T10:01:48.532085",
+        "dayNumber": 7,
+        "button_presses": []
+    }
+]

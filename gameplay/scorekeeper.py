@@ -589,35 +589,35 @@ class ScoreKeeper(object):
                     self.log_gameplay("Oh no! Ambulance brought back zombies!")
                 elif ambulance_worker.loyalty == -1 or ambulance_worker.ambulance_competency == 1:
                     for x in range(random.randint(0, 3)):
-                        human = self.data_parser.get_next()
+                        human = self.data_parser.get_random(0)
                         if human.is_zombie():
                             x -= 1
                         else:
                             self.ambulance_save(human)
                 elif ambulance_worker.ambulance_competency == 2:
                     for x in range(random.randint(1, 4)):
-                        human = self.data_parser.get_next()
+                        human = self.data_parser.get_random(0)
                         if human.is_zombie():
                             x -= 1
                         else:
                             self.ambulance_save(human)
                 elif ambulance_worker.ambulance_competency == 3:
                     for x in range(random.randint(2, 5)):
-                        human = self.data_parser.get_next()
+                        human = self.data_parser.get_random(0)
                         if human.is_zombie():
                             x -= 1
                         else:
                             self.ambulance_save(human)
                 elif ambulance_worker.ambulance_competency == 4:
                     for x in range(random.randint(3, 6)):
-                        human = self.data_parser.get_next()
+                        human = self.data_parser.get_random(0)
                         if human.is_zombie():
                             x -= 1
                         else:
                             self.ambulance_save(human)
                 elif ambulance_worker.ambulance_competency == 5:
                     for x in range(random.randint(4, 7)):
-                        human = self.data_parser.get_next()
+                        human = self.data_parser.get_random(0)
                         if human.is_zombie():
                             x -= 1
                         else:
@@ -632,6 +632,14 @@ class ScoreKeeper(object):
                         else:
                             self.camp["supplies"] -= self.heal_cost
                             human.state = State.HEALTHY
+        else:
+            for human in self.camp["population"]:
+                if human.is_injured:
+                    self.log_gameplay(human.first_name + " " + human.last_name + " died to their injuries.")
+                    self.camp["population"].remove(human)
+                    self.camp["morale"] -= self.injured_death_penalty
+
+
 
 
 
