@@ -49,10 +49,6 @@ class HomeBaseScene:
         self.people.refresh_from_scorekeeper()
         self.status.update_stats()  # Also update status to show current population count
         
-        # show current assignments
-        if hasattr(self.nav, 'refresh_all_assignments'):
-            self.nav.refresh_all_assignments()
-        
     def destroy(self):
         for w in self.widgets:
             w.destroy()

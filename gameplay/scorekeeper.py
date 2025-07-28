@@ -280,7 +280,6 @@ class ScoreKeeper(object):
     # ----- SUPPLY RUNNER ACTIONS -----
     
     def forager_skip(self):
-        self.log_gameplay(f"[FORAGER]: Skipped plant patch")
         pass
 
     def forager_forage(self, plants):
@@ -317,7 +316,43 @@ class ScoreKeeper(object):
         # self.remaining_time -= ActionCost.SUPPLYRUN.value # Assuming a SUPPLYRUN action cost
         # self.camp['supplies'] += items.get('medical', 0) + items.get('tools', 0)
     
-    
+    def assign_supplyrunner(self, worker):
+        """Assign a supply runner worker. Resets days-on-job if new, persists if re-assigned."""
+        self.supplyrunner_worker = worker
+        fp = getattr(worker, 'fp', None)
+        if fp is not None and fp not in self.supplyrunner_days_on_job:
+            self.supplyrunner_days_on_job[fp] = 1
+        elif fp is not None:
+            self.supplyrunner_days_on_job[fp] += 1
+
+    def supplyrunner_collect(self, location):
+        """Attempt to collect all items at the current location. Returns (success, message)."""
+        if location['has_zombie'] == True or str(location['has_zombie']).upper() == 'TRUE':
+            return False, "Zombies present! Cannot collect. Day ends immediately."
+        weight = float(location['total_weight'])
+        count = int(location['loot_count'])
+        if self.supplyrunner["weight"] + weight > 100.0:
+            return False, "Inventory full! Cannot collect more."
+        self.supplyrunner["weight"] += weight
+        self.supplyrunner["item_count"] += count
+        self.supplyrunner["supplies"] += count # Supplies = item count for now
+        return True, f"Collected {count} items ({weight} lbs)."
+
+    def supplyrunner_clear_zombies(self, location):
+        """Clear all zombies at the current location (always succeeds)."""
+        location['has_zombie'] = False
+        return True, "Zombies cleared!!!"
+
+    def supplyrunner_scram(self):
+        """Add collected supplies to camp, reset inventory, and mark scrammed."""
+        self.camp["supplies"] += self.supplyrunner["supplies"]
+        self.supplyrunner["supplies"] = 0
+        self.supplyrunner["weight"] = 0.0
+        self.supplyrunner["item_count"] = 0
+        self.supplyrunner["locations"] = []
+        self.supplyrunner_scrammed = True
+        return True, "Returned to base with supplies."
+
     # =====================  END‑OF‑DAY  ======================================
     def end_day(self):
         """
@@ -341,9 +376,28 @@ class ScoreKeeper(object):
             self.camp["food"]     += food_gain
             self.camp["supplies"] += supplies_gain
         
-        # supply runner calculation second
-        
-
+        # supply runner calculation
+        supplyrunner = self.supplyrunner_worker
+        if supplyrunner:
+            fp = getattr(supplyrunner, 'fp', None)
+            stat = getattr(supplyrunner, 'supply_running_competency', 1)
+            days = self.supplyrunner_days_on_job.get(fp, 1)
+            # Calculate death chance: 20% - 5% per stat level (stat 1: 20%, stat 2: 15%, stat 3: 10%)
+            death_chance = max(0.05, 0.20 - 0.05 * (stat - 1))
+            import random
+            if random.random() < death_chance:
+                self.camp_kill(supplyrunner)
+                self.log_gameplay(f"[SUPPLY RUNNER]: {fp} died on the job!")
+                self.supplyrunner_worker = None
+            else:
+                # Supplies bonus: 5*stat + 3*stat*(days_on_job-1)
+                bonus = 5 * stat + 3 * stat * (days - 1)
+                self.camp["supplies"] += bonus
+                self.log_gameplay(f"[SUPPLY RUNNER]: {fp} returned with {bonus} bonus supplies (stat {stat}, {days} days on job)")
+        # Auto-scram if not already done
+        if not self.supplyrunner_scrammed:
+            self.supplyrunner_scram()
+        self.supplyrunner_scrammed = False
 
         # morale
         morale_delta = 0.0
@@ -586,21 +640,22 @@ class ScoreKeeper(object):
 
 
     def get_current_capacity(self, class_type: int):
-        # class_type is unused here since this method is specific to ambulance.
-        # If you later have get_current_capacity for other types, you'd add similar methods.
         if class_type == 0:
             return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"]
         if class_type == 1:
             if self.forager["healthy"] + self.forager["unhealthy"] > self.forager_capacity:
                 return self.forager_capacity
             return self.forager["healthy"] + self.forager["unhealthy"]
+        if class_type == 2:
+            return self.supplyrunner["weight"]
 
     def at_capacity(self, class_type: int):
-        # class_type is unused here since this method is specific to ambulance.
         if class_type == 0:
             return self.ambulance["zombie"] + self.ambulance["injured"] + self.ambulance["healthy"] >= self.ambulance_capacity
         if class_type == 1:
             return self.forager["healthy"] + self.forager["unhealthy"] >= self.forager_capacity
+        if class_type == 2:
+            return self.supplyrunner["weight"] >= self.supplyrunner_capacity
         
     def get_score(self):
         """
