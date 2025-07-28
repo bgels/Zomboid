@@ -247,7 +247,7 @@ class ScoreKeeper(object):
             self.scorekeeper["killed"] += self.ambulance["injured"] + self.ambulance["healthy"]
         else:
             print("[SCRAM DEBUG] No zombies - saving all humans to camp")
-            self.log_gameplay(f"[AMB]: No zombies detected in Ambulance - Saving all humans to camp")
+            self.log_gameplay(f"[AMB]: No zombies detected in Ambulance - Saving to camp")
             self.scorekeeper["saved"] += self.ambulance["injured"] + self.ambulance["healthy"]
             self.camp["population"].extend(self.ambulance["humans"]) # Use extend to add list items, not list itself
             print(f"[SCRAM DEBUG] Added {len(self.ambulance['humans'])} humans to camp")
@@ -475,6 +475,15 @@ class ScoreKeeper(object):
         # 4. Save stats and prepare for next day
         self._save_daily_stats_to_local_file()
         self.day += 1
+        
+        # Check if we've reached the 20-day limit
+        if self.day > 20:
+            print(f"--- Game Complete: Reached 20-day limit ---")
+            self.log_gameplay(f"[LOG]: Game Complete! You survived 20 days!")
+            # Trigger transition to historical stats
+            if self.ui:
+                self.ui.show_historical_stats()
+            return
         
         print(f"--- Day {self.day-1} concluded. Starting Day {self.day}. ---")
         self.log_gameplay(f"[LOG]: Starting Day {self.day}")

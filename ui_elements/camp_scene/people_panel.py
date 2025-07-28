@@ -43,7 +43,7 @@ class PeoplePanel:
         row.pack(fill="x", pady=2)
 
         # Labels for humanoid data
-        tk.Label(row, text=h.fp.split("/")[-1], width=15, anchor='w').pack(side="left", padx=14)
+        tk.Label(row, text=h.get_display_name(), width=20, anchor='w').pack(side="left", padx=14)
         tk.Label(row, text=h.state.value, width=8, anchor='w').pack(side="left", padx=28)
         tk.Label(row, text=h.profession.value, width=12, anchor='w').pack(side="left", padx=30)
         spec = f"Ambulance:{h.ambulance_competency}  Supply Running:{h.supply_running_competency}  Foraging:{h.foraging_competency}"
@@ -57,17 +57,17 @@ class PeoplePanel:
 
 
     def _kick(self, h, row):
-        print("kick", h.fp)
+        print("kick", h.get_display_name())
         self.scorekeeper.camp_kick(h)
         if self.console:
-            self.console.log(f"[CAMP]: Kicking...")
+            self.console.log(f"[CAMP]: Kicking {h.get_display_name()}...")
         row.destroy()
 
     def _kill(self, h, row):
-        print("kill", h.fp)
+        print("kill", h.get_display_name())
         self.scorekeeper.camp_kill(h)
         if self.console:
-            self.console.log(f"Executed {h.fp.split('/')[-1]}")
+            self.console.log(f"Executed {h.get_display_name()}")
         row.destroy()
 
     ## Internal

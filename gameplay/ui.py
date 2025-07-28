@@ -194,6 +194,12 @@ class UI(object):
         """
         print("UI: Starting new day...")
         
+        #  20-day limit
+        if self.scorekeeper.day > 20:
+            print("UI: Game complete - 20 days reached, showing historical stats")
+            self.show_historical_stats()
+            return
+        
         # Restore the top bar if it was hidden (e.g., from summary screen)
         self.top_bar.pack(side=tk.TOP, fill=tk.X, before=self.content_frame)
         

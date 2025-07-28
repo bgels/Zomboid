@@ -16,7 +16,7 @@ class Clock:
         self.day_over = False
         self.current_scene = current_scene
         self.scorekeeper = scorekeeper
-        self.tick_amount = 30 #how much time we want to tick every second (set to 60 rn to speed up testing)
+        self.tick_amount = 120 #how much time we want to tick every second (set to 60 rn to speed up testing)
 
         self.label = tk.Label(
             root,
