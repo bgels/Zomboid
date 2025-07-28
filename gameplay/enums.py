@@ -24,13 +24,6 @@ class State(Enum):
     INJURED = "injured"
     CORPSE = "corpse"
 
-class CompetencyMult(Enum):
-    ONE = 1
-    TWO = 1.3
-    THREE = 1.6
-    FOUR = 1.9
-    FIVE = 2.2
-
 
 # Enumeration for Ambulance Scene States
 

@@ -1,0 +1,318 @@
+[
+    {
+        "timestamp": "2025-07-28T04:27:10.967458",
+        "dayNumber": 1,
+        "messages": [
+            {
+                "timestamp": "2025-07-28T04:26:43.897892",
+                "message": "=== Camp Management System Online ==="
+            },
+            {
+                "timestamp": "2025-07-28T04:26:51.703767",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:51.703365",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:53.166393",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:53.166009",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:53.981450",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:53.980946",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:54.986801",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:54.986217",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:56.032675",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:56.031981",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:56.733861",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:56.733146",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:57.513752",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:57.513169",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:58.472497",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:58.471944",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:59.178584",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:59.178075",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:00.129720",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:00.129020",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:00.896782",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:00.896066",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:01.814578",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:01.813087",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:02.601757",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:02.601083",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:03.477524",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:03.476946",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:05.400749",
+                "message": "[LOG]: Ambulance returned to Base Camp with 7 survivors"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:05.400310",
+                "message": "[LOG]: Ambulance returned to Base Camp with 7 survivors"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:05.401239",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:05.400824",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            }
+        ]
+    },
+    {
+        "timestamp": "2025-07-28T04:27:13.552631",
+        "dayNumber": 2,
+        "messages": [
+            {
+                "timestamp": "2025-07-28T04:26:43.897892",
+                "message": "=== Camp Management System Online ==="
+            },
+            {
+                "timestamp": "2025-07-28T04:26:51.703767",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:51.703365",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:53.166393",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:53.166009",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:53.981450",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:53.980946",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:54.986801",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:54.986217",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:56.032675",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:56.031981",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:56.733861",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:56.733146",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:57.513752",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:57.513169",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:58.472497",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:58.471944",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:59.178584",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:26:59.178075",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:00.129720",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:00.129020",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:00.896782",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:00.896066",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:01.814578",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:01.813087",
+                "message": "[AMB]: Ran over zombie/corpse"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:02.601757",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:02.601083",
+                "message": "[AMB]: Rescued healthy survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:03.477524",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:03.476946",
+                "message": "[AMB]: Rescued injured survivor"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:05.400749",
+                "message": "[LOG]: Ambulance returned to Base Camp with 7 survivors"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:05.400310",
+                "message": "[LOG]: Ambulance returned to Base Camp with 7 survivors"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:05.401239",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:05.400824",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:10.969110",
+                "message": "[LOG]: ENDING DAY."
+            },
+            {
+                "timestamp": "2025-07-28T04:27:10.968625",
+                "message": "[LOG]: ENDING DAY."
+            },
+            {
+                "timestamp": "2025-07-28T04:27:10.969536",
+                "message": "[LOG]: Morale: 50.0, Food: 11, Supplies: 25"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:10.969117",
+                "message": "[LOG]: Morale: 50.0, Food: 11, Supplies: 25"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:10.970041",
+                "message": "[LOG]: === Day 1 Complete ==="
+            },
+            {
+                "timestamp": "2025-07-28T04:27:10.969541",
+                "message": "[LOG]: === Day 1 Complete ==="
+            },
+            {
+                "timestamp": "2025-07-28T04:27:10.978058",
+                "message": "[LOG]: Ambulance returned to Base Camp empty"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:10.977514",
+                "message": "[LOG]: Ambulance returned to Base Camp empty"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:10.978766",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            },
+            {
+                "timestamp": "2025-07-28T04:27:10.978174",
+                "message": "[AMB]: No zombies detected in Ambulance - Saving all humans to camp"
+            }
+        ]
+    }
+]
