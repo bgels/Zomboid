@@ -3,6 +3,7 @@ import math
 import tkinter as tk
 
 from ui_elements.clock import Clock
+from ui_elements.camp_scene.console_log import ConsoleLog
 from gameplay.ambulance_scene import AmbulanceScene
 from gameplay.forager_scene import ForagerScene
 from gameplay.home_base_scene import HomeBaseScene
@@ -78,7 +79,7 @@ class UI(object):
         self.btn_supply_runner.place(x=400, y=27, width=85, height=40)
         
         # Console log placed directly on background
-        self.console = ConsoleLog(self.bg_label, x=500, y=5, w=500, h=70)
+        self.console = ConsoleLog(self.bg_label, x=500, y=5, w=500, h=70, scorekeeper=scorekeeper)
         
         # Clock placed directly on background
         self.clock = Clock(self.bg_label, 200, 70, None, scorekeeper)

@@ -45,6 +45,9 @@ class ScoreKeeper(object):
         self.logger = []
         self.all_logs = [] # Stores logs for each run/day
         
+        self.console_history = [] # Tracks all console messages for current session
+        self.daily_console_history = [] # Tracks console messages for current day
+        
         self.day = 1
         self.assignments = {"ambulance": None, "foraging": None, "supply_runner": None}
         
@@ -81,6 +84,11 @@ class ScoreKeeper(object):
         if self.logger:
             self.all_logs.append(self.logger)
         self.logger = [] # Start a fresh log for the new day
+        
+        # Save previous day's console history before resetting
+        if hasattr(self, 'daily_console_history') and self.daily_console_history:
+            self._save_console_history()
+        self.daily_console_history = [] # Start fresh console history for new day
         
         self.ambulance = {
             "zombie": 0,
@@ -127,10 +135,50 @@ class ScoreKeeper(object):
     def log_gameplay(self, message):
         """
         Logs a gameplay message to both terminal (print) and UI console.
+        Also tracks the message in console history.
         """
+        timestamp = datetime.datetime.now().isoformat()
+        
         print(message)  # Keep original print
         if self.console:
             self.console.log(message)
+        
+        # Track console message with timestamp
+        console_entry = {
+            "timestamp": timestamp,
+            "message": message
+        }
+        
+        # Add to both daily and overall console history
+        if not hasattr(self, 'daily_console_history'):
+            self.daily_console_history = []
+        if not hasattr(self, 'console_history'):
+            self.console_history = []
+            
+        self.daily_console_history.append(console_entry)
+        self.console_history.append(console_entry)
+
+    def log_console_message(self, message):
+        """
+        Logs a console message directly (for UI elements that call console.log directly).
+        This should be called by UI elements when they log to console.
+        """
+        timestamp = datetime.datetime.now().isoformat()
+        
+        # Track console message with timestamp
+        console_entry = {
+            "timestamp": timestamp,
+            "message": message
+        }
+        
+        # Add to both daily and overall console history
+        if not hasattr(self, 'daily_console_history'):
+            self.daily_console_history = []
+        if not hasattr(self, 'console_history'):
+            self.console_history = []
+            
+        self.daily_console_history.append(console_entry)
+        self.console_history.append(console_entry)
 
     
     # clock controls end of day + remaining time rn, please see clock.py for details
@@ -447,6 +495,8 @@ class ScoreKeeper(object):
 
         # Save daily stats to local file
         self._save_daily_stats_to_local_file()
+        # Save console history for the day
+        self._save_console_history()
         self.day += 1
         print(f"End of day {self.day-1}: morale={self.camp['morale']:.1f}, food={self.camp['food']}, supplies={self.camp['supplies']}")
         self.log_gameplay(f"[LOG]: ENDING DAY.")
@@ -516,6 +566,51 @@ class ScoreKeeper(object):
         except Exception as e:
             print(f"Local Storage Error: Failed to save daily stats: {e}")
 
+    def _save_console_history(self):
+        """
+        Saves the current day's console history to the console_history.json file.
+        It reads existing data, appends the new data, and then writes the complete list.
+        """
+        try:
+            # Path for the console history JSON file
+            console_history_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'console_history.json')
+            
+            # Create the data structure for this day's console history
+            daily_console_data = {
+                "timestamp": datetime.datetime.now().isoformat(),
+                "dayNumber": self.day,
+                "messages": self.daily_console_history
+            }
+
+            historical_console_data = []
+            if os.path.exists(console_history_file_path):
+                with open(console_history_file_path, 'r') as f:
+                    try:
+                        existing_data = json.load(f)
+                        if isinstance(existing_data, list):
+                            historical_console_data = existing_data
+                        else:
+                            print(f"Warning: Console history file '{console_history_file_path}' contains invalid format (not a list). Starting new history.")
+                    except json.JSONDecodeError:
+                        print(f"Warning: Console history file '{console_history_file_path}' is empty or malformed. Starting new history.")
+            
+            historical_console_data.append(daily_console_data)
+
+            with open(console_history_file_path, 'w') as f:
+                json.dump(historical_console_data, f, indent=4)
+            
+            print(f"Console History: Day {self.day} console messages saved successfully to {console_history_file_path}")
+
+        except Exception as e:
+            print(f"Console History Error: Failed to save console history: {e}")
+
+    def save_final_console_history(self):
+        """
+        Saves any remaining console history when the game ends.
+        This ensures we don't lose any console messages if the game ends mid-day.
+        """
+        if hasattr(self, 'daily_console_history') and self.daily_console_history:
+            self._save_console_history()
 
     def camp_kick(self, humanoid):
         """Remove a humanoid from camp["population"] (exile them)"""
