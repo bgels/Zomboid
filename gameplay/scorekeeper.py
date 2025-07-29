@@ -513,7 +513,7 @@ class ScoreKeeper(object):
                     self.camp["food"] += math.floor(random.randint(5, 16) * 2.5)
                 elif forager.foraging_competency == 4:
                     self.camp["food"] += math.floor(random.randint(5, 16) * 4)
-                elif forager.foraging_competency == 5:
+                elif forager.foraging_competency >= 5:
                     self.camp["food"] += math.floor(random.randint(5, 16) * 6)
                 if forager.foraging_competency < 5:
                     if forager.loyalty == 0:
@@ -540,7 +540,7 @@ class ScoreKeeper(object):
                     self.camp["supplies"] += math.floor(random.randint(1, 11) * 2)
                 elif supplyrunner.supply_running_competency == 4:
                     self.camp["supplies"] += math.floor(random.randint(1, 11) * 2.7)
-                elif supplyrunner.supply_running_competency == 5:
+                elif supplyrunner.supply_running_competency >= 5:
                     self.camp["supplies"] += math.floor(random.randint(1, 11) * 3.5)
                 if supplyrunner.supply_running_competency < 5:
                     if forager.loyalty == 0:
@@ -590,35 +590,35 @@ class ScoreKeeper(object):
                 elif ambulance_worker.loyalty == -1 or ambulance_worker.ambulance_competency == 1:
                     for x in range(random.randint(0, 3)):
                         human = self.data_parser.get_random(0)
-                        if human.is_zombie():
+                        if human.is_zombie() or human.is_corpse():
                             x -= 1
                         else:
                             self.ambulance_save(human)
                 elif ambulance_worker.ambulance_competency == 2:
                     for x in range(random.randint(1, 4)):
                         human = self.data_parser.get_random(0)
-                        if human.is_zombie():
+                        if human.is_zombie() or human.is_corpse():
                             x -= 1
                         else:
                             self.ambulance_save(human)
                 elif ambulance_worker.ambulance_competency == 3:
                     for x in range(random.randint(2, 5)):
                         human = self.data_parser.get_random(0)
-                        if human.is_zombie():
+                        if human.is_zombie() or human.is_corpse():
                             x -= 1
                         else:
                             self.ambulance_save(human)
                 elif ambulance_worker.ambulance_competency == 4:
                     for x in range(random.randint(3, 6)):
                         human = self.data_parser.get_random(0)
-                        if human.is_zombie():
+                        if human.is_zombie() or human.is_corpse():
                             x -= 1
                         else:
                             self.ambulance_save(human)
-                elif ambulance_worker.ambulance_competency == 5:
+                elif ambulance_worker.ambulance_competency >= 5:
                     for x in range(random.randint(4, 7)):
                         human = self.data_parser.get_random(0)
-                        if human.is_zombie():
+                        if human.is_zombie() or human.is_corpse():
                             x -= 1
                         else:
                             self.ambulance_save(human)
